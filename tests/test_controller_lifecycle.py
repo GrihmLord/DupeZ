@@ -526,6 +526,35 @@ def test_engine_initialization_failure_is_visible() -> None:
     assert dm.stop_calls == 0
 
 
+def test_engine_initialization_preserves_helper_failure_detail() -> None:
+    controller, dm, _cache, scheduler, *_rest = _controller()
+    dm.initialize = lambda: False
+    dm.initialization_error = (
+        "The privileged helper did not become ready before the startup deadline."
+    )
+
+    with pytest.raises(RuntimeError, match="privileged helper did not become ready"):
+        controller.start()
+
+    assert controller._started is False
+    assert controller._engine_initialized is False
+    assert dm.start_calls == 0
+    assert scheduler.start_calls == 0
+
+
+@pytest.mark.parametrize("detail", [None, "", False, {"error": "untrusted"}])
+def test_invalid_initialization_detail_uses_legacy_fallback(detail) -> None:
+    controller, dm, *_rest = _controller()
+    dm.initialize = lambda: False
+    dm.initialization_error = detail
+
+    with pytest.raises(RuntimeError, match="engine init failed") as caught:
+        controller.start()
+
+    assert "untrusted" not in str(caught.value)
+    assert dm.start_calls == 0
+
+
 def test_invalid_scope_update_rolls_back_setting() -> None:
     controller, *_rest = _controller()
     original = list(controller.state.settings.allowed_target_cidrs)

@@ -369,6 +369,14 @@ class AppController:
                 self._disruption_manager.start()
                 log_info("Disruption engine initialized")
             else:
+                # The split helper distinguishes authorization, readiness and
+                # transport failures. Preserve its safe, fixed diagnostic so
+                # a delayed helper is not reported as a missing driver.
+                detail = getattr(
+                    self._disruption_manager, "initialization_error", ""
+                )
+                if isinstance(detail, str) and detail:
+                    raise RuntimeError(f"Disruption engine init failed: {detail}")
                 raise RuntimeError(
                     "Disruption engine init failed — check administrator "
                     "privileges and WinDivert files"

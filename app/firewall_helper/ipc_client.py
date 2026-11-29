@@ -23,7 +23,12 @@ import threading
 from typing import Any, Dict, List, Optional
 
 from app.firewall_helper.protocol import (
+    ERR_BAD_REQUEST,
+    ERR_INTERNAL,
     ERR_NONE,
+    ERR_NOT_READY,
+    ERR_TIMEOUT,
+    ERR_UNKNOWN_OP,
     OP_BLOCK_DEVICE,
     OP_CLEAR_ALL_BLOCKS,
     OP_DISRUPT_DEVICE,
@@ -71,6 +76,41 @@ _MUTATING_OPS = frozenset({
 
 _HELPER_READY_TIMEOUT_SEC = 90.0
 
+_INITIALIZATION_FAILED = (
+    "Privileged helper initialization failed. "
+    "Check the helper log and restart DupeZ."
+)
+_HELPER_STARTUP_ERRORS = {
+    "elevation_unavailable": (
+        "Privileged helper launch support is unavailable. "
+        "Check the installation and restart DupeZ."
+    ),
+    "elevation_refused": (
+        "Privileged helper authorization was refused or could not be completed. "
+        "Restart DupeZ to retry authorization."
+    ),
+    "elevation_failed": (
+        "Privileged helper could not be launched. "
+        "Check the installation and restart DupeZ."
+    ),
+    "helper_exited": (
+        "Privileged helper exited before becoming ready. "
+        "Check the helper log, then restart DupeZ."
+    ),
+    "readiness_timeout": (
+        "Privileged helper did not become ready within 90 seconds after launch. "
+        "Check for a pending authorization prompt, then restart DupeZ."
+    ),
+}
+
+
+class HelperStartupError(RuntimeError):
+    """A locally classified startup failure with no provider error payload."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+        super().__init__(_HELPER_STARTUP_ERRORS.get(reason, _INITIALIZATION_FAILED))
+
 
 class DisruptionManagerProxy:
     """Client-side façade with the same shape as the in-process manager.
@@ -105,8 +145,14 @@ class DisruptionManagerProxy:
         # for the helper to read on startup. Both sides prove knowledge
         # of this key before any opcode is dispatched.
         self._shared_secret: Optional[bytes] = None
+        self._initialization_error = ""
 
     # ── Lifecycle ──────────────────────────────────────────────────
+
+    @property
+    def initialization_error(self) -> str:
+        """Safe detail for the most recent unsuccessful initialize call."""
+        return self._initialization_error
 
     def _ensure_helper(self) -> None:
         """Ensure the IPC client is connected to a running helper.
@@ -158,8 +204,8 @@ class DisruptionManagerProxy:
                         ElevationError,
                         ensure_helper_running,
                     )
-                except Exception as e:
-                    raise RuntimeError(f"elevation module unavailable: {e}") from e
+                except Exception:
+                    raise HelperStartupError("elevation_unavailable") from None
 
                 self._helper_spawn_attempted = True
                 try:
@@ -170,9 +216,9 @@ class DisruptionManagerProxy:
                         shared_secret=self._shared_secret
                     )
                 except ElevationError:
-                    raise RuntimeError("helper elevation was refused") from None
+                    raise HelperStartupError("elevation_refused") from None
                 except Exception:
-                    raise RuntimeError("helper elevation failed") from None
+                    raise HelperStartupError("elevation_failed") from None
             else:
                 log.info(
                     "helper spawn already attempted this session — "
@@ -211,10 +257,8 @@ class DisruptionManagerProxy:
             except Exception:
                 pass
             if helper_exited:
-                raise RuntimeError("helper exited before becoming ready")
-            raise RuntimeError(
-                "helper did not become ready within the authorization deadline"
-            )
+                raise HelperStartupError("helper_exited")
+            raise HelperStartupError("readiness_timeout")
 
     def _call(self, op: str, args: Optional[Dict[str, Any]] = None) -> Response:
         self._ensure_helper()
@@ -225,7 +269,7 @@ class DisruptionManagerProxy:
         )
         try:
             return self._client.call(request, timeout_ms=timeout_ms)
-        except (ConnectionError, OSError, BrokenPipeError, TimeoutError) as e:
+        except (ConnectionError, OSError, BrokenPipeError, TimeoutError):
             # Pipe died (or the helper disconnected). Reset the proxy so the
             # NEXT call re-runs _ensure_helper() and, if the helper is still
             # alive, rebuilds the client. A helper that exited is not
@@ -235,7 +279,7 @@ class DisruptionManagerProxy:
             # proxy is stuck: _connected stays True, so _ensure_helper
             # short-circuits, and every subsequent call hits a dead pipe
             # and returns False forever until GUI restart.
-            log.warning("pipe peer lost (%s) — resetting proxy for reconnect", e)
+            log.warning("pipe peer lost — resetting proxy for reconnect")
             try:
                 if self._client is not None:
                     self._client.close()
@@ -253,12 +297,54 @@ class DisruptionManagerProxy:
     # ── API — matches in-process manager 1:1 ───────────────────────
 
     def initialize(self) -> bool:
+        self._initialization_error = ""
         try:
             resp = self._call(OP_INITIALIZE)
-            return bool(resp.ok and resp.result)
-        except Exception as e:
-            log.error("proxy.initialize failed: %s", e)
-            return False
+            if resp.ok and resp.result:
+                return True
+            if resp.ok:
+                self._initialization_error = (
+                    "Privileged helper could not initialize the disruption engine. "
+                    "Check the helper log for the cause."
+                )
+            else:
+                self._initialization_error = {
+                    ERR_BAD_REQUEST: (
+                        "Privileged helper rejected the initialization request. "
+                        "Check that the app and helper come from the same installation."
+                    ),
+                    ERR_UNKNOWN_OP: (
+                        "Privileged helper does not support the initialization request. "
+                        "Check that the app and helper come from the same installation."
+                    ),
+                    ERR_INTERNAL: _INITIALIZATION_FAILED,
+                    ERR_NOT_READY: (
+                        "Privileged helper is not ready to initialize the disruption engine. "
+                        "Check the helper log and restart DupeZ."
+                    ),
+                    ERR_TIMEOUT: (
+                        "Privileged helper reported an initialization timeout. "
+                        "Check the helper log and restart DupeZ."
+                    ),
+                }.get(resp.error_code, _INITIALIZATION_FAILED)
+        except HelperStartupError as exc:
+            self._initialization_error = _HELPER_STARTUP_ERRORS.get(
+                exc.reason, _INITIALIZATION_FAILED
+            )
+        except TimeoutError:
+            self._initialization_error = (
+                "Privileged helper timed out while initializing the disruption engine. "
+                "Check the helper log and restart DupeZ."
+            )
+        except (ConnectionError, OSError):
+            self._initialization_error = (
+                "Connection to the privileged helper was lost during initialization. "
+                "Restart DupeZ to retry."
+            )
+        except Exception:
+            self._initialization_error = _INITIALIZATION_FAILED
+        log.error("proxy.initialize failed: %s", self._initialization_error)
+        return False
 
     def start(self) -> None:
         """Activate the manager. Void-style to match the real manager's
