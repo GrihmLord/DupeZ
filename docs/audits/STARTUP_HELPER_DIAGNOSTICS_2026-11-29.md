@@ -60,3 +60,29 @@ the earlier native-build records do not attest new bytes. Compat runtime
 testing stays pending. Live helper startup, hardware/global-hotkey behavior,
 release approval, billing, and the previously documented Python/setuptools and
 source/licensing blockers remain outside these regression results.
+
+## Fresh local GPU build
+
+The [new GPU build record](../../packaging/license-evidence/startup-gpu-build-2026-11-29.json)
+binds the clean application checkpoint
+`369c59d853c6a402b6fc13abe4d6b0ae346d2c10` to a 57,290,543-byte executable,
+SHA-256 `1f2161613dcb15636d701b23eaf5c2f9d5b7bbabc3546a125b5e46c8fc6627fa`.
+Its exact source archive is 25,804,397 bytes, SHA-256
+`55abc05821809089543fec36ef338d3d9e90081594baace3f2a39bab4d0a4de3`.
+
+Exact-source and frozen/native inspection pass with 114 native entries and no
+System32 origins. GPU imports/TLS maintenance, normal and forced-low-resource
+dashboard safety dry-runs, and the hash-bound Windows PowerShell 5.1 consumer
+pass. All 1,186 tracked source files remain unchanged through the stages.
+The initial harness rejected the system Git executable's legitimate hard links
+before launching any child; its failed receipt is retained separately. The
+corrected harness keeps the trusted Git resolver and pre/post byte checks,
+while preserving the source and artifact locks.
+
+The local executable is
+`build/startup-diagnostics-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe`.
+It is unsigned engineering output, not a new release asset or installation.
+The real UAC and authenticated-helper startup path was not exercised; dashboard
+safety tests skip that path. No Compat executable was built or launched for
+this follow-up. Existing Python/setuptools, source/licensing and release-gate
+limits remain explicit in the new record.
