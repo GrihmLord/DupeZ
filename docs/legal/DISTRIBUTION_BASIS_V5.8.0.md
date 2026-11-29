@@ -43,8 +43,10 @@ GPU/Compat executables retain five Qt bindings, five Qt libraries, fourteen
 plugins, the SIP extension and 33 QtBase catalogs. The preparation wheel also
 contains PrintSupport and SvgWidgets, which are absent from those frozen
 executables. Packaging or delivering that wheel creates a separate artifact
-scope. The profile contains 307 collected Qt source notice documents and 379
-notice documents overall; counting them does not prove final public delivery.
+scope. The earlier licensing observation counted 307 collected Qt source notice
+documents and 379 notices overall. The WinDivert follow-up adds its embedded
+xxHash notice; use the fresh build's generated notice inventory for its exact
+count. A notice count does not prove final public delivery.
 
 Pinned retained-source headers provide GPL-3.0-only among their licensing
 options. Preserve their other applicable notices and the licenses of bundled
@@ -108,6 +110,28 @@ context and decision remain unrecorded. This question applies to an Inno-built
 installer; it does not replace the notices/source checks for portable files.
 
 ## Delivery controls
+
+### Source completeness and rebuild evidence
+
+The GPL's source requirement concerns the editable source and scripts needed
+to generate, install, run and modify the covered work, with defined exclusions
+for System Libraries and certain general-purpose tools. See
+[GPLv3 section 1](https://www.gnu.org/licenses/gpl-3.0.html#section1).
+The project's byte-identical repeat checks are additional engineering evidence;
+they are not a substitute for assessing the actual source and delivery terms.
+A failed historical binary-reproduction check does not by itself establish a
+license violation, and a matching binary hash does not establish complete
+source or redistribution permission.
+
+The inventory's uncollected Microsoft-source entry describes what the bundle
+contains. It does not decide whether those particular files qualify for an
+applicable source exclusion. Assess their actual packaging and terms separately
+from the distributing party's Microsoft redistribution entitlement. Neither an
+exemption nor a requirement to obtain proprietary Microsoft source has been
+assumed. The technical source/rebuild mappings and owner determinations remain
+separate recorded tasks.
+
+### Exact distribution channels
 
 The exact eventual artifact set must include reviewed project/dependency
 terms, deterministic notices, exact application/dependency source and relevant

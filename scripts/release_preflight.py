@@ -2890,6 +2890,8 @@ def _check_source_archive(
         "scripts/recipient_rebuild_evidence.py",
         "scripts/native_build_evidence.py",
         "scripts/release_preflight.py",
+        "scripts/native_security_review.py",
+        "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
         "scripts/verify_requirements_lock.py",
         "scripts/sbom.py",
         "docs/legal/DISTRIBUTION_BASIS_V5.8.0.md",
@@ -3025,6 +3027,9 @@ def required_distribution_artifacts(version: str) -> tuple[str, ...]:
 
 def check_dist(version: str, *, allow_unsigned: bool = False) -> list[str]:
     errors: list[str] = []
+    from scripts.native_security_review import release_errors
+
+    errors.extend(release_errors())
     license_policy_errors, _ = _check_license_policy(distribution=True)
     errors.extend(license_policy_errors)
     required = required_distribution_artifacts(version)

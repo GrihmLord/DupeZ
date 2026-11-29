@@ -31,11 +31,8 @@ from __future__ import annotations
 
 import ctypes
 import inspect
-import os
 import random
 import socket
-import subprocess
-import sys
 import threading
 import time
 import traceback
@@ -44,16 +41,7 @@ from ctypes import wintypes
 from typing import Any, Callable, Dict, List, Optional
 
 from app.logs.logger import log_info, log_error, log_warning
-from app.utils.helpers import _NO_WINDOW
-
-# safe_subprocess is loaded lazily — this module is Windows-only and we
-# want imports to succeed on non-Windows hosts running unit tests.
-try:
-    from app.core import safe_subprocess as _safe_sp
-    from app.core.safe_subprocess import SafeSubprocessError as _SafeSpErr
-except Exception:  # pragma: no cover
-    _safe_sp = None
-    _SafeSpErr = Exception  # type: ignore[assignment,misc]
+from app.firewall.native_runtime_guard import locked_managed_windivert
 
 # Traffic pattern analyzer — passive observer for live stats & game state
 try:
@@ -180,7 +168,13 @@ class WinDivertDLL:
     """Thin ctypes wrapper around WinDivert.dll functions."""
 
     def __init__(self, dll_path: str) -> None:
-        self._dll = ctypes.WinDLL(dll_path)
+        with locked_managed_windivert(dll_path) as validated_path:
+            self._dll_path = validated_path
+            # The reviewed DLL imports only Windows system libraries. Do not
+            # change process-wide DLL directories or consult PATH for them.
+            self._dll = ctypes.WinDLL(
+                str(validated_path), use_last_error=True, winmode=0x800,
+            )
         self.batch_available = False
 
         # WinDivertOpen
@@ -230,9 +224,26 @@ class WinDivertDLL:
 
     def open(self, filter_str: str, layer: int = WINDIVERT_LAYER_NETWORK,
              priority: int = 0, flags: int = WINDIVERT_FLAG_NONE) -> None:
-        return self._dll.WinDivertOpen(
-            filter_str.encode('ascii'), layer, priority, flags
-        )
+        # Open may install/load the adjacent driver after the DLL constructor
+        # returns. Revalidate and hold both reviewed files through that call.
+        handle = None
+        try:
+            with locked_managed_windivert(self._dll_path):
+                handle = self._dll.WinDivertOpen(
+                    filter_str.encode('ascii'), layer, priority, flags
+                )
+                last_error = ctypes.get_last_error()
+        except Exception:
+            # A post-call integrity check can fail after Open acquired a
+            # handle, before the engine receives ownership of it.
+            if handle not in (None, 0, -1, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF):
+                try:
+                    self._dll.WinDivertClose(handle)
+                except Exception:
+                    pass
+            raise
+        ctypes.set_last_error(last_error)
+        return handle
 
     def recv(self, handle, packet_buf, buf_len, recv_len, addr):
         return self._dll.WinDivertRecv(handle, packet_buf, buf_len,
@@ -914,55 +925,6 @@ class NativeWinDivertEngine:
     def start(self) -> bool:
         """Open WinDivert handle and start packet processing thread."""
         try:
-            # Kill any existing clumsy.exe first — only one process can
-            # hold a WinDivert handle at a time. Routed through
-            # safe_subprocess so the spawn is audit-logged and the
-            # taskkill binary is resolved from System32 (no PATH hijack).
-            try:
-                if _safe_sp is not None:
-                    taskkill_path = _safe_sp.resolve_system_binary("taskkill")
-                    _safe_sp.run(
-                        [taskkill_path, "/F", "/IM", "clumsy.exe"],
-                        timeout=5.0,
-                        expect_returncode=None,  # rc=128 if no process — fine
-                        intent="native_divert.kill_preexisting_clumsy",
-                    )
-                    time.sleep(0.05)  # brief pause — handle release
-            except _SafeSpErr:
-                pass
-            except Exception:
-                pass
-
-            # Add DLL directory to search path so WinDivert.dll can find
-            # WinDivert64.sys (which must be in the same directory)
-            dll_dir = os.path.dirname(os.path.abspath(self.dll_path))
-            log_info(f"NativeEngine: DLL directory = {dll_dir}")
-
-            # Verify WinDivert64.sys exists alongside the DLL
-            sys_path = os.path.join(dll_dir, "WinDivert64.sys")
-            if not os.path.exists(sys_path):
-                log_error(f"NativeEngine: WinDivert64.sys NOT FOUND at {sys_path}")
-                return False
-
-            try:
-                kernel32 = ctypes.windll.kernel32
-                kernel32.SetDllDirectoryW(dll_dir)
-                log_info(f"NativeEngine: SetDllDirectoryW({dll_dir})")
-            except Exception as e:
-                log_error(f"NativeEngine: SetDllDirectoryW failed: {e}")
-                # Fall back to adding to PATH
-                os.environ["PATH"] = dll_dir + ";" + os.environ.get("PATH", "")
-
-            # Runtime integrity: verify DLL hasn't been tampered with
-            try:
-                from app.core.crypto import compute_file_integrity
-                dll_hash = compute_file_integrity(self.dll_path)
-                sys_hash = compute_file_integrity(sys_path)
-                log_info(f"NativeEngine: DLL integrity SHA-384={dll_hash[:16]}...")
-                log_info(f"NativeEngine: SYS integrity SHA-384={sys_hash[:16]}...")
-            except Exception as ie:
-                log_error(f"NativeEngine: integrity check failed: {ie}")
-
             log_info(f"NativeEngine: loading WinDivert.dll from {self.dll_path}")
             self._divert = WinDivertDLL(self.dll_path)
 

@@ -2,11 +2,10 @@
 """
 Packet Classification Engine — Phase 2 of DupeZ v5 Roadmap.
 
-Classifies intercepted packets by game-relevant categories using header
-inspection, size heuristics, and frequency analysis. This enables
-surgical disruption: target only position updates while leaving keepalives
-alone, or selectively corrupt state replication without killing the
-connection.
+Classifies intercepted packets using header inspection, size heuristics,
+and frequency analysis. Category names are estimates for selective module
+policies; header and size observations do not establish application-level
+meaning, identify position updates, or guarantee connection preservation.
 
 v5.1 Auto-Calibration:
   On startup the classifier enters a calibration phase where it observes
@@ -34,6 +33,11 @@ from collections import defaultdict, deque
 from enum import Enum, auto
 from typing import Dict, List, Optional, Tuple
 
+from app.firewall.packet_headers import (
+    ipv4_transport_bounds,
+    tcp_header_length,
+    udp_payload_length,
+)
 from app.logs.logger import log_info
 
 __all__ = [
@@ -330,21 +334,14 @@ class PacketClassifier:
         Returns:
             PacketCategory indicating the packet's likely function.
         """
-        pkt_len = len(packet_data)
-
-        # Minimum IP header
-        if pkt_len < 20:
+        bounds = ipv4_transport_bounds(packet_data)
+        if bounds is None:
+            # Includes IPv6 and fragments: no transport assumptions without
+            # a supported, complete datagram. Do not train on these packets.
             self._stats["unknown"] += 1
             return PacketCategory.UNKNOWN
 
-        # Parse IP header
-        ip_version = (packet_data[0] >> 4) & 0x0F
-        if ip_version != 4:
-            # IPv6 — classify as unknown for now (IPv6 path is a v5.2 item)
-            self._stats["unknown"] += 1
-            return PacketCategory.UNKNOWN
-
-        ihl = (packet_data[0] & 0x0F) * 4
+        ihl, pkt_len = bounds
         protocol = packet_data[9]
 
         # Extract IP addresses for flow tracking
@@ -358,10 +355,13 @@ class PacketClassifier:
             return cat
 
         # UDP (protocol 17)
-        if protocol == 17 and pkt_len >= ihl + 8:
+        if protocol == 17:
+            udp_payload_len = udp_payload_length(packet_data, ihl, pkt_len)
+            if udp_payload_len is None:
+                self._stats["unknown"] += 1
+                return PacketCategory.UNKNOWN
             src_port = struct.unpack("!H", packet_data[ihl:ihl + 2])[0]
             dst_port = struct.unpack("!H", packet_data[ihl + 2:ihl + 4])[0]
-            udp_payload_len = pkt_len - ihl - 8
 
             # Track flow for frequency analysis
             if self._enable_frequency:
@@ -431,7 +431,7 @@ class PacketClassifier:
     def _classify_tcp(self, packet_data: bytearray, ihl: int,
                       pkt_len: int) -> PacketCategory:
         """Classify TCP packets (auth, anti-cheat, Steam queries)."""
-        if pkt_len < ihl + 20:
+        if tcp_header_length(packet_data, ihl, pkt_len) is None:
             return PacketCategory.UNKNOWN
 
         tcp_flags = packet_data[ihl + 13]

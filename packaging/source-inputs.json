@@ -1,6 +1,6 @@
 {
   "schema": "dupez.source-inputs.v1",
-  "reviewed_on": "2026-10-25",
+  "reviewed_on": "2026-11-24",
   "scope": "third-party-source-inputs",
   "delivery_gaps": [
     "This inventory collects upstream version-source inputs, not an attested reconstruction of every shipped native binary; bundled/transitive native library sources and build inputs still require exact-artifact review.",
@@ -553,21 +553,21 @@
     },
     {
       "id": "windivert",
-      "version": "2.2",
+      "version": "2.2.2",
       "source_status": "upstream-source-pinned",
       "evidence_urls": [
-        "https://api.github.com/repos/basil00/WinDivert/git/ref/tags/v2.2.0",
-        "https://github.com/basil00/WinDivert/releases/tag/v2.2.0"
+        "https://api.github.com/repos/basil00/WinDivert/git/ref/tags/v2.2.2",
+        "https://github.com/basil00/WinDivert/releases/tag/v2.2.2"
       ],
       "gaps": [
-        "Both bundled WinDivert DLL and driver match the official v2.2.0 release asset, whose tag resolves to the pinned source commit (recorded 2026-10-24). Independent source rebuild/replacement evidence, exact build inputs and applicable driver-signing constraints remain unresolved."
+        "The managed DLL and driver use verified official v2.2.2 release bytes and matching pinned source commit. Alternative user-mode compilation evidence is separate from reconstruction of the original DLL or kernel driver; historical toolchain/WDK/signing inputs, driver-effect compatibility, and Compat runtime testing remain unresolved."
       ],
       "artifacts": [
         {
-          "filename": "WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
-          "url": "https://codeload.github.com/basil00/WinDivert/zip/091ffb3d49094253bacaee5c7cdd227409218ad8",
-          "size": 203333,
-          "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16"
+          "filename": "WinDivert-2.2.2-1789526ecfb9ff5397c94f9f54c1a3dc2fb60440.zip",
+          "url": "https://codeload.github.com/basil00/WinDivert/zip/1789526ecfb9ff5397c94f9f54c1a3dc2fb60440",
+          "size": 203965,
+          "sha256": "25054821d47ec0ef2227c79f3d6688a3a11d6a128d8f103710d1022e92ea1054"
         }
       ]
     },

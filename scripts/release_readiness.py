@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import release_preflight as preflight
+from scripts import native_security_review
 
 REQUIRED_CHECKS = frozenset({
     "Analyze Python", "dependency-review", "GPU and Compat frozen boundary",
@@ -122,6 +123,14 @@ def collect_readiness(version: str, *, github_commit: str | None = None) -> dict
                              "Repair the owner-evidence record; do not manufacture approvals."))
     inventory = [_inventory_file(f"dist/{name}") for name in
                  (*preflight.required_distribution_artifacts(version), *EVIDENCE_FILES)]
+    native_errors = native_security_review.release_errors()
+    checks.append(_check(
+        "native-interpreter-security", "blocked" if native_errors else "not-checked",
+        " ".join(native_errors) if native_errors else
+        "No recorded interpreter blocker; exact binary security review is still required.",
+        "Adopt a patched interpreter with pinned binaries, source and rebuild evidence; "
+        "a clean PyPI scan does not assess CPython or bundled native libraries.",
+    ))
     inventory.append(_inventory_file("LICENSE.txt"))
     unavailable = [item["path"] for item in inventory if item["state"] != "present-unverified"]
     checks.append(_check("release-input-inventory", "blocked" if unavailable else "not-checked",

@@ -96,6 +96,9 @@ def held_file(row: dict):
         if final.startswith("\\\\?\\"):
             final = final[4:]
         require(os.path.normcase(os.path.normpath(final)) == os.path.normcase(str(path)), "Input lock resolved elsewhere")
+        # A build holds thousands of these generators; only the file handle
+        # needs to survive the yield, not each 64 KiB path scratch buffer.
+        del buffer
         require(pin(path) == row, "Locked input pin differs")
         yield path
         require(pin(path) == row, "Locked input changed")

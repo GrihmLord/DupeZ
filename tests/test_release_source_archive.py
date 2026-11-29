@@ -49,6 +49,8 @@ _REQUIRED = {
     "scripts/recipient_rebuild_evidence.py",
     "scripts/native_build_evidence.py",
     "scripts/release_preflight.py",
+    "scripts/native_security_review.py",
+    "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
     "scripts/verify_requirements_lock.py",
     "scripts/sbom.py",
     "docs/legal/DISTRIBUTION_BASIS_V5.8.0.md",

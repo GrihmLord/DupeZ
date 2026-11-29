@@ -6,13 +6,19 @@ source inputs and records unresolved work. It does not approve distribution,
 complete corresponding source, native reproducibility or public retention.
 Compat runtime testing remains pending; none of these commands launches Compat.
 
+The retained CPython 3.13.17 runtime also has an unresolved
+[security adoption gap](../audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md) following
+upstream 3.13.18. These recipes preserve its exact source mapping for engineering
+work; successful builds and source verification do not clear that release blocker.
+
 ## Plan the exact inputs
 
 [`packaging/engineering-source-inputs.json`](../../packaging/engineering-source-inputs.json)
-is separate from the canonical and historical manifests. Its 46 entries comprise
+is separate from the canonical and historical manifests. Its 48 entries comprise
 the profile's 24 runtime distributions and 10 additional components, ten pinned
-freezer/bundler tools, QtTools source for the catalog compiler, and an unresolved
-Microsoft runtime entry. The 45 retained source archives total 227,653,716 bytes.
+freezer/bundler tools, QtTools source for the catalog compiler, two unresolved
+Microsoft runtime entries and one historical WinDivert source component. The
+46 retained source archives total 227,857,681 bytes.
 Inno Setup is inventoried tooling; these two frozen executables contain no
 installer. Inspect the full versions, upstream URLs, hashes and gaps as data:
 
@@ -28,6 +34,28 @@ It collects all pinned inputs, retaining unresolved entries in the receipt.
 Microsoft runtime source is not supplied. No WebEngine, full-Qt or software
 OpenGL helper source archive is included. Individual Qt module archives retain
 their original complete contents, including unused source files.
+
+The renamed MSVCP140 DLL in NumPy's wheel is version 14.40.33810.0 and has its
+own `runtime-msvc-numpy` source entry. Exact path/hash checks prevent it from
+being attributed to NumPy source or the newer 14.51.36247.0 private/base runtime.
+Its source and distribution-basis assessment remain unresolved.
+
+The supplemental [native dependency manifest](../../packaging/native-transitive-source-inputs.json)
+adds six CPython dependency source archives: OpenSSL, libffi, bzip2, xz, zlib and
+mpdecimal. Their versions are independently derived from the pinned CPython
+build files before the manifest is accepted. Expat's source remains inside the
+existing interpreter archive. Binary-dependency comparison packages are
+evidence inputs and are not included as source archives. The separate receipts
+distinguish direct and transitive components, retain unresolved mappings, and
+reject archive-name collisions between manifests.
+
+The combined inventory contains 54 components and 52 source archives totaling
+292,219,039 bytes. The separate `historical-windivert-clumsy` component retains
+the immutable WinDivert 2.2.0 source for old A/B/C packages inside the application
+and upstream Clumsy source archives, and for the Clumsy recipe's 2.2.0 import
+library. It is not the current managed runtime, which maps to WinDivert 2.2.2.
+Retaining the historical source version does not reconstruct those original
+binary packages or resolve their compiler/signing history.
 
 Prepare a clean Git checkout at the exact application checkpoint and the
 matching local build/adoption record. Every collected recipe and the engineering
@@ -54,8 +82,8 @@ archive filenames, sizes and hashes must match the manifest. Acquisition of
 missing inputs is separate: `create` has no network-download mode.
 
 ```powershell
-$sourceBuild = 'build/native-source-release-20261124'
-$sourceEvidence = 'packaging/license-evidence/native-source-builds-2026-11-24.json'
+$sourceBuild = 'build/qt-native-followup-20261129'
+$sourceEvidence = 'packaging/license-evidence/qt-native-followup-builds-2026-11-29.json'
 $sourcePython = Join-Path $sourceBuild 'runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe'
 $sourceBase = 'build/native-security-20261024/python-3.13.17/runtime/tools'
 $sourceCaches = @(
@@ -63,7 +91,9 @@ $sourceCaches = @(
     'build/native-source-mapping-20261025/archives',
     'build/qt6121-inputs-20261124/public-source',
     'build/qt6121-inputs-20261124/cache',
-    'build/engineering-source-20261124/archives'
+    'build/engineering-source-20261124/archives',
+    'build/native-transitives-20261124/archives',
+    'build/windivert-native-rebuild-20261124/research'
 )
 $sourceArgs = @(
     '-I', 'scripts/engineering_source_bundle.py', 'create',
@@ -110,7 +140,8 @@ false even when byte verification succeeds.
 The [Qt translation record](../../packaging/license-evidence/qt-6121-translations-2026-11-24.json)
 reconstructs all 314 catalogs, including the 33 retained QtBase catalogs,
 byte-for-byte using the pinned publisher compiler. It does not rebuild lrelease,
-QtCore or the other native libraries. The
+QtCore or the other native libraries. The separate QtCore recipe below compiles
+the public QtBase source with an alternative toolchain. The
 [Qt source comparison](../../packaging/license-evidence/qt-6121-source-correspondence-2026-11-24.json)
 preserves absent/mismatching source metadata instead of treating version equality
 as binary-source proof.
@@ -152,10 +183,47 @@ Source-bundle collection never invokes these compilation commands. Keep separate
 source/toolchain/output pins, build logs, patch descriptions and limits; compare
 fresh repeat outputs before claiming repeatability. Linking alone does not
 establish stock-binary equality, ABI compatibility or a safe runtime replacement.
-Driver signing and WinDivert replacement remain separate. Actual attempt counts,
+Driver signing and live compatibility remain separate. Actual attempt counts,
 hashes and results belong in the dated native evidence, not this recipe.
 
-Other unresolved mappings include Python's native externals, CFFI/libffi,
+The WinDivert recipe now targets the immutable 2.2.2 source archive supplied by
+the engineering manifest. The managed application uses the separately verified
+official 2.2.2 DLL and signed driver. The experimental DLL is never substituted
+into the application or loaded. Its build uses the private toolchain's standard
+`stddef.h` and disables LLVM's loop-to-memcpy conversion so the upstream copy
+loops do not introduce a CRT dependency. These compiler adaptations are recorded
+with the unchanged source and exact commands.
+
+```powershell
+# Compile only the user-mode DLL, then inspect its PE data without loading it.
+& $sourcePython -I scripts/native_rebuild/build_windivert.py --run recipient-222
+if ($LASTEXITCODE -ne 0) { throw 'WinDivert DLL compilation failed; retain its logs' }
+
+# Download and verify the fixed portable CMake and Ninja packages if absent.
+# This preparation does not execute those tools or install them globally.
+& $sourcePython -I scripts/native_rebuild/build_qt_tools.py --acquire
+if ($LASTEXITCODE -ne 0) { throw 'Qt build-tool verification failed' }
+
+# The default source kind is the official public QtBase archive in this bundle.
+& $sourcePython -I scripts/native_rebuild/build_qt_core.py --run-name recipient-plan
+if ($LASTEXITCODE -ne 0) { throw 'QtCore source preparation failed' }
+& $sourcePython -I scripts/native_rebuild/build_qt_core.py --run-name recipient-core --execute
+if ($LASTEXITCODE -ne 0) { throw 'QtCore compilation failed; retain its logs' }
+```
+
+QtCore compilation invokes upstream CMake feature probes and generated host
+build utilities. GUI, Network, other optional modules, examples, tests and
+documentation are disabled. It does not install Qt or run DupeZ. This private
+LLVM-MinGW build has a different C++ ABI from the retained MSVC/PyQt runtime;
+successful compilation cannot establish that it is a compatible replacement.
+The recipe verifies the official archive's exact root prefix and source bytes.
+Its explicit `--source-kind installer` option exists only to reproduce the
+separately recorded preparation-cache experiment. That cache archive is not the
+source archive supplied to recipients. Downloaded compiler/CMake/Ninja packages
+remain separately pinned build inputs; the source ZIP does not contain them.
+
+Other unresolved work includes reconstructing Python's native externals from
+the six newly supplied source archives and the vendored Expat tree, CFFI/libffi,
 cryptography's OpenSSL/Rust dependencies, NumPy/OpenBLAS and its runtime,
 Pillow's codecs, PortAudio, libyaml, generated extension toolchains and Microsoft
 runtime distribution entitlement. See each component's `gaps` and the separate

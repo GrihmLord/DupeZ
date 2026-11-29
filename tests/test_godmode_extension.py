@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import struct
 
 import pytest
 
@@ -26,6 +27,7 @@ from app.firewall.native_divert_engine import WINDIVERT_ADDRESS
 def _ipv4_tcp(payload_size: int, flags: int = 0x10) -> bytearray:
     packet = bytearray(40 + payload_size)
     packet[0] = 0x45
+    struct.pack_into("!H", packet, 2, len(packet))
     packet[9] = 6
     packet[20 + 12] = 0x50
     packet[20 + 13] = flags
@@ -35,7 +37,9 @@ def _ipv4_tcp(payload_size: int, flags: int = 0x10) -> bytearray:
 def _ipv4_udp(payload_size: int) -> bytearray:
     packet = bytearray(28 + payload_size)
     packet[0] = 0x45
+    struct.pack_into("!H", packet, 2, len(packet))
     packet[9] = 17
+    struct.pack_into("!H", packet, 24, 8 + payload_size)
     return packet
 
 

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from queue import Empty, Queue
+from threading import Event, Thread
 from typing import Any, Callable, Iterable
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -64,6 +66,25 @@ def format_diagnostics_report(results: Iterable[Any]) -> str:
     return "\n".join(lines).rstrip()
 
 
+def _run_checks(
+    runner: Callable[..., Iterable[Any]],
+    messages: Queue,
+    cancelled: Event,
+) -> None:
+    """The worker owns no Qt objects and never updates a deleted dialog."""
+    def report(result: Any) -> None:
+        if not cancelled.is_set():
+            messages.put(("progress", result))
+
+    try:
+        results = list(runner(should_cancel=cancelled.is_set, on_result=report))
+        if not cancelled.is_set():
+            messages.put(("complete", results))
+    except Exception as exc:
+        if not cancelled.is_set():
+            messages.put(("error", type(exc).__name__))
+
+
 class DiagnosticsDialog(QDialog):
     """Show checks and export only the redacted support-bundle payload."""
 
@@ -85,6 +106,18 @@ class DiagnosticsDialog(QDialog):
         self._save_path_provider = save_path_provider or self._choose_save_path
         self._default_save_path = default_save_path
         self._clipboard = clipboard
+        self._results_ready = True
+        self._checks_pending = False
+        self._closed = False
+        self._check_thread: Thread | None = None
+        self._check_cancelled = Event()
+        self._check_messages: Queue = Queue()
+        self._pending_runner: Callable[..., Iterable[Any]] | None = None
+        self._check_timer = QTimer(self)
+        self._check_timer.setInterval(40)
+        self._check_timer.timeout.connect(self._poll_checks)
+        # Capture only the event: a running worker must not retain the widget.
+        self.destroyed.connect(lambda _obj=None, event=self._check_cancelled: event.set())
 
         self.setWindowTitle("DupeZ Diagnostics")
         self.setModal(True)
@@ -137,6 +170,103 @@ class DiagnosticsDialog(QDialog):
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
 
+    def start_checks(self, runner: Callable[..., Iterable[Any]]) -> bool:
+        """Start one owned run; wait for a cancelled check before reopening."""
+        if self._checks_pending and not self._closed:
+            return False
+        self._closed = False
+        self._checks_pending = True
+        self._results = []
+        self._set_results_ready(False)
+        self.action_status.setStyleSheet("")
+        self.action_status.setText("Checks are running. Close to cancel remaining checks.")
+        if self._check_thread is not None and self._check_thread.is_alive():
+            self._check_cancelled.set()
+            self._pending_runner = runner
+            self.report_view.setPlainText("Finishing the previous check before restarting…")
+        else:
+            self._begin_checks(runner)
+        self._check_timer.start()
+        return True
+
+    def _begin_checks(self, runner: Callable[..., Iterable[Any]]) -> None:
+        self._pending_runner = None
+        self._check_cancelled.clear()
+        self._check_messages = Queue()
+        self.report_view.setPlainText("Running local checks…")
+        self._check_thread = Thread(
+            target=_run_checks,
+            args=(runner, self._check_messages, self._check_cancelled),
+            name="DupeZ-diagnostics",
+            daemon=True,
+        )
+        try:
+            self._check_thread.start()
+        except Exception as exc:
+            self._check_thread = None
+            self._check_messages.put(("error", type(exc).__name__))
+
+    def _poll_checks(self) -> None:
+        if self._closed:
+            return
+        if self._pending_runner is not None:
+            if self._check_thread is not None and self._check_thread.is_alive():
+                return
+            self._begin_checks(self._pending_runner)
+        while True:
+            try:
+                kind, value = self._check_messages.get_nowait()
+            except Empty:
+                return
+            if kind == "progress":
+                self._results.append(value)
+                self.report_view.setPlainText(
+                    format_diagnostics_report(self._results)
+                    + "\n\nRunning remaining local checks…"
+                )
+                continue
+            self._check_timer.stop()
+            self._checks_pending = False
+            if kind == "complete":
+                self._results = value
+                self.report_view.setPlainText(format_diagnostics_report(value))
+                self._set_results_ready(True)
+                self.action_status.setText("Checks finished. Review their results before exporting.")
+            else:
+                log_error(f"Diagnostics worker failed ({value})")
+                self.report_view.setPlainText(
+                    format_diagnostics_report(self._results)
+                    + "\n\nChecks failed to finish; these results are incomplete."
+                )
+                self._set_action_status(
+                    "Checks failed to finish. Close and reopen diagnostics to retry.",
+                    success=False,
+                )
+            return
+
+    def _set_results_ready(self, ready: bool) -> None:
+        self._results_ready = ready
+        self.copy_button.setEnabled(ready)
+        self.save_button.setEnabled(ready)
+
+    def _cancel_checks(self) -> None:
+        self._closed = True
+        self._check_cancelled.set()
+        self._pending_runner = None
+        self._check_timer.stop()
+        if self._checks_pending:
+            self._checks_pending = False
+            self._set_results_ready(False)
+            self.action_status.setText("Checks canceled; no complete report is available.")
+
+    def done(self, result: int) -> None:
+        self._cancel_checks()
+        super().done(result)
+
+    def closeEvent(self, event) -> None:
+        self._cancel_checks()
+        super().closeEvent(event)
+
     @staticmethod
     def _choose_save_path(parent: QWidget, initial_path: str) -> str:
         selected, _filter = QFileDialog.getSaveFileName(
@@ -161,6 +291,8 @@ class DiagnosticsDialog(QDialog):
 
     def copy_support_bundle(self) -> bool:
         """Build, re-sanitize, and copy JSON without exposing raw failures."""
+        if not self._results_ready:
+            return False
         try:
             payload = self._bundle_builder(**self._bundle_kwargs())
             safe_payload = sanitize_support_value(payload)
@@ -197,6 +329,8 @@ class DiagnosticsDialog(QDialog):
 
     def save_support_bundle(self) -> bool:
         """Prompt for an exclusive JSON destination and verify the result."""
+        if not self._results_ready:
+            return False
         try:
             initial = self._default_save_path or default_support_bundle_path()
             selected = self._save_path_provider(self, str(initial))

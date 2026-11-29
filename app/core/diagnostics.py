@@ -118,25 +118,19 @@ def _check_admin() -> CheckResult:
 
 def _check_windivert_files() -> CheckResult:
     """WinDivert.dll + WinDivert64.sys must be present beside the exe."""
-    try:
-        from app.utils.helpers import find_resource_path
-        candidates = [
-            ("WinDivert.dll", find_resource_path("app/firewall/WinDivert.dll")),
-            ("WinDivert64.sys", find_resource_path("app/firewall/WinDivert64.sys")),
-        ]
-    except Exception:
-        # Fallback: search likely locations directly.
-        candidates = [
-            ("WinDivert.dll", os.path.join("app", "firewall", "WinDivert.dll")),
-            ("WinDivert64.sys", os.path.join("app", "firewall", "WinDivert64.sys")),
-        ]
+    from app.utils.helpers import get_resource_path
 
-    missing = [n for n, p in candidates if not (p and os.path.exists(p))]
+    candidates = [
+        (name, get_resource_path(f"firewall/{name}"))
+        for name in ("WinDivert.dll", "WinDivert64.sys")
+    ]
+
+    missing = [n for n, p in candidates if not os.path.isfile(p)]
     if not missing:
         return CheckResult(
             name="WinDivert driver",
             status=CheckStatus.PASS,
-            message="WinDivert.dll + WinDivert64.sys present",
+            message="Managed WinDivert files present; runtime admission is checked separately",
         )
     return CheckResult(
         name="WinDivert driver",
@@ -145,7 +139,7 @@ def _check_windivert_files() -> CheckResult:
         fix_hint=(
             "WinDivert files are bundled with DupeZ. If they're missing, "
             "your installer was incomplete or AV quarantined them. "
-            "Re-install from the latest signed GitHub release, verify the "
+            "Re-install from the official GitHub release, verify the "
             "published hashes, and investigate the quarantine event. Do not "
             "create a broad antivirus exclusion."
         ),
@@ -183,26 +177,23 @@ def _check_npcap() -> CheckResult:
 
 
 def _check_clumsy_fallback() -> CheckResult:
-    """clumsy.exe is the optional fallback engine when native is unavailable."""
-    candidates = [
-        "app/firewall/clumsy.exe",
-        os.path.join("app", "firewall", "clumsy.exe"),
-    ]
-    for p in candidates:
-        if os.path.exists(p):
-            return CheckResult(
-                name="clumsy.exe fallback (optional)",
-                status=CheckStatus.PASS,
-                message=f"clumsy.exe present at {p}",
-            )
+    """Check the managed Clumsy resource without launching its runtime."""
+    from app.utils.helpers import get_resource_path
+
+    if os.path.isfile(get_resource_path("firewall/clumsy.exe")):
+        return CheckResult(
+            name="Clumsy standard-effects engine",
+            status=CheckStatus.PASS,
+            message="Managed clumsy.exe present; packet effects were not exercised",
+        )
     return CheckResult(
-        name="clumsy.exe fallback (optional)",
-        status=CheckStatus.WARN,
-        message="not found",
+        name="Clumsy standard-effects engine",
+        status=CheckStatus.FAIL,
+        message="managed clumsy.exe not found",
         fix_hint=(
-            "DupeZ prefers the native WinDivert engine and only falls "
-            "back to clumsy.exe automation when native is unavailable. "
-            "Missing clumsy.exe is non-fatal."
+            "Standard packet effects require the bundled Clumsy engine. "
+            "Re-install from the official release and verify the published "
+            "hashes. Native extensions do not replace a missing Clumsy runtime."
         ),
     )
 
@@ -649,7 +640,7 @@ ALL_CHECKS: List[DiagnosticCheck] = [
     ),
     DiagnosticCheck(
         name="clumsy",
-        description="Verify clumsy.exe fallback availability (optional)",
+        description="Verify the managed Clumsy standard-effects engine is present",
         runner=_check_clumsy_fallback,
     ),
     DiagnosticCheck(
@@ -700,19 +691,34 @@ ALL_CHECKS: List[DiagnosticCheck] = [
 ]
 
 
-def run_all_checks() -> List[CheckResult]:
-    """Run every registered check and return results in registration order."""
+def run_all_checks(
+    *,
+    should_cancel: Callable[[], bool] | None = None,
+    on_result: Callable[[CheckResult], None] | None = None,
+) -> List[CheckResult]:
+    """Run checks in order, optionally reporting progress and stopping early.
+
+    Cancellation is cooperative: a running check finishes, but its result is
+    discarded and no next check starts. A cancelled return is a partial report.
+    """
     out: List[CheckResult] = []
     for chk in ALL_CHECKS:
+        if should_cancel is not None and should_cancel():
+            break
         try:
-            out.append(chk.runner())
+            result = chk.runner()
         except Exception as exc:
             log_warning(f"diagnostics: {chk.name} raised: {exc}")
-            out.append(CheckResult(
+            result = CheckResult(
                 name=chk.name,
                 status=CheckStatus.WARN,
                 message=f"check crashed: {exc}",
-            ))
+            )
+        if should_cancel is not None and should_cancel():
+            break
+        out.append(result)
+        if on_result is not None:
+            on_result(result)
     return out
 
 

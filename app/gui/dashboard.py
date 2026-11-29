@@ -1292,13 +1292,21 @@ class DupeZDashboard(QMainWindow):
             QMessageBox.warning(self, "Risk Score", f"Could not compute: {exc}")
 
     def _show_diagnostics(self) -> None:
-        """Run all diagnostic self-checks and display the results."""
+        """Display diagnostics while local checks run outside the UI thread."""
         try:
             from app.core.diagnostics import run_all_checks
             from app.gui.diagnostics_dialog import DiagnosticsDialog
 
-            results = run_all_checks()
-            DiagnosticsDialog(results, self).exec()
+            dialog = getattr(self, "_diagnostics_dialog", None)
+            if dialog is None:
+                dialog = DiagnosticsDialog([], self)
+                self._diagnostics_dialog = dialog
+            if dialog.isVisible():
+                dialog.raise_()
+                dialog.activateWindow()
+                return
+            dialog.start_checks(run_all_checks)
+            dialog.exec()
         except Exception as exc:
             log_error(
                 f"diagnostics display failed ({type(exc).__name__})"

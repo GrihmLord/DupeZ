@@ -1,0 +1,4284 @@
+{
+  "acquisition_receipt": {
+    "path": "build/native-transitives-20261124/acquisition.json",
+    "sha256": "cd373bed297c59a3a1e93abfd7005b3d2e5850f39e0c304c7bf241a2fce51ee2",
+    "size": 9761
+  },
+  "adoption_basis": {
+    "path": "packaging/license-evidence/native-source-builds-2026-11-24.json",
+    "sha256": "13f63c96b052416f13a7332ba23a9cf9b3c42622d308dd43dc34d0ce10418460",
+    "size": 100432
+  },
+  "adoption_basis_checkpoint": "1668606e2856296a757d2442d90fa226bdaae9eb",
+  "collector": {
+    "path": "build/native-transitives-20261124/collect_mapping.py",
+    "sha256": "b9398de1197e1202d70fca241e190d935f4f74957fb573904cb14db6f9aa9219",
+    "size": 15248
+  },
+  "compat_runtime_tested": false,
+  "complete_corresponding_source": false,
+  "counts": {
+    "official_dependency_dlls_byte_identical": 3,
+    "retained_native_dependency_files": 12,
+    "source_files_matching_git_blobs": 7143,
+    "supplemental_archive_bytes": 64361358,
+    "supplemental_source_archives": 6,
+    "supplemental_source_components": 6,
+    "vendored_expat_files": 27
+  },
+  "cpython_version": "3.13.17",
+  "distribution_approved": false,
+  "expected_inventory": {
+    "path": "build/native-transitives-20261124/expected-native-transitives.json",
+    "sha256": "65b2cc4be0a24cff994d01032d800f89a97088c8c7528a79dbc95e8c097588f0",
+    "size": 469
+  },
+  "frozen_native_inventories": [
+    {
+      "inventory": {
+        "path": "build/native-source-release-20261124/runtime-checkout/build/clean-gpu/dupez_gpu/native-binaries.json",
+        "sha256": "010325db6ae0e19d77f80986118251de033a6b8bb1527f34e86f9e6a74a87f6f",
+        "size": 47276
+      },
+      "native_files": 114,
+      "runtime_executed_during_review": false,
+      "selected_dependencies": {
+        "_bz2.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "0adf0680f54eec173401230df0aa561aa188c7f4d40e5f2ba790d333c6057d8d"
+        },
+        "_ctypes.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "487d9041455132d74ed26c0eae514675c31010a926db0cd6c6f391fcccc66c42"
+        },
+        "_decimal.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "7e8e5d026e22be2669b2ac6175fece6b7fbe2faf1e456fa4785130832d244955"
+        },
+        "_elementtree.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "5436c3d722e4b7709d20cb9bbb8385253337651417cc6a5d447f7b9e8a9da7a9"
+        },
+        "_hashlib.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "fc9075f3a836fdcbb826b541f4d1e9382d84c73f830f5f51f8ca3b9ccb9d42cb"
+        },
+        "_lzma.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "09596ee41dadfabe006429f1cbb7505a3006daa80206ae2dd2d0d8d5936b6229"
+        },
+        "_ssl.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "74bfe7a396737cf5910cf4a789d9cf4263ba6ba93c994ce8d5e2f61fa972097d"
+        },
+        "libcrypto-3.dll": {
+          "origin": "verified-base-python",
+          "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319"
+        },
+        "libffi-8.dll": {
+          "origin": "verified-base-python",
+          "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a"
+        },
+        "libssl-3.dll": {
+          "origin": "verified-base-python",
+          "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32"
+        },
+        "pyexpat.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "4095f444c5d0fe9d24c1a46a8630459f8488c5392dc82be9af67f4045ea9c368"
+        },
+        "python313.dll": {
+          "origin": "verified-base-python",
+          "sha256": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb"
+        }
+      },
+      "sqlite_and_tcltk_absent": true,
+      "variant": "gpu"
+    },
+    {
+      "inventory": {
+        "path": "build/native-source-release-20261124/runtime-checkout/build/clean-compat/dupez_compat/native-binaries.json",
+        "sha256": "c9e7a0fd6266172497b83098f9bc99dcf4064012e9af27e859e37f930dd56bfe",
+        "size": 47276
+      },
+      "native_files": 114,
+      "runtime_executed_during_review": false,
+      "selected_dependencies": {
+        "_bz2.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "0adf0680f54eec173401230df0aa561aa188c7f4d40e5f2ba790d333c6057d8d"
+        },
+        "_ctypes.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "487d9041455132d74ed26c0eae514675c31010a926db0cd6c6f391fcccc66c42"
+        },
+        "_decimal.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "7e8e5d026e22be2669b2ac6175fece6b7fbe2faf1e456fa4785130832d244955"
+        },
+        "_elementtree.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "5436c3d722e4b7709d20cb9bbb8385253337651417cc6a5d447f7b9e8a9da7a9"
+        },
+        "_hashlib.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "fc9075f3a836fdcbb826b541f4d1e9382d84c73f830f5f51f8ca3b9ccb9d42cb"
+        },
+        "_lzma.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "09596ee41dadfabe006429f1cbb7505a3006daa80206ae2dd2d0d8d5936b6229"
+        },
+        "_ssl.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "74bfe7a396737cf5910cf4a789d9cf4263ba6ba93c994ce8d5e2f61fa972097d"
+        },
+        "libcrypto-3.dll": {
+          "origin": "verified-base-python",
+          "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319"
+        },
+        "libffi-8.dll": {
+          "origin": "verified-base-python",
+          "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a"
+        },
+        "libssl-3.dll": {
+          "origin": "verified-base-python",
+          "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32"
+        },
+        "pyexpat.pyd": {
+          "origin": "verified-base-python",
+          "sha256": "4095f444c5d0fe9d24c1a46a8630459f8488c5392dc82be9af67f4045ea9c368"
+        },
+        "python313.dll": {
+          "origin": "verified-base-python",
+          "sha256": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb"
+        }
+      },
+      "sqlite_and_tcltk_absent": true,
+      "variant": "compat"
+    }
+  ],
+  "licensing_approval_inferred": false,
+  "limits": [
+    "PCbuild project/default declarations identify intended source inputs; historical external-property overrides, compiler/SDK/PGO settings and generated inputs are not independently attested.",
+    "All source archive file bytes match the captured immutable Git trees. GitHub-reported signature status is retained as metadata; signatures were not locally verified.",
+    "The three full official DLL files, including signatures, equal the actual frozen origins. This proves binary repository correspondence, not source-to-binary rebuild equivalence.",
+    "Expat 2.8.5 and its retained local changes/license are supplied inside the original CPython archive; no assertion is made that its vendored subtree is an unmodified standalone upstream release.",
+    "All declared external ClCompile/CustomBuild members exist. Two ClInclude inventory entries, mpdecimal libmpdec/vccompat.h and zlib zconf.in.h, are absent from their exact source-deps trees; no missing header is invented and complete generated/header input correspondence is not claimed.",
+    "This is a CPython dependency subset. Other native wheels, static transitive components, original build configurations, MSVC entitlement and whole-program corresponding-source completeness remain separate gaps.",
+    "No application, downloaded source, native dependency, installer, compiler or Compat runtime was executed during this mapping review."
+  ],
+  "native_rebuild_proven": false,
+  "native_security_cleared": false,
+  "observed_on": "2026-11-24",
+  "official_binary_comparisons": [
+    {
+      "binary_inputs_in_source_manifest": false,
+      "commit": "ddb46a415b4995440723183e644f8d2c346567a2",
+      "component": "cpython-openssl",
+      "files": [
+        {
+          "bytes_equal_to_both_frozen_origins": true,
+          "git_blob": "399f1cf5996d1d08fcbefd27ad62cb18dd48cfd7",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-openssl/amd64/libcrypto-3.dll",
+            "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319",
+            "size": 6021880
+          },
+          "original": {
+            "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libcrypto-3.dll",
+            "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319",
+            "size": 6021880
+          },
+          "upstream_path": "amd64/libcrypto-3.dll",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/ddb46a415b4995440723183e644f8d2c346567a2/amd64/libcrypto-3.dll"
+        },
+        {
+          "bytes_equal_to_both_frozen_origins": true,
+          "git_blob": "3bb676be4071a5dcc54b53a605760c64fec66880",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-openssl/amd64/libssl-3.dll",
+            "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32",
+            "size": 1308920
+          },
+          "original": {
+            "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libssl-3.dll",
+            "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32",
+            "size": 1308920
+          },
+          "upstream_path": "amd64/libssl-3.dll",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/ddb46a415b4995440723183e644f8d2c346567a2/amd64/libssl-3.dll"
+        },
+        {
+          "git_blob": "3e705150955c622ca1e9d2c71a9c3dfe2c830fcb",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-openssl/amd64/LICENSE.txt",
+            "sha256": "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96",
+            "size": 10352
+          },
+          "upstream_path": "amd64/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/ddb46a415b4995440723183e644f8d2c346567a2/amd64/LICENSE.txt"
+        },
+        {
+          "git_blob": "73a9ea8347967db3b4e38d6d77df2c999a465535",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-openssl/amd64/include/openssl/configuration.h",
+            "sha256": "a18c7cffe66676c1e0a941a5f44f0214e8ac53b32b2cd33f5873c634b6c4e59f",
+            "size": 4879
+          },
+          "upstream_path": "amd64/include/openssl/configuration.h",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/ddb46a415b4995440723183e644f8d2c346567a2/amd64/include/openssl/configuration.h"
+        },
+        {
+          "git_blob": "ba5bf07a42b012ab6a2d7fcbd6c7b749b246ab9d",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-openssl/amd64/include/openssl/opensslv.h",
+            "sha256": "2fe5af67f6ab3bcde9e753290d7c774ca552a78880b42d95a926057217b3e875",
+            "size": 3585
+          },
+          "upstream_path": "amd64/include/openssl/opensslv.h",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/ddb46a415b4995440723183e644f8d2c346567a2/amd64/include/openssl/opensslv.h"
+        }
+      ],
+      "github_reported_commit_signature": {
+        "reason": "valid",
+        "verified": true
+      },
+      "native_code_executed": false,
+      "repository": "python/cpython-bin-deps",
+      "source_to_binary_rebuild_proven": false,
+      "tag": "openssl-bin-3.5.9",
+      "tree": "edb0e9ca0159dccac995a8601c4b58a52c7e2c37",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/binary-openssl.json",
+        "sha256": "30ab6e67409855e264f0a41607cf9469611327c3e518b0a4e6c7ed36aa79338b",
+        "size": 178929
+      }
+    },
+    {
+      "binary_inputs_in_source_manifest": false,
+      "commit": "94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d",
+      "component": "cpython-libffi",
+      "files": [
+        {
+          "bytes_equal_to_both_frozen_origins": true,
+          "git_blob": "8ebbbe8d5f3be43c2c27a2454e76d809954185fd",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-libffi/amd64/libffi-8.dll",
+            "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+            "size": 39696
+          },
+          "original": {
+            "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libffi-8.dll",
+            "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+            "size": 39696
+          },
+          "upstream_path": "amd64/libffi-8.dll",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d/amd64/libffi-8.dll"
+        },
+        {
+          "git_blob": "75d1bce11f9118ccfd96b24a2e49af078da1b469",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-libffi/LICENSE",
+            "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+            "size": 1132
+          },
+          "upstream_path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d/LICENSE"
+        },
+        {
+          "git_blob": "b1b8ce519d3f47db736b5b31f50214aa567f6dfb",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-libffi/README.md",
+            "sha256": "ef194f7294867f6cdcaea5e169bca1a5f202fa1dc327001faddd2cacee0e8aa2",
+            "size": 239
+          },
+          "upstream_path": "README.md",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d/README.md"
+        },
+        {
+          "git_blob": "6284190dda6feb0929d63693f2e7a31f5d81a756",
+          "input": {
+            "path": "build/native-transitives-20261124/binary-comparison/binary-libffi/amd64/include/fficonfig.h",
+            "sha256": "a30de35acfec579b4c3958caf67be3c540fb46b97380bfa5c2528897080ea2e7",
+            "size": 6670
+          },
+          "upstream_path": "amd64/include/fficonfig.h",
+          "url": "https://raw.githubusercontent.com/python/cpython-bin-deps/94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d/amd64/include/fficonfig.h"
+        }
+      ],
+      "github_reported_commit_signature": {
+        "reason": "unsigned",
+        "verified": false
+      },
+      "native_code_executed": false,
+      "repository": "python/cpython-bin-deps",
+      "source_to_binary_rebuild_proven": false,
+      "tag": "libffi-3.4.4",
+      "tree": "bf8087b61bea675a2d4ab393e25e017a9eea9734",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/binary-libffi.json",
+        "sha256": "b765d61d742b74df5f11eacbc76557e613619f5f3b1ecf8a410a24800649aff1",
+        "size": 9387
+      }
+    }
+  ],
+  "parent_component": "cpython-runtime",
+  "primary_upstream_metadata": [
+    {
+      "path": "build/native-transitives-20261124/metadata/source-bzip2.json",
+      "sha256": "94ef0d5ad18b3868ca2525cd417441e6862abea30ddaa3a97e6795ad488cd7c1",
+      "size": 20616
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/source-libffi.json",
+      "sha256": "914a409e375624d0f7e4d396dfdbad77d4974ad1d25bfdffd04d75e7cd2c19de",
+      "size": 155075
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/source-mpdecimal.json",
+      "sha256": "11756a1a81990dab26096646ebb5b8b5d751d95559b50fd1e4909752653b0e00",
+      "size": 53747
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/source-openssl.json",
+      "sha256": "aa83fa7ebd0417a8bb4e18ee4720f8b76d9dc9c56f65227a0ae228db9a60dc08",
+      "size": 1955901
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/source-xz.json",
+      "sha256": "e27b1d851aa455ce8afa99ab0832bcebbd8e389124f065a89f8bad00a3db7adf",
+      "size": 165697
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/source-zlib.json",
+      "sha256": "10fb21502e84bdfbd294a9748db884c301c691e29b79f6f5c5ca64a95548a223",
+      "size": 93740
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/binary-openssl.json",
+      "sha256": "30ab6e67409855e264f0a41607cf9469611327c3e518b0a4e6c7ed36aa79338b",
+      "size": 178929
+    },
+    {
+      "path": "build/native-transitives-20261124/metadata/binary-libffi.json",
+      "sha256": "b765d61d742b74df5f11eacbc76557e613619f5f3b1ecf8a410a24800649aff1",
+      "size": 9387
+    }
+  ],
+  "public_delivery_proven": false,
+  "recipe_inputs": [
+    {
+      "path": "scripts/verify_cpython_native_sources.py",
+      "sha256": "9d82d022557a595e0c90d20b8b59b537638d62923c22d71bd114ec46ad127df8",
+      "size": 17709
+    },
+    {
+      "path": "scripts/corresponding_source.py",
+      "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e",
+      "size": 34309
+    },
+    {
+      "path": "scripts/validate_frozen_runtime.py",
+      "sha256": "44d1d4aaead0d01e3b4e16cb71c9bab1cfde96a3853e1e1543a0e11456d3c471",
+      "size": 85139
+    }
+  ],
+  "release_approved": false,
+  "release_build_metadata": {
+    "build_metadata": [
+      {
+        "member": "PCbuild/_bz2.vcxproj",
+        "sha256": "1b094190bf482fcb706a5541839ba549d7d3b72cfd27dfd17e38d1e46dd6a695",
+        "size": 5408
+      },
+      {
+        "member": "PCbuild/_ctypes.vcxproj",
+        "sha256": "2a987758adf42ba13202cfdcb7f05d14f50e73f83ef3e3fdb8e3e231933f79c1",
+        "size": 5099
+      },
+      {
+        "member": "PCbuild/_decimal.vcxproj",
+        "sha256": "98a96e657aa0b8b28d57cf241ab8f99e8c347b60fbb86bee32aee7d4a0488a8b",
+        "size": 8217
+      },
+      {
+        "member": "PCbuild/_elementtree.vcxproj",
+        "sha256": "b204e1d0d355f588163ab610c11af3415fc628f77878e518701892c9420e29e0",
+        "size": 5948
+      },
+      {
+        "member": "PCbuild/_hashlib.vcxproj",
+        "sha256": "e20d7596c982823580ba4b6e2bac81a359f8638982d91eb49fc03ae53bc5261e",
+        "size": 4646
+      },
+      {
+        "member": "PCbuild/_lzma.vcxproj",
+        "sha256": "64461af3ea0d9005ab580138dd6183b8a78af6b732f5fd5447645f0209ba7649",
+        "size": 5168
+      },
+      {
+        "member": "PCbuild/_ssl.vcxproj",
+        "sha256": "8dd91c097f2d51572b46f451b9e72a394be8493a042b3c91f2d8b13486cd2765",
+        "size": 4850
+      },
+      {
+        "member": "PCbuild/get_external.py",
+        "sha256": "4387f99e1e3de7b183f2c893ba0a2c7ea406da028c6a7a4b5284f47cd1f0c26d",
+        "size": 3056
+      },
+      {
+        "member": "PCbuild/get_externals.bat",
+        "sha256": "4b32c5a58daac7323abf1576459b8d9a1d12cf784f775796cc8f14951344483c",
+        "size": 4508
+      },
+      {
+        "member": "PCbuild/libffi.props",
+        "sha256": "9f455f82acc22e0026f54d8af20213d880009b3e6206f699753eaa483d398fea",
+        "size": 1068
+      },
+      {
+        "member": "PCbuild/liblzma.vcxproj",
+        "sha256": "ab6962d94994a9617fb7afb0ed23597f69721f87f9563a1e7a555f720c4e9d83",
+        "size": 14807
+      },
+      {
+        "member": "PCbuild/openssl.props",
+        "sha256": "02c2037ca9a4e89fa2ccfb557f51b4a71672bbbacd2bbd3851026f2e7f8dea0e",
+        "size": 1744
+      },
+      {
+        "member": "PCbuild/openssl.vcxproj",
+        "sha256": "704e76f4b00900ab40123a00d3f329c5bbdaaf20bd27817324cd0d10d7eef9de",
+        "size": 4607
+      },
+      {
+        "member": "PCbuild/prepare_libffi.bat",
+        "sha256": "617b434a4f79bef8934a0d5613c88ff859a2f95dba13b4521d3ba317cbdbeb19",
+        "size": 7596
+      },
+      {
+        "member": "PCbuild/prepare_ssl.bat",
+        "sha256": "bc033317ee210d8e9c4fe60fcbf41fe20dbe601c229a68eb431af545edfbce32",
+        "size": 2173
+      },
+      {
+        "member": "PCbuild/prepare_ssl.py",
+        "sha256": "520dfd1eda8917d81c1c7ad9015503df80e4f35ce83a69a3b4ff38f1460c5114",
+        "size": 6911
+      },
+      {
+        "member": "PCbuild/pyexpat.vcxproj",
+        "sha256": "09108fdff3c953c70448980a76332e58357493a549073d72a83974f0c822a492",
+        "size": 5203
+      },
+      {
+        "member": "PCbuild/python.props",
+        "sha256": "9fd0d0d7869c1096a6b1a95a3173f478c1e74235d383d79c45191fe8d286ff1a",
+        "size": 18798
+      },
+      {
+        "member": "PCbuild/pythoncore.vcxproj",
+        "sha256": "def5be1ad80c0b20c22fc2ad05cd299113d71adc09faf7a58d652a11b08204f1",
+        "size": 41247
+      }
+    ],
+    "cpython_version": "3.13.17",
+    "default_metadata_only": true,
+    "expat": {
+      "files": [
+        {
+          "member": "Modules/expat/COPYING",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+          "size": 1144
+        },
+        {
+          "member": "Modules/expat/ascii.h",
+          "sha256": "5ce49460794894b78f97060f634c129d13f2e9cc9b8dacd829f4be2dbc6e0649",
+          "size": 3715
+        },
+        {
+          "member": "Modules/expat/asciitab.h",
+          "sha256": "5792cb56f285c8876b988d875a70d49019bc7e6d5ebcd0f8224b24e695301832",
+          "size": 3553
+        },
+        {
+          "member": "Modules/expat/expat.h",
+          "sha256": "17cd1fc3b4c61d00de96091ceed0a3721d5bac9755c6d04e89d9f8a79d037c12",
+          "size": 45522
+        },
+        {
+          "member": "Modules/expat/expat_config.h",
+          "sha256": "fc918070c65fa23613e4ba5a44b3407e5eb2a503ec42fbfeebee19d9e5eb5649",
+          "size": 661
+        },
+        {
+          "member": "Modules/expat/expat_external.h",
+          "sha256": "ec35498736485b2321610a750e5b2534399fed87dc44bc4ace529eeb5a280a53",
+          "size": 6867
+        },
+        {
+          "member": "Modules/expat/fallthrough.h",
+          "sha256": "5e42477487bca7e7caac6b832ab940f39a1a20b8765c945374e4f6c2670f55b6",
+          "size": 2094
+        },
+        {
+          "member": "Modules/expat/hash_table.h",
+          "sha256": "ad93851f86df1f4e8f85488dbac53cab3539e59d701ad747c7beea354d69e0dc",
+          "size": 3022
+        },
+        {
+          "member": "Modules/expat/iasciitab.h",
+          "sha256": "a9cd6f2cf5199ae3c29d22ee4913736fcd984f62132146a0352c88549700e83f",
+          "size": 3623
+        },
+        {
+          "member": "Modules/expat/internal.h",
+          "sha256": "0123d00963768b5779544cc54dcccad311824b192a38d3489c4fb1fbbfa33b17",
+          "size": 6141
+        },
+        {
+          "member": "Modules/expat/latin1tab.h",
+          "sha256": "b0daf8a75c690e895421f765ddb2ae2fbc1ba14694e06a3215dba84f1ff3427d",
+          "size": 3606
+        },
+        {
+          "member": "Modules/expat/memory_sanitizer.h",
+          "sha256": "377ca054fdc531360f42a5cb7c522bcbf88b6c67aebc2e29544c37d14e836bde",
+          "size": 2185
+        },
+        {
+          "member": "Modules/expat/nametab.h",
+          "sha256": "8f78e64f11e2b23df8b32cb5528cfeda6215acd6abf6bcf1ad59fdc7b1ffd105",
+          "size": 9077
+        },
+        {
+          "member": "Modules/expat/pyexpatns.h",
+          "sha256": "c95154ba28b798023705319cd52711367ff5236b6b4b03c4cf8f1bd6ab350885",
+          "size": 7880
+        },
+        {
+          "member": "Modules/expat/refresh.sh",
+          "sha256": "621987de3505fff24643f452f5ca8466945a2cff57001b2132a634740d597cb8",
+          "size": 2607
+        },
+        {
+          "member": "Modules/expat/siphash.h",
+          "sha256": "12ecc9915bccb793ea8bb543cc7d002e226f4e4d6b97ec9839dca41cbe4e2e27",
+          "size": 13078
+        },
+        {
+          "member": "Modules/expat/utf8tab.h",
+          "sha256": "3fa349a3a19143366e80a58d9aa950152ef9cd7903f557f971051410b47f335c",
+          "size": 3555
+        },
+        {
+          "member": "Modules/expat/winconfig.h",
+          "sha256": "0ab6446eb98abc492ae341ef7607b535e44dedf52633fdc7c6e1a1361aec3922",
+          "size": 2071
+        },
+        {
+          "member": "Modules/expat/xcsinc.c",
+          "sha256": "1210979a688301412f46e058d0497fa3c1c63c296c2e015834cda0f0b314875d",
+          "size": 1961
+        },
+        {
+          "member": "Modules/expat/xmlparse.c",
+          "sha256": "9a4969bb0ac497803866705f3fa233cc4b487e7685800d9222bd0ab38d1b8a20",
+          "size": 318918
+        },
+        {
+          "member": "Modules/expat/xmlrole.c",
+          "sha256": "b1ad87cc3c0d4722358a7dfb1642df7f62066d1613a0a56dc9289e7112fb3f0c",
+          "size": 35068
+        },
+        {
+          "member": "Modules/expat/xmlrole.h",
+          "sha256": "8a0b61cd6efcd7427acbc86759e9013e7a61755097a1f82cbb2a79c011af5ee5",
+          "size": 4399
+        },
+        {
+          "member": "Modules/expat/xmltok.c",
+          "sha256": "47ffd58f56f61284fd84cecd94ddad4c79cde922f57994c1525f8df1eb9272eb",
+          "size": 58005
+        },
+        {
+          "member": "Modules/expat/xmltok.h",
+          "sha256": "623dea24bc27712e2e205a0c0517c79e211234f8d1051fe46d780839f754cf9e",
+          "size": 12887
+        },
+        {
+          "member": "Modules/expat/xmltok_impl.c",
+          "sha256": "4dcd7ae88dd90bbc89d0e41ba6affb46a107ee28df3b49cb84cdf228b7cc7981",
+          "size": 53513
+        },
+        {
+          "member": "Modules/expat/xmltok_impl.h",
+          "sha256": "a5053c69219d12788088de9bd670537e1c784302766c331afe6b253460d0417d",
+          "size": 3463
+        },
+        {
+          "member": "Modules/expat/xmltok_ns.c",
+          "sha256": "ea723a3470d3eed5c4a4e873bec2f996c605326fad25709b45452664261c5465",
+          "size": 4728
+        }
+      ],
+      "native_files": [
+        "pyexpat.pyd",
+        "_elementtree.pyd"
+      ],
+      "source_subtree": "Modules/expat/",
+      "version": "2.8.5"
+    },
+    "external_defaults": {
+      "bzip2": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "blocksort.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "bzlib.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "compress.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "crctable.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "decompress.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "huffman.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "randtable.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "bzlib.h",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "bzlib_private.h",
+            "project": "PCbuild/_bz2.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "blocksort.c",
+          "bzlib.c",
+          "bzlib.h",
+          "bzlib_private.h",
+          "compress.c",
+          "crctable.c",
+          "decompress.c",
+          "huffman.c",
+          "randtable.c"
+        ],
+        "native_files": [
+          "_bz2.pyd"
+        ],
+        "projects": [
+          "PCbuild/_bz2.vcxproj"
+        ],
+        "property": "bz2Dir",
+        "required_compilation_members": [
+          "blocksort.c",
+          "bzlib.c",
+          "compress.c",
+          "crctable.c",
+          "decompress.c",
+          "huffman.c",
+          "randtable.c"
+        ],
+        "source_tag": "bzip2-1.0.8",
+        "version": "1.0.8"
+      },
+      "libffi": {
+        "binary_tag": "libffi-3.4.4",
+        "direct_external_entries": [],
+        "direct_external_members": [],
+        "native_files": [
+          "_ctypes.pyd",
+          "libffi-8.dll"
+        ],
+        "projects": [
+          "PCbuild/_ctypes.vcxproj",
+          "PCbuild/libffi.props"
+        ],
+        "property": "libffiDir",
+        "required_compilation_members": [],
+        "source_tag": "libffi-3.4.4",
+        "version": "3.4.4"
+      },
+      "mpdecimal": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/basearith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/bits.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/constants.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/convolute.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/crt.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/difradix2.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/fnt.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/fourstep.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'Win32'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal32vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'ARM'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal32vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'ARM64'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal64vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'x64'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal64vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/numbertheory.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/sixstep.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/transpose.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/typearith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/umodarith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/vccompat.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/basearith.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/constants.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/context.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/convolute.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/crt.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/difradix2.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/fnt.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/fourstep.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/io.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/mpalloc.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/mpdecimal.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/numbertheory.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/sixstep.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/transpose.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "CustomBuild",
+            "member": "libmpdec/vcdiv64.asm",
+            "project": "PCbuild/_decimal.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "libmpdec/basearith.c",
+          "libmpdec/basearith.h",
+          "libmpdec/bits.h",
+          "libmpdec/constants.c",
+          "libmpdec/constants.h",
+          "libmpdec/context.c",
+          "libmpdec/convolute.c",
+          "libmpdec/convolute.h",
+          "libmpdec/crt.c",
+          "libmpdec/crt.h",
+          "libmpdec/difradix2.c",
+          "libmpdec/difradix2.h",
+          "libmpdec/fnt.c",
+          "libmpdec/fnt.h",
+          "libmpdec/fourstep.c",
+          "libmpdec/fourstep.h",
+          "libmpdec/io.c",
+          "libmpdec/mpalloc.c",
+          "libmpdec/mpdecimal.c",
+          "libmpdec/mpdecimal32vc.h",
+          "libmpdec/mpdecimal64vc.h",
+          "libmpdec/numbertheory.c",
+          "libmpdec/numbertheory.h",
+          "libmpdec/sixstep.c",
+          "libmpdec/sixstep.h",
+          "libmpdec/transpose.c",
+          "libmpdec/transpose.h",
+          "libmpdec/typearith.h",
+          "libmpdec/umodarith.h",
+          "libmpdec/vccompat.h",
+          "libmpdec/vcdiv64.asm"
+        ],
+        "native_files": [
+          "_decimal.pyd"
+        ],
+        "projects": [
+          "PCbuild/_decimal.vcxproj"
+        ],
+        "property": "mpdecimalDir",
+        "required_compilation_members": [
+          "libmpdec/basearith.c",
+          "libmpdec/constants.c",
+          "libmpdec/context.c",
+          "libmpdec/convolute.c",
+          "libmpdec/crt.c",
+          "libmpdec/difradix2.c",
+          "libmpdec/fnt.c",
+          "libmpdec/fourstep.c",
+          "libmpdec/io.c",
+          "libmpdec/mpalloc.c",
+          "libmpdec/mpdecimal.c",
+          "libmpdec/numbertheory.c",
+          "libmpdec/sixstep.c",
+          "libmpdec/transpose.c",
+          "libmpdec/vcdiv64.asm"
+        ],
+        "source_tag": "mpdecimal-4.0.0",
+        "version": "4.0.0"
+      },
+      "openssl": {
+        "binary_tag": "openssl-bin-3.5.9",
+        "direct_external_entries": [],
+        "direct_external_members": [],
+        "native_files": [
+          "_ssl.pyd",
+          "_hashlib.pyd",
+          "libcrypto-3.dll",
+          "libssl-3.dll"
+        ],
+        "projects": [
+          "PCbuild/_ssl.vcxproj",
+          "PCbuild/_hashlib.vcxproj",
+          "PCbuild/openssl.props"
+        ],
+        "property": "opensslDir",
+        "required_compilation_members": [],
+        "source_tag": "openssl-3.5.9",
+        "version": "3.5.9"
+      },
+      "xz": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/common/tuklib_cpucores.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/common/tuklib_physmem.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/check.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc32_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc32_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc64_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc64_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/sha256.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/alone_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/alone_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/auto_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_header_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_header_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_util.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_decoder_memusage.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_encoder_memusage.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_preset.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_flags_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_flags_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/hardware_cputhreads.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/hardware_physmem.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_hash.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/outqueue.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_encoder_mt.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_size.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/fastpos_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma2_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma2_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_presets.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_encoder_mf.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/rangecoder/price_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/arm.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/armthumb.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/ia64.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/powerpc.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_coder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/sparc.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/x86.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/mythread.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/sysdefs.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_config.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_cpucores.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_integer.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_physmem.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/base.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/bcj.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/block.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/check.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/container.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/delta.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/filter.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/hardware.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/index.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/index_hash.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/lzma12.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/stream_flags.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/version.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/vli.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/check.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc32_table_be.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc32_table_le.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc64_table_be.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc64_table_le.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc_macros.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/alone_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_buffer_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/easy_preset.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/index.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/index_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/memcmplen.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/outqueue.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/stream_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/stream_flags_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/fastpos.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma2_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma2_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_encoder_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder_hash.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder_hash_table.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/price.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_coder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "windows/vs2019/config.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "src/common/mythread.h",
+          "src/common/sysdefs.h",
+          "src/common/tuklib_common.h",
+          "src/common/tuklib_config.h",
+          "src/common/tuklib_cpucores.c",
+          "src/common/tuklib_cpucores.h",
+          "src/common/tuklib_integer.h",
+          "src/common/tuklib_physmem.c",
+          "src/common/tuklib_physmem.h",
+          "src/liblzma/api/lzma.h",
+          "src/liblzma/api/lzma/base.h",
+          "src/liblzma/api/lzma/bcj.h",
+          "src/liblzma/api/lzma/block.h",
+          "src/liblzma/api/lzma/check.h",
+          "src/liblzma/api/lzma/container.h",
+          "src/liblzma/api/lzma/delta.h",
+          "src/liblzma/api/lzma/filter.h",
+          "src/liblzma/api/lzma/hardware.h",
+          "src/liblzma/api/lzma/index.h",
+          "src/liblzma/api/lzma/index_hash.h",
+          "src/liblzma/api/lzma/lzma12.h",
+          "src/liblzma/api/lzma/stream_flags.h",
+          "src/liblzma/api/lzma/version.h",
+          "src/liblzma/api/lzma/vli.h",
+          "src/liblzma/check/check.c",
+          "src/liblzma/check/check.h",
+          "src/liblzma/check/crc32_fast.c",
+          "src/liblzma/check/crc32_table.c",
+          "src/liblzma/check/crc32_table_be.h",
+          "src/liblzma/check/crc32_table_le.h",
+          "src/liblzma/check/crc64_fast.c",
+          "src/liblzma/check/crc64_table.c",
+          "src/liblzma/check/crc64_table_be.h",
+          "src/liblzma/check/crc64_table_le.h",
+          "src/liblzma/check/crc_macros.h",
+          "src/liblzma/check/sha256.c",
+          "src/liblzma/common/alone_decoder.c",
+          "src/liblzma/common/alone_decoder.h",
+          "src/liblzma/common/alone_encoder.c",
+          "src/liblzma/common/auto_decoder.c",
+          "src/liblzma/common/block_buffer_decoder.c",
+          "src/liblzma/common/block_buffer_encoder.c",
+          "src/liblzma/common/block_buffer_encoder.h",
+          "src/liblzma/common/block_decoder.c",
+          "src/liblzma/common/block_decoder.h",
+          "src/liblzma/common/block_encoder.c",
+          "src/liblzma/common/block_encoder.h",
+          "src/liblzma/common/block_header_decoder.c",
+          "src/liblzma/common/block_header_encoder.c",
+          "src/liblzma/common/block_util.c",
+          "src/liblzma/common/common.c",
+          "src/liblzma/common/common.h",
+          "src/liblzma/common/easy_buffer_encoder.c",
+          "src/liblzma/common/easy_decoder_memusage.c",
+          "src/liblzma/common/easy_encoder.c",
+          "src/liblzma/common/easy_encoder_memusage.c",
+          "src/liblzma/common/easy_preset.c",
+          "src/liblzma/common/easy_preset.h",
+          "src/liblzma/common/filter_buffer_decoder.c",
+          "src/liblzma/common/filter_buffer_encoder.c",
+          "src/liblzma/common/filter_common.c",
+          "src/liblzma/common/filter_common.h",
+          "src/liblzma/common/filter_decoder.c",
+          "src/liblzma/common/filter_decoder.h",
+          "src/liblzma/common/filter_encoder.c",
+          "src/liblzma/common/filter_encoder.h",
+          "src/liblzma/common/filter_flags_decoder.c",
+          "src/liblzma/common/filter_flags_encoder.c",
+          "src/liblzma/common/hardware_cputhreads.c",
+          "src/liblzma/common/hardware_physmem.c",
+          "src/liblzma/common/index.c",
+          "src/liblzma/common/index.h",
+          "src/liblzma/common/index_decoder.c",
+          "src/liblzma/common/index_encoder.c",
+          "src/liblzma/common/index_encoder.h",
+          "src/liblzma/common/index_hash.c",
+          "src/liblzma/common/memcmplen.h",
+          "src/liblzma/common/outqueue.c",
+          "src/liblzma/common/outqueue.h",
+          "src/liblzma/common/stream_buffer_decoder.c",
+          "src/liblzma/common/stream_buffer_encoder.c",
+          "src/liblzma/common/stream_decoder.c",
+          "src/liblzma/common/stream_decoder.h",
+          "src/liblzma/common/stream_encoder.c",
+          "src/liblzma/common/stream_encoder_mt.c",
+          "src/liblzma/common/stream_flags_common.c",
+          "src/liblzma/common/stream_flags_common.h",
+          "src/liblzma/common/stream_flags_decoder.c",
+          "src/liblzma/common/stream_flags_encoder.c",
+          "src/liblzma/common/vli_decoder.c",
+          "src/liblzma/common/vli_encoder.c",
+          "src/liblzma/common/vli_size.c",
+          "src/liblzma/delta/delta_common.c",
+          "src/liblzma/delta/delta_common.h",
+          "src/liblzma/delta/delta_decoder.c",
+          "src/liblzma/delta/delta_decoder.h",
+          "src/liblzma/delta/delta_encoder.c",
+          "src/liblzma/delta/delta_encoder.h",
+          "src/liblzma/delta/delta_private.h",
+          "src/liblzma/lz/lz_decoder.c",
+          "src/liblzma/lz/lz_decoder.h",
+          "src/liblzma/lz/lz_encoder.c",
+          "src/liblzma/lz/lz_encoder.h",
+          "src/liblzma/lz/lz_encoder_hash.h",
+          "src/liblzma/lz/lz_encoder_hash_table.h",
+          "src/liblzma/lz/lz_encoder_mf.c",
+          "src/liblzma/lzma/fastpos.h",
+          "src/liblzma/lzma/fastpos_table.c",
+          "src/liblzma/lzma/lzma2_decoder.c",
+          "src/liblzma/lzma/lzma2_decoder.h",
+          "src/liblzma/lzma/lzma2_encoder.c",
+          "src/liblzma/lzma/lzma2_encoder.h",
+          "src/liblzma/lzma/lzma_common.h",
+          "src/liblzma/lzma/lzma_decoder.c",
+          "src/liblzma/lzma/lzma_decoder.h",
+          "src/liblzma/lzma/lzma_encoder.c",
+          "src/liblzma/lzma/lzma_encoder.h",
+          "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+          "src/liblzma/lzma/lzma_encoder_presets.c",
+          "src/liblzma/lzma/lzma_encoder_private.h",
+          "src/liblzma/rangecoder/price.h",
+          "src/liblzma/rangecoder/price_table.c",
+          "src/liblzma/rangecoder/range_common.h",
+          "src/liblzma/rangecoder/range_decoder.h",
+          "src/liblzma/rangecoder/range_encoder.h",
+          "src/liblzma/simple/arm.c",
+          "src/liblzma/simple/armthumb.c",
+          "src/liblzma/simple/ia64.c",
+          "src/liblzma/simple/powerpc.c",
+          "src/liblzma/simple/simple_coder.c",
+          "src/liblzma/simple/simple_coder.h",
+          "src/liblzma/simple/simple_decoder.c",
+          "src/liblzma/simple/simple_decoder.h",
+          "src/liblzma/simple/simple_encoder.c",
+          "src/liblzma/simple/simple_encoder.h",
+          "src/liblzma/simple/simple_private.h",
+          "src/liblzma/simple/sparc.c",
+          "src/liblzma/simple/x86.c",
+          "windows/vs2019/config.h"
+        ],
+        "native_files": [
+          "_lzma.pyd"
+        ],
+        "projects": [
+          "PCbuild/_lzma.vcxproj",
+          "PCbuild/liblzma.vcxproj"
+        ],
+        "property": "lzmaDir",
+        "required_compilation_members": [
+          "src/common/tuklib_cpucores.c",
+          "src/common/tuklib_physmem.c",
+          "src/liblzma/check/check.c",
+          "src/liblzma/check/crc32_fast.c",
+          "src/liblzma/check/crc32_table.c",
+          "src/liblzma/check/crc64_fast.c",
+          "src/liblzma/check/crc64_table.c",
+          "src/liblzma/check/sha256.c",
+          "src/liblzma/common/alone_decoder.c",
+          "src/liblzma/common/alone_encoder.c",
+          "src/liblzma/common/auto_decoder.c",
+          "src/liblzma/common/block_buffer_decoder.c",
+          "src/liblzma/common/block_buffer_encoder.c",
+          "src/liblzma/common/block_decoder.c",
+          "src/liblzma/common/block_encoder.c",
+          "src/liblzma/common/block_header_decoder.c",
+          "src/liblzma/common/block_header_encoder.c",
+          "src/liblzma/common/block_util.c",
+          "src/liblzma/common/common.c",
+          "src/liblzma/common/easy_buffer_encoder.c",
+          "src/liblzma/common/easy_decoder_memusage.c",
+          "src/liblzma/common/easy_encoder.c",
+          "src/liblzma/common/easy_encoder_memusage.c",
+          "src/liblzma/common/easy_preset.c",
+          "src/liblzma/common/filter_buffer_decoder.c",
+          "src/liblzma/common/filter_buffer_encoder.c",
+          "src/liblzma/common/filter_common.c",
+          "src/liblzma/common/filter_decoder.c",
+          "src/liblzma/common/filter_encoder.c",
+          "src/liblzma/common/filter_flags_decoder.c",
+          "src/liblzma/common/filter_flags_encoder.c",
+          "src/liblzma/common/hardware_cputhreads.c",
+          "src/liblzma/common/hardware_physmem.c",
+          "src/liblzma/common/index.c",
+          "src/liblzma/common/index_decoder.c",
+          "src/liblzma/common/index_encoder.c",
+          "src/liblzma/common/index_hash.c",
+          "src/liblzma/common/outqueue.c",
+          "src/liblzma/common/stream_buffer_decoder.c",
+          "src/liblzma/common/stream_buffer_encoder.c",
+          "src/liblzma/common/stream_decoder.c",
+          "src/liblzma/common/stream_encoder.c",
+          "src/liblzma/common/stream_encoder_mt.c",
+          "src/liblzma/common/stream_flags_common.c",
+          "src/liblzma/common/stream_flags_decoder.c",
+          "src/liblzma/common/stream_flags_encoder.c",
+          "src/liblzma/common/vli_decoder.c",
+          "src/liblzma/common/vli_encoder.c",
+          "src/liblzma/common/vli_size.c",
+          "src/liblzma/delta/delta_common.c",
+          "src/liblzma/delta/delta_decoder.c",
+          "src/liblzma/delta/delta_encoder.c",
+          "src/liblzma/lz/lz_decoder.c",
+          "src/liblzma/lz/lz_encoder.c",
+          "src/liblzma/lz/lz_encoder_mf.c",
+          "src/liblzma/lzma/fastpos_table.c",
+          "src/liblzma/lzma/lzma2_decoder.c",
+          "src/liblzma/lzma/lzma2_encoder.c",
+          "src/liblzma/lzma/lzma_decoder.c",
+          "src/liblzma/lzma/lzma_encoder.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+          "src/liblzma/lzma/lzma_encoder_presets.c",
+          "src/liblzma/rangecoder/price_table.c",
+          "src/liblzma/simple/arm.c",
+          "src/liblzma/simple/armthumb.c",
+          "src/liblzma/simple/ia64.c",
+          "src/liblzma/simple/powerpc.c",
+          "src/liblzma/simple/simple_coder.c",
+          "src/liblzma/simple/simple_decoder.c",
+          "src/liblzma/simple/simple_encoder.c",
+          "src/liblzma/simple/sparc.c",
+          "src/liblzma/simple/x86.c"
+        ],
+        "source_tag": "xz-5.2.5",
+        "version": "5.2.5"
+      },
+      "zlib": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "crc32.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "deflate.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inffast.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inffixed.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inflate.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inftrees.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "trees.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zconf.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zconf.in.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zlib.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zutil.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "adler32.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "compress.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "crc32.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "deflate.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "infback.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inffast.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inflate.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inftrees.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "trees.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "uncompr.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "zutil.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "adler32.c",
+          "compress.c",
+          "crc32.c",
+          "crc32.h",
+          "deflate.c",
+          "deflate.h",
+          "infback.c",
+          "inffast.c",
+          "inffast.h",
+          "inffixed.h",
+          "inflate.c",
+          "inflate.h",
+          "inftrees.c",
+          "inftrees.h",
+          "trees.c",
+          "trees.h",
+          "uncompr.c",
+          "zconf.h",
+          "zconf.in.h",
+          "zlib.h",
+          "zutil.c",
+          "zutil.h"
+        ],
+        "native_files": [
+          "python313.dll"
+        ],
+        "projects": [
+          "PCbuild/pythoncore.vcxproj"
+        ],
+        "property": "zlibDir",
+        "required_compilation_members": [
+          "adler32.c",
+          "compress.c",
+          "crc32.c",
+          "deflate.c",
+          "infback.c",
+          "inffast.c",
+          "inflate.c",
+          "inftrees.c",
+          "trees.c",
+          "uncompr.c",
+          "zutil.c"
+        ],
+        "source_tag": "zlib-1.3.1",
+        "version": "1.3.1"
+      }
+    },
+    "original_build_overrides_proven": false
+  },
+  "schema": "dupez.cpython-native-source-mapping.v1",
+  "source_archive": {
+    "path": "build/source-delivery-20261024/archives/Python-3.13.17.tar.xz",
+    "sha256": "6020bd10aff3bf4821be16f088ebb1591beb7b811dcd8fab1da8f7c22a7b27e7",
+    "size": 23233336
+  },
+  "source_mappings": [
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 9,
+      "default_build_metadata": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "blocksort.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "bzlib.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "compress.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "crctable.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "decompress.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "huffman.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "randtable.c",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "bzlib.h",
+            "project": "PCbuild/_bz2.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "bzlib_private.h",
+            "project": "PCbuild/_bz2.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "blocksort.c",
+          "bzlib.c",
+          "bzlib.h",
+          "bzlib_private.h",
+          "compress.c",
+          "crctable.c",
+          "decompress.c",
+          "huffman.c",
+          "randtable.c"
+        ],
+        "native_files": [
+          "_bz2.pyd"
+        ],
+        "projects": [
+          "PCbuild/_bz2.vcxproj"
+        ],
+        "property": "bz2Dir",
+        "required_compilation_members": [
+          "blocksort.c",
+          "bzlib.c",
+          "compress.c",
+          "crctable.c",
+          "decompress.c",
+          "huffman.c",
+          "randtable.c"
+        ],
+        "source_tag": "bzip2-1.0.8",
+        "version": "1.0.8"
+      },
+      "github_reported_commit_signature": {
+        "reason": "valid",
+        "verified": true
+      },
+      "id": "cpython-bzip2",
+      "license_members": [
+        {
+          "member": "LICENSE",
+          "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+          "size": 1896
+        }
+      ],
+      "missing_clinclude_declarations": [],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "_bz2.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_bz2.pyd",
+          "sha256": "0adf0680f54eec173401230df0aa561aa188c7f4d40e5f2ba790d333c6057d8d",
+          "size": 86752
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/bzip2-1.0.8-cpython-05301997b2f9590f49c672cf3dfd3d3dfa7ad521.zip",
+        "sha256": "44b15bede52b32f8673a2976621a847258b041243c003e30f4d9a05214785fe5",
+        "size": 834849
+      },
+      "source_commit": "05301997b2f9590f49c672cf3dfd3d3dfa7ad521",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 3095904,
+        "git_commit": "05301997b2f9590f49c672cf3dfd3d3dfa7ad521",
+        "git_tree": "933e65e88f0a28f9bcbc8abe5a4c12e3f618c043",
+        "internal_links": 0,
+        "members": 57,
+        "native_rebuild_proven": false,
+        "source_files": 56
+      },
+      "source_tag": "bzip2-1.0.8",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "933e65e88f0a28f9bcbc8abe5a4c12e3f618c043",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/05301997b2f9590f49c672cf3dfd3d3dfa7ad521",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-bzip2.json",
+        "sha256": "94ef0d5ad18b3868ca2525cd417441e6862abea30ddaa3a97e6795ad488cd7c1",
+        "size": 20616
+      },
+      "version": "1.0.8"
+    },
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 0,
+      "default_build_metadata": {
+        "binary_tag": "libffi-3.4.4",
+        "direct_external_entries": [],
+        "direct_external_members": [],
+        "native_files": [
+          "_ctypes.pyd",
+          "libffi-8.dll"
+        ],
+        "projects": [
+          "PCbuild/_ctypes.vcxproj",
+          "PCbuild/libffi.props"
+        ],
+        "property": "libffiDir",
+        "required_compilation_members": [],
+        "source_tag": "libffi-3.4.4",
+        "version": "3.4.4"
+      },
+      "github_reported_commit_signature": {
+        "reason": "unsigned",
+        "verified": false
+      },
+      "id": "cpython-libffi",
+      "license_members": [
+        {
+          "member": "LICENSE",
+          "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+          "size": 1132
+        }
+      ],
+      "missing_clinclude_declarations": [],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "_ctypes.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_ctypes.pyd",
+          "sha256": "487d9041455132d74ed26c0eae514675c31010a926db0cd6c6f391fcccc66c42",
+          "size": 134368
+        },
+        "libffi-8.dll": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libffi-8.dll",
+          "sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+          "size": 39696
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/libffi-3.4.4-cpython-73b247f34ef3ae1859b8c2c34d321d34ebc5db15.zip",
+        "sha256": "8e9aa32f58c8cefd4bef8d4bbcea111154a84ff9213dbe16379ebd24292fa81e",
+        "size": 1752606
+      },
+      "source_commit": "73b247f34ef3ae1859b8c2c34d321d34ebc5db15",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 5384304,
+        "git_commit": "73b247f34ef3ae1859b8c2c34d321d34ebc5db15",
+        "git_tree": "dba0e3bd6143ae50d7017850345f7053775c6677",
+        "internal_links": 0,
+        "members": 483,
+        "native_rebuild_proven": false,
+        "source_files": 433
+      },
+      "source_tag": "libffi-3.4.4",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "dba0e3bd6143ae50d7017850345f7053775c6677",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/73b247f34ef3ae1859b8c2c34d321d34ebc5db15",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-libffi.json",
+        "sha256": "914a409e375624d0f7e4d396dfdbad77d4974ad1d25bfdffd04d75e7cd2c19de",
+        "size": 155075
+      },
+      "version": "3.4.4"
+    },
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 30,
+      "default_build_metadata": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/basearith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/bits.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/constants.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/convolute.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/crt.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/difradix2.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/fnt.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/fourstep.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'Win32'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal32vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'ARM'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal32vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'ARM64'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal64vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": "'$(Platform)' == 'x64'",
+            "item_type": "ClInclude",
+            "member": "libmpdec/mpdecimal64vc.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/numbertheory.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/sixstep.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/transpose.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/typearith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/umodarith.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "libmpdec/vccompat.h",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/basearith.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/constants.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/context.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/convolute.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/crt.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/difradix2.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/fnt.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/fourstep.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/io.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/mpalloc.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/mpdecimal.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/numbertheory.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/sixstep.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "libmpdec/transpose.c",
+            "project": "PCbuild/_decimal.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "CustomBuild",
+            "member": "libmpdec/vcdiv64.asm",
+            "project": "PCbuild/_decimal.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "libmpdec/basearith.c",
+          "libmpdec/basearith.h",
+          "libmpdec/bits.h",
+          "libmpdec/constants.c",
+          "libmpdec/constants.h",
+          "libmpdec/context.c",
+          "libmpdec/convolute.c",
+          "libmpdec/convolute.h",
+          "libmpdec/crt.c",
+          "libmpdec/crt.h",
+          "libmpdec/difradix2.c",
+          "libmpdec/difradix2.h",
+          "libmpdec/fnt.c",
+          "libmpdec/fnt.h",
+          "libmpdec/fourstep.c",
+          "libmpdec/fourstep.h",
+          "libmpdec/io.c",
+          "libmpdec/mpalloc.c",
+          "libmpdec/mpdecimal.c",
+          "libmpdec/mpdecimal32vc.h",
+          "libmpdec/mpdecimal64vc.h",
+          "libmpdec/numbertheory.c",
+          "libmpdec/numbertheory.h",
+          "libmpdec/sixstep.c",
+          "libmpdec/sixstep.h",
+          "libmpdec/transpose.c",
+          "libmpdec/transpose.h",
+          "libmpdec/typearith.h",
+          "libmpdec/umodarith.h",
+          "libmpdec/vccompat.h",
+          "libmpdec/vcdiv64.asm"
+        ],
+        "native_files": [
+          "_decimal.pyd"
+        ],
+        "projects": [
+          "PCbuild/_decimal.vcxproj"
+        ],
+        "property": "mpdecimalDir",
+        "required_compilation_members": [
+          "libmpdec/basearith.c",
+          "libmpdec/constants.c",
+          "libmpdec/context.c",
+          "libmpdec/convolute.c",
+          "libmpdec/crt.c",
+          "libmpdec/difradix2.c",
+          "libmpdec/fnt.c",
+          "libmpdec/fourstep.c",
+          "libmpdec/io.c",
+          "libmpdec/mpalloc.c",
+          "libmpdec/mpdecimal.c",
+          "libmpdec/numbertheory.c",
+          "libmpdec/sixstep.c",
+          "libmpdec/transpose.c",
+          "libmpdec/vcdiv64.asm"
+        ],
+        "source_tag": "mpdecimal-4.0.0",
+        "version": "4.0.0"
+      },
+      "github_reported_commit_signature": {
+        "reason": "valid",
+        "verified": true
+      },
+      "id": "cpython-mpdecimal",
+      "license_members": [
+        {
+          "member": "COPYRIGHT.txt",
+          "sha256": "2713324211652ce4a60e6e21e54f9dc3004299e591b0933a352f1a89c5fb53c2",
+          "size": 1285
+        }
+      ],
+      "missing_clinclude_declarations": [
+        "libmpdec/vccompat.h"
+      ],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "_decimal.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_decimal.pyd",
+          "sha256": "7e8e5d026e22be2669b2ac6175fece6b7fbe2faf1e456fa4785130832d244955",
+          "size": 286432
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/mpdecimal-4.0.0-cpython-48316ec025c1ebe500854c332be0a12c640c7301.zip",
+        "sha256": "83d632cd1eb511eba6fdbd4a2f17ad16ca34c8e04558a4ca4e4d460d56471c22",
+        "size": 413992
+      },
+      "source_commit": "48316ec025c1ebe500854c332be0a12c640c7301",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 1764443,
+        "git_commit": "48316ec025c1ebe500854c332be0a12c640c7301",
+        "git_tree": "1ecd3b3fb74d2b6c93f384b553a6023a88e0de34",
+        "internal_links": 0,
+        "members": 159,
+        "native_rebuild_proven": false,
+        "source_files": 142
+      },
+      "source_tag": "mpdecimal-4.0.0",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "1ecd3b3fb74d2b6c93f384b553a6023a88e0de34",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/48316ec025c1ebe500854c332be0a12c640c7301",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-mpdecimal.json",
+        "sha256": "11756a1a81990dab26096646ebb5b8b5d751d95559b50fd1e4909752653b0e00",
+        "size": 53747
+      },
+      "version": "4.0.0"
+    },
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 0,
+      "default_build_metadata": {
+        "binary_tag": "openssl-bin-3.5.9",
+        "direct_external_entries": [],
+        "direct_external_members": [],
+        "native_files": [
+          "_ssl.pyd",
+          "_hashlib.pyd",
+          "libcrypto-3.dll",
+          "libssl-3.dll"
+        ],
+        "projects": [
+          "PCbuild/_ssl.vcxproj",
+          "PCbuild/_hashlib.vcxproj",
+          "PCbuild/openssl.props"
+        ],
+        "property": "opensslDir",
+        "required_compilation_members": [],
+        "source_tag": "openssl-3.5.9",
+        "version": "3.5.9"
+      },
+      "github_reported_commit_signature": {
+        "reason": "valid",
+        "verified": true
+      },
+      "id": "cpython-openssl",
+      "license_members": [
+        {
+          "member": "LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+          "size": 10175
+        }
+      ],
+      "missing_clinclude_declarations": [],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "_hashlib.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_hashlib.pyd",
+          "sha256": "fc9075f3a836fdcbb826b541f4d1e9382d84c73f830f5f51f8ca3b9ccb9d42cb",
+          "size": 69344
+        },
+        "_ssl.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_ssl.pyd",
+          "sha256": "74bfe7a396737cf5910cf4a789d9cf4263ba6ba93c994ce8d5e2f61fa972097d",
+          "size": 190688
+        },
+        "libcrypto-3.dll": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libcrypto-3.dll",
+          "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319",
+          "size": 6021880
+        },
+        "libssl-3.dll": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/libssl-3.dll",
+          "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32",
+          "size": 1308920
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/openssl-3.5.9-cpython-9781f5eb703412922b70d69b4f1e10e54e1bd303.zip",
+        "sha256": "beb9f32ccebbe4ba58a2d72d26b8a5217a75f542217746acfc6f2b10a698377e",
+        "size": 57538596
+      },
+      "source_commit": "9781f5eb703412922b70d69b4f1e10e54e1bd303",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 131230833,
+        "git_commit": "9781f5eb703412922b70d69b4f1e10e54e1bd303",
+        "git_tree": "218cf1783eae052d06108c7ee27762346f2c6c73",
+        "internal_links": 0,
+        "members": 6070,
+        "native_rebuild_proven": false,
+        "source_files": 5779
+      },
+      "source_tag": "openssl-3.5.9",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "218cf1783eae052d06108c7ee27762346f2c6c73",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/9781f5eb703412922b70d69b4f1e10e54e1bd303",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-openssl.json",
+        "sha256": "aa83fa7ebd0417a8bb4e18ee4720f8b76d9dc9c56f65227a0ae228db9a60dc08",
+        "size": 1955901
+      },
+      "version": "3.5.9"
+    },
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 140,
+      "default_build_metadata": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/common/tuklib_cpucores.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/common/tuklib_physmem.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/check.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc32_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc32_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc64_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/crc64_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/check/sha256.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/alone_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/alone_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/auto_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_header_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_header_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/block_util.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_decoder_memusage.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_encoder_memusage.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/easy_preset.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_flags_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/filter_flags_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/hardware_cputhreads.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/hardware_physmem.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/index_hash.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/outqueue.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_buffer_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_buffer_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_encoder_mt.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/stream_flags_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/common/vli_size.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_common.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/delta/delta_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/fastpos_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma2_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma2_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lzma/lzma_encoder_presets.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/lz/lz_encoder_mf.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/rangecoder/price_table.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/arm.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/armthumb.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/ia64.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/powerpc.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_coder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_decoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/simple_encoder.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/sparc.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "src/liblzma/simple/x86.c",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/mythread.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/sysdefs.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_config.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_cpucores.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_integer.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/common/tuklib_physmem.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/base.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/bcj.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/block.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/check.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/container.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/delta.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/filter.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/hardware.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/index.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/index_hash.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/lzma12.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/stream_flags.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/version.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/api/lzma/vli.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/check.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc32_table_be.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc32_table_le.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc64_table_be.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc64_table_le.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/check/crc_macros.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/alone_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_buffer_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/block_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/easy_preset.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/filter_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/index.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/index_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/memcmplen.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/outqueue.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/stream_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/common/stream_flags_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/delta/delta_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/fastpos.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma2_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma2_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lzma/lzma_encoder_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder_hash.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/lz/lz_encoder_hash_table.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/price.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_common.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/rangecoder/range_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_coder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_decoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_encoder.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "src/liblzma/simple/simple_private.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "windows/vs2019/config.h",
+            "project": "PCbuild/liblzma.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "src/common/mythread.h",
+          "src/common/sysdefs.h",
+          "src/common/tuklib_common.h",
+          "src/common/tuklib_config.h",
+          "src/common/tuklib_cpucores.c",
+          "src/common/tuklib_cpucores.h",
+          "src/common/tuklib_integer.h",
+          "src/common/tuklib_physmem.c",
+          "src/common/tuklib_physmem.h",
+          "src/liblzma/api/lzma.h",
+          "src/liblzma/api/lzma/base.h",
+          "src/liblzma/api/lzma/bcj.h",
+          "src/liblzma/api/lzma/block.h",
+          "src/liblzma/api/lzma/check.h",
+          "src/liblzma/api/lzma/container.h",
+          "src/liblzma/api/lzma/delta.h",
+          "src/liblzma/api/lzma/filter.h",
+          "src/liblzma/api/lzma/hardware.h",
+          "src/liblzma/api/lzma/index.h",
+          "src/liblzma/api/lzma/index_hash.h",
+          "src/liblzma/api/lzma/lzma12.h",
+          "src/liblzma/api/lzma/stream_flags.h",
+          "src/liblzma/api/lzma/version.h",
+          "src/liblzma/api/lzma/vli.h",
+          "src/liblzma/check/check.c",
+          "src/liblzma/check/check.h",
+          "src/liblzma/check/crc32_fast.c",
+          "src/liblzma/check/crc32_table.c",
+          "src/liblzma/check/crc32_table_be.h",
+          "src/liblzma/check/crc32_table_le.h",
+          "src/liblzma/check/crc64_fast.c",
+          "src/liblzma/check/crc64_table.c",
+          "src/liblzma/check/crc64_table_be.h",
+          "src/liblzma/check/crc64_table_le.h",
+          "src/liblzma/check/crc_macros.h",
+          "src/liblzma/check/sha256.c",
+          "src/liblzma/common/alone_decoder.c",
+          "src/liblzma/common/alone_decoder.h",
+          "src/liblzma/common/alone_encoder.c",
+          "src/liblzma/common/auto_decoder.c",
+          "src/liblzma/common/block_buffer_decoder.c",
+          "src/liblzma/common/block_buffer_encoder.c",
+          "src/liblzma/common/block_buffer_encoder.h",
+          "src/liblzma/common/block_decoder.c",
+          "src/liblzma/common/block_decoder.h",
+          "src/liblzma/common/block_encoder.c",
+          "src/liblzma/common/block_encoder.h",
+          "src/liblzma/common/block_header_decoder.c",
+          "src/liblzma/common/block_header_encoder.c",
+          "src/liblzma/common/block_util.c",
+          "src/liblzma/common/common.c",
+          "src/liblzma/common/common.h",
+          "src/liblzma/common/easy_buffer_encoder.c",
+          "src/liblzma/common/easy_decoder_memusage.c",
+          "src/liblzma/common/easy_encoder.c",
+          "src/liblzma/common/easy_encoder_memusage.c",
+          "src/liblzma/common/easy_preset.c",
+          "src/liblzma/common/easy_preset.h",
+          "src/liblzma/common/filter_buffer_decoder.c",
+          "src/liblzma/common/filter_buffer_encoder.c",
+          "src/liblzma/common/filter_common.c",
+          "src/liblzma/common/filter_common.h",
+          "src/liblzma/common/filter_decoder.c",
+          "src/liblzma/common/filter_decoder.h",
+          "src/liblzma/common/filter_encoder.c",
+          "src/liblzma/common/filter_encoder.h",
+          "src/liblzma/common/filter_flags_decoder.c",
+          "src/liblzma/common/filter_flags_encoder.c",
+          "src/liblzma/common/hardware_cputhreads.c",
+          "src/liblzma/common/hardware_physmem.c",
+          "src/liblzma/common/index.c",
+          "src/liblzma/common/index.h",
+          "src/liblzma/common/index_decoder.c",
+          "src/liblzma/common/index_encoder.c",
+          "src/liblzma/common/index_encoder.h",
+          "src/liblzma/common/index_hash.c",
+          "src/liblzma/common/memcmplen.h",
+          "src/liblzma/common/outqueue.c",
+          "src/liblzma/common/outqueue.h",
+          "src/liblzma/common/stream_buffer_decoder.c",
+          "src/liblzma/common/stream_buffer_encoder.c",
+          "src/liblzma/common/stream_decoder.c",
+          "src/liblzma/common/stream_decoder.h",
+          "src/liblzma/common/stream_encoder.c",
+          "src/liblzma/common/stream_encoder_mt.c",
+          "src/liblzma/common/stream_flags_common.c",
+          "src/liblzma/common/stream_flags_common.h",
+          "src/liblzma/common/stream_flags_decoder.c",
+          "src/liblzma/common/stream_flags_encoder.c",
+          "src/liblzma/common/vli_decoder.c",
+          "src/liblzma/common/vli_encoder.c",
+          "src/liblzma/common/vli_size.c",
+          "src/liblzma/delta/delta_common.c",
+          "src/liblzma/delta/delta_common.h",
+          "src/liblzma/delta/delta_decoder.c",
+          "src/liblzma/delta/delta_decoder.h",
+          "src/liblzma/delta/delta_encoder.c",
+          "src/liblzma/delta/delta_encoder.h",
+          "src/liblzma/delta/delta_private.h",
+          "src/liblzma/lz/lz_decoder.c",
+          "src/liblzma/lz/lz_decoder.h",
+          "src/liblzma/lz/lz_encoder.c",
+          "src/liblzma/lz/lz_encoder.h",
+          "src/liblzma/lz/lz_encoder_hash.h",
+          "src/liblzma/lz/lz_encoder_hash_table.h",
+          "src/liblzma/lz/lz_encoder_mf.c",
+          "src/liblzma/lzma/fastpos.h",
+          "src/liblzma/lzma/fastpos_table.c",
+          "src/liblzma/lzma/lzma2_decoder.c",
+          "src/liblzma/lzma/lzma2_decoder.h",
+          "src/liblzma/lzma/lzma2_encoder.c",
+          "src/liblzma/lzma/lzma2_encoder.h",
+          "src/liblzma/lzma/lzma_common.h",
+          "src/liblzma/lzma/lzma_decoder.c",
+          "src/liblzma/lzma/lzma_decoder.h",
+          "src/liblzma/lzma/lzma_encoder.c",
+          "src/liblzma/lzma/lzma_encoder.h",
+          "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+          "src/liblzma/lzma/lzma_encoder_presets.c",
+          "src/liblzma/lzma/lzma_encoder_private.h",
+          "src/liblzma/rangecoder/price.h",
+          "src/liblzma/rangecoder/price_table.c",
+          "src/liblzma/rangecoder/range_common.h",
+          "src/liblzma/rangecoder/range_decoder.h",
+          "src/liblzma/rangecoder/range_encoder.h",
+          "src/liblzma/simple/arm.c",
+          "src/liblzma/simple/armthumb.c",
+          "src/liblzma/simple/ia64.c",
+          "src/liblzma/simple/powerpc.c",
+          "src/liblzma/simple/simple_coder.c",
+          "src/liblzma/simple/simple_coder.h",
+          "src/liblzma/simple/simple_decoder.c",
+          "src/liblzma/simple/simple_decoder.h",
+          "src/liblzma/simple/simple_encoder.c",
+          "src/liblzma/simple/simple_encoder.h",
+          "src/liblzma/simple/simple_private.h",
+          "src/liblzma/simple/sparc.c",
+          "src/liblzma/simple/x86.c",
+          "windows/vs2019/config.h"
+        ],
+        "native_files": [
+          "_lzma.pyd"
+        ],
+        "projects": [
+          "PCbuild/_lzma.vcxproj",
+          "PCbuild/liblzma.vcxproj"
+        ],
+        "property": "lzmaDir",
+        "required_compilation_members": [
+          "src/common/tuklib_cpucores.c",
+          "src/common/tuklib_physmem.c",
+          "src/liblzma/check/check.c",
+          "src/liblzma/check/crc32_fast.c",
+          "src/liblzma/check/crc32_table.c",
+          "src/liblzma/check/crc64_fast.c",
+          "src/liblzma/check/crc64_table.c",
+          "src/liblzma/check/sha256.c",
+          "src/liblzma/common/alone_decoder.c",
+          "src/liblzma/common/alone_encoder.c",
+          "src/liblzma/common/auto_decoder.c",
+          "src/liblzma/common/block_buffer_decoder.c",
+          "src/liblzma/common/block_buffer_encoder.c",
+          "src/liblzma/common/block_decoder.c",
+          "src/liblzma/common/block_encoder.c",
+          "src/liblzma/common/block_header_decoder.c",
+          "src/liblzma/common/block_header_encoder.c",
+          "src/liblzma/common/block_util.c",
+          "src/liblzma/common/common.c",
+          "src/liblzma/common/easy_buffer_encoder.c",
+          "src/liblzma/common/easy_decoder_memusage.c",
+          "src/liblzma/common/easy_encoder.c",
+          "src/liblzma/common/easy_encoder_memusage.c",
+          "src/liblzma/common/easy_preset.c",
+          "src/liblzma/common/filter_buffer_decoder.c",
+          "src/liblzma/common/filter_buffer_encoder.c",
+          "src/liblzma/common/filter_common.c",
+          "src/liblzma/common/filter_decoder.c",
+          "src/liblzma/common/filter_encoder.c",
+          "src/liblzma/common/filter_flags_decoder.c",
+          "src/liblzma/common/filter_flags_encoder.c",
+          "src/liblzma/common/hardware_cputhreads.c",
+          "src/liblzma/common/hardware_physmem.c",
+          "src/liblzma/common/index.c",
+          "src/liblzma/common/index_decoder.c",
+          "src/liblzma/common/index_encoder.c",
+          "src/liblzma/common/index_hash.c",
+          "src/liblzma/common/outqueue.c",
+          "src/liblzma/common/stream_buffer_decoder.c",
+          "src/liblzma/common/stream_buffer_encoder.c",
+          "src/liblzma/common/stream_decoder.c",
+          "src/liblzma/common/stream_encoder.c",
+          "src/liblzma/common/stream_encoder_mt.c",
+          "src/liblzma/common/stream_flags_common.c",
+          "src/liblzma/common/stream_flags_decoder.c",
+          "src/liblzma/common/stream_flags_encoder.c",
+          "src/liblzma/common/vli_decoder.c",
+          "src/liblzma/common/vli_encoder.c",
+          "src/liblzma/common/vli_size.c",
+          "src/liblzma/delta/delta_common.c",
+          "src/liblzma/delta/delta_decoder.c",
+          "src/liblzma/delta/delta_encoder.c",
+          "src/liblzma/lz/lz_decoder.c",
+          "src/liblzma/lz/lz_encoder.c",
+          "src/liblzma/lz/lz_encoder_mf.c",
+          "src/liblzma/lzma/fastpos_table.c",
+          "src/liblzma/lzma/lzma2_decoder.c",
+          "src/liblzma/lzma/lzma2_encoder.c",
+          "src/liblzma/lzma/lzma_decoder.c",
+          "src/liblzma/lzma/lzma_encoder.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_fast.c",
+          "src/liblzma/lzma/lzma_encoder_optimum_normal.c",
+          "src/liblzma/lzma/lzma_encoder_presets.c",
+          "src/liblzma/rangecoder/price_table.c",
+          "src/liblzma/simple/arm.c",
+          "src/liblzma/simple/armthumb.c",
+          "src/liblzma/simple/ia64.c",
+          "src/liblzma/simple/powerpc.c",
+          "src/liblzma/simple/simple_coder.c",
+          "src/liblzma/simple/simple_decoder.c",
+          "src/liblzma/simple/simple_encoder.c",
+          "src/liblzma/simple/sparc.c",
+          "src/liblzma/simple/x86.c"
+        ],
+        "source_tag": "xz-5.2.5",
+        "version": "5.2.5"
+      },
+      "github_reported_commit_signature": {
+        "reason": "unsigned",
+        "verified": false
+      },
+      "id": "cpython-xz",
+      "license_members": [
+        {
+          "member": "COPYING",
+          "sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+          "size": 2775
+        }
+      ],
+      "missing_clinclude_declarations": [],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "_lzma.pyd": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/DLLs/_lzma.pyd",
+          "sha256": "09596ee41dadfabe006429f1cbb7505a3006daa80206ae2dd2d0d8d5936b6229",
+          "size": 159456
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/xz-5.2.5-cpython-c6bc0c612605622aaef101a33a751f9de2ecc193.zip",
+        "sha256": "d99882a8f9fd48be0e605e27e3c077e5eaab370f6f52ebcc8ff754480ffdf0bc",
+        "size": 2087588
+      },
+      "source_commit": "c6bc0c612605622aaef101a33a751f9de2ecc193",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 5933159,
+        "git_commit": "c6bc0c612605622aaef101a33a751f9de2ecc193",
+        "git_tree": "2b8fb6a3c0b111c2175bec896b2a22448fd0ac4b",
+        "internal_links": 0,
+        "members": 521,
+        "native_rebuild_proven": false,
+        "source_files": 480
+      },
+      "source_tag": "xz-5.2.5",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "2b8fb6a3c0b111c2175bec896b2a22448fd0ac4b",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/c6bc0c612605622aaef101a33a751f9de2ecc193",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-xz.json",
+        "sha256": "e27b1d851aa455ce8afa99ab0832bcebbd8e389124f065a89f8bad00a3db7adf",
+        "size": 165697
+      },
+      "version": "5.2.5"
+    },
+    {
+      "all_declared_compilation_members_present": true,
+      "declared_external_members_present": 21,
+      "default_build_metadata": {
+        "direct_external_entries": [
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "crc32.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "deflate.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inffast.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inffixed.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inflate.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "inftrees.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "trees.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zconf.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zconf.in.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zlib.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClInclude",
+            "member": "zutil.h",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "adler32.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "compress.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "crc32.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "deflate.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "infback.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inffast.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inflate.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "inftrees.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "trees.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "uncompr.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          },
+          {
+            "condition": null,
+            "item_type": "ClCompile",
+            "member": "zutil.c",
+            "project": "PCbuild/pythoncore.vcxproj"
+          }
+        ],
+        "direct_external_members": [
+          "adler32.c",
+          "compress.c",
+          "crc32.c",
+          "crc32.h",
+          "deflate.c",
+          "deflate.h",
+          "infback.c",
+          "inffast.c",
+          "inffast.h",
+          "inffixed.h",
+          "inflate.c",
+          "inflate.h",
+          "inftrees.c",
+          "inftrees.h",
+          "trees.c",
+          "trees.h",
+          "uncompr.c",
+          "zconf.h",
+          "zconf.in.h",
+          "zlib.h",
+          "zutil.c",
+          "zutil.h"
+        ],
+        "native_files": [
+          "python313.dll"
+        ],
+        "projects": [
+          "PCbuild/pythoncore.vcxproj"
+        ],
+        "property": "zlibDir",
+        "required_compilation_members": [
+          "adler32.c",
+          "compress.c",
+          "crc32.c",
+          "deflate.c",
+          "infback.c",
+          "inffast.c",
+          "inflate.c",
+          "inftrees.c",
+          "trees.c",
+          "uncompr.c",
+          "zutil.c"
+        ],
+        "source_tag": "zlib-1.3.1",
+        "version": "1.3.1"
+      },
+      "github_reported_commit_signature": {
+        "reason": "valid",
+        "verified": true
+      },
+      "id": "cpython-zlib",
+      "license_members": [
+        {
+          "member": "LICENSE",
+          "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+          "size": 1002
+        }
+      ],
+      "missing_clinclude_declarations": [
+        "zconf.in.h"
+      ],
+      "original_build_overrides_proven": false,
+      "parent_component": "cpython-runtime",
+      "retained_native_inputs": {
+        "python313.dll": {
+          "path": "build/native-security-20261024/python-3.13.17/runtime/tools/python313.dll",
+          "sha256": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb",
+          "size": 6142688
+        }
+      },
+      "source_archive": {
+        "path": "build/native-transitives-20261124/archives/zlib-1.3.1-cpython-4dc98e1909830e2bdc2a9cc2236e3c5d5037335b.zip",
+        "sha256": "39d867c083ebc37c77cf03a442f87c0f83db006eb64343bd4a19f1c84c26f50c",
+        "size": 1733727
+      },
+      "source_commit": "4dc98e1909830e2bdc2a9cc2236e3c5d5037335b",
+      "source_inventory_verification": {
+        "all_git_blob_ids_matched": true,
+        "declared_expanded_bytes": 4390808,
+        "git_commit": "4dc98e1909830e2bdc2a9cc2236e3c5d5037335b",
+        "git_tree": "7a0132f74b8152a3c8cab5cdaaac42234181d5b5",
+        "internal_links": 0,
+        "members": 290,
+        "native_rebuild_proven": false,
+        "source_files": 253
+      },
+      "source_tag": "zlib-1.3.1",
+      "source_to_binary_rebuild_proven": false,
+      "source_tree": "7a0132f74b8152a3c8cab5cdaaac42234181d5b5",
+      "source_url": "https://codeload.github.com/python/cpython-source-deps/zip/4dc98e1909830e2bdc2a9cc2236e3c5d5037335b",
+      "upstream_capture": {
+        "path": "build/native-transitives-20261124/metadata/source-zlib.json",
+        "sha256": "10fb21502e84bdfbd294a9748db884c301c691e29b79f6f5c5ca64a95548a223",
+        "size": 93740
+      },
+      "version": "1.3.1"
+    }
+  ],
+  "source_to_binary_rebuild_proven": false,
+  "status": "six-exact-source-archives-and-three-official-dll-byte-identities-verified",
+  "supplemental_manifest": {
+    "path": "packaging/native-transitive-source-inputs.json",
+    "sha256": "5ff585c48ec48de09cfe2cb533eac894fe1a0b7b1309c30b9d7cb7131f261d12",
+    "size": 7235
+  },
+  "upstream_build_metadata_urls": [
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_bz2.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_ctypes.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_decimal.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_elementtree.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_hashlib.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_lzma.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/_ssl.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_external.py",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/libffi.props",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/liblzma.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/openssl.props",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/openssl.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/prepare_libffi.bat",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/prepare_ssl.bat",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/prepare_ssl.py",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/pyexpat.vcxproj",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+    "https://github.com/python/cpython/blob/v3.13.17/PCbuild/pythoncore.vcxproj"
+  ]
+}

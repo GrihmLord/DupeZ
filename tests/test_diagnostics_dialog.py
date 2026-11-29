@@ -216,31 +216,60 @@ def test_save_cancel_and_failure_feedback_are_honest_and_redacted(
 
 
 def test_dashboard_opens_the_diagnostics_dialog(monkeypatch) -> None:
+    from types import SimpleNamespace
+
     from app.core import diagnostics
     from app.gui import diagnostics_dialog
     from app.gui.dashboard import DupeZDashboard
 
-    expected = [
-        CheckResult("Ready", CheckStatus.PASS, "all checks complete")
-    ]
     opened = {}
+    constructed = []
 
     class _Dialog:
         def __init__(self, received, parent) -> None:
+            constructed.append(self)
             opened["results"] = received
             opened["parent"] = parent
 
         def exec(self) -> None:
             opened["executed"] = True
 
-    monkeypatch.setattr(diagnostics, "run_all_checks", lambda: expected)
-    monkeypatch.setattr(diagnostics_dialog, "DiagnosticsDialog", _Dialog)
-    parent = object()
+        def isVisible(self) -> bool:
+            return False
 
+        def start_checks(self, runner) -> None:
+            opened["runner"] = runner
+
+    def run_checks():
+        raise AssertionError("The dashboard must not execute checks on the UI thread")
+
+    monkeypatch.setattr(diagnostics, "run_all_checks", run_checks)
+    monkeypatch.setattr(diagnostics_dialog, "DiagnosticsDialog", _Dialog)
+    parent = SimpleNamespace()
+
+    DupeZDashboard._show_diagnostics(parent)
     DupeZDashboard._show_diagnostics(parent)
 
     assert opened == {
-        "results": expected,
+        "results": [],
         "parent": parent,
+        "runner": run_checks,
         "executed": True,
     }
+    assert isinstance(parent._diagnostics_dialog, _Dialog)
+    assert constructed == [parent._diagnostics_dialog]
+
+
+def test_dashboard_reuses_visible_diagnostics_without_starting_checks() -> None:
+    from types import SimpleNamespace
+
+    from app.gui.dashboard import DupeZDashboard
+
+    calls = []
+    dialog = SimpleNamespace(
+        isVisible=lambda: True,
+        raise_=lambda: calls.append("raise"),
+        activateWindow=lambda: calls.append("activate"),
+    )
+    DupeZDashboard._show_diagnostics(SimpleNamespace(_diagnostics_dialog=dialog))
+    assert calls == ["raise", "activate"]

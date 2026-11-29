@@ -8,6 +8,7 @@ or build backend is executed. The local PyInstaller reader inspects hash-bound b
 from __future__ import annotations
 
 import argparse
+import ast
 from contextlib import ExitStack
 import hashlib
 import json
@@ -30,6 +31,23 @@ from scripts import validate_frozen_runtime as runtime
 PROFILE = "frozen-raster-no-qtnetwork"
 SCHEMA = "dupez.engineering-source-bundle.v1"
 EPOCH = (1980, 1, 1, 0, 0, 0)
+NUMPY_MSVC = {
+    "numpy_version": "2.4.6", "version": "14.40.33810.0",
+    "destination": "numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+    "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
+}
+HISTORICAL_WINDIVERT = {
+    "id": "historical-windivert-clumsy", "version": "2.2.0",
+    "source_archive": {
+        "filename": "WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+        "url": "https://codeload.github.com/basil00/WinDivert/zip/091ffb3d49094253bacaee5c7cdd227409218ad8",
+        "size": 203333, "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16",
+    },
+    "recipe_input": {
+        "path": "build/native-source-mapping-20261025/archives/WinDivert-2.2.0-A.zip",
+        "size": 394610, "sha256": "2a7630aac0914746fbc565ac862fa096e3e54233883ac52d17c83107496b7a7f",
+    },
+}
 RECIPES = (
     "scripts/engineering_source_bundle.py", "scripts/corresponding_source.py",
     "scripts/prepare_qt_candidate.py", "scripts/prepare_qt_adoption.py",
@@ -37,10 +55,14 @@ RECIPES = (
     "scripts/verify_qt_translation_sources.py", "scripts/validate_frozen_runtime.py",
     "scripts/msvc_runtime_stage.py", "scripts/native_build_evidence.py",
     "scripts/license_payload.py", "scripts/release_preflight.py", "scripts/sbom.py",
+    "scripts/native_security_review.py", "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
     "scripts/verify_requirements_lock.py", "packaging/build_common.py",
     "scripts/native_rebuild/__init__.py", "scripts/native_rebuild/common.py",
     "scripts/native_rebuild/process.py", "scripts/native_rebuild/acquire_toolchain.py",
     "scripts/native_rebuild/build_iup.py", "scripts/native_rebuild/build_clumsy.py",
+    "scripts/native_rebuild/build_windivert.py", "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+    "scripts/native_rebuild/build_qt_tools.py", "scripts/native_rebuild/build_qt_core.py",
+    "scripts/verify_cpython_native_sources.py", "packaging/native-transitive-source-inputs.json",
     "packaging/native-patches/iup-3.30-win32-dib-pointer.patch",
     "docs/legal/ENGINEERING_SOURCE_REBUILD_2026-11-24.md",
     "packaging/native_runtime_policy.py", "packaging/msvc-redist-inputs.json",
@@ -54,6 +76,12 @@ EVIDENCE = (
     "iup-source-review-2026-11-24.json", "iup-source-archive-review-2026-11-24.json",
     "clumsy-native-compilation-2026-11-24.json",
     "iup-native-compilation-2026-11-24.json",
+    "cpython-native-source-mapping-2026-11-24.json",
+    "windivert-native-compilation-2026-11-24.json",
+    "windivert-source-review-2026-11-24.json",
+    "windivert-222-adoption-2026-11-24.json",
+    "numpy-msvc-source-mapping-2026-11-29.json",
+    "qt-core-native-compilation-2026-11-24.json",
 )
 
 
@@ -149,8 +177,49 @@ def expected_inventory(inventory: dict, build_lock: str, candidate: dict, msvc: 
     require(len(tools) == 10, "Unexpected candidate tool inventory")
     tools.update({"qttools-translation-compiler": candidate["qt_version"],
                   "runtime-msvc": msvc["package"]["version"]})
+    numpy = [row for row in inventory["runtime_components"] if row["name"] == "numpy"]
+    require(len(numpy) == 1 and numpy[0]["version"] == NUMPY_MSVC["numpy_version"],
+            "NumPy's embedded runtime requires a new source mapping review")
+    tools["runtime-msvc-numpy"] = NUMPY_MSVC["version"]
+    tools[HISTORICAL_WINDIVERT["id"]] = HISTORICAL_WINDIVERT["version"]
     result["additional_components"].extend({"id": name, "version": version} for name, version in sorted(tools.items()))
     return result
+
+
+def historical_windivert_role(manifest: dict, clumsy_recipe: bytes) -> dict:
+    historical = [row for row in manifest["components"] if row["id"] == HISTORICAL_WINDIVERT["id"]]
+    require(len(historical) == 1 and historical[0]["version"] == HISTORICAL_WINDIVERT["version"]
+            and historical[0]["source_status"] == "upstream-source-pinned"
+            and historical[0]["artifacts"] == [HISTORICAL_WINDIVERT["source_archive"]],
+            "Historical WinDivert source selection differs")
+    current = [row for row in manifest["components"] if row["id"] == "windivert"]
+    require(len(current) == 1 and current[0]["version"] == "2.2.2", "Current WinDivert source version differs")
+    # Read only the literal dependency table; never import or execute recipe code.
+    assignments = [node.value for node in ast.parse(clumsy_recipe).body if isinstance(node, ast.Assign)
+                   and any(isinstance(target, ast.Name) and target.id == "PINS" for target in node.targets)]
+    require(len(assignments) == 1, "Clumsy recipe dependency table differs")
+    pins = ast.literal_eval(assignments[0])
+    binary = HISTORICAL_WINDIVERT["recipe_input"]
+    require(pins.get("windivert") == tuple(binary[key] for key in ("path", "size", "sha256")),
+            "Historical WinDivert recipe dependency differs")
+    parents = [row for row in manifest["components"] if row["id"] == "clumsy"]
+    require(len(parents) == 1 and len(parents[0]["artifacts"]) == 1, "Historical WinDivert parent source differs")
+    parent_archive = parents[0]["artifacts"][0]
+    require(pins.get("clumsy") == (
+        "build/source-delivery-20261024/archives/" + parent_archive["filename"],
+        parent_archive["size"], parent_archive["sha256"]), "Clumsy recipe/source archive differs")
+    return {
+        "source_component": HISTORICAL_WINDIVERT["id"], "version": HISTORICAL_WINDIVERT["version"],
+        "parent_source_component": "clumsy", "source_archive": HISTORICAL_WINDIVERT["source_archive"],
+        "recipe": "recipes/scripts/native_rebuild/build_clumsy.py", "external_recipe_input": binary,
+        "external_binary_archive_supplied_separately": False,
+        "declared_vendored_package_prefixes": ["external/WinDivert-2.2.0-" + suffix + "/" for suffix in "ABC"],
+        "application_vendored_root": "app/firewall/clumsy_src/",
+        "scope": "Historical vendored dependencies in the application/Clumsy source archives and the header/import-library input selected by the Clumsy rebuild recipe. Prefixes identify declared roles, not an attestation that every vendored binary is reproduced by these sources.",
+        "current_managed_runtime_component": "windivert", "current_managed_runtime_version": "2.2.2",
+        "historical_source_used_for_current_runtime_mapping": False, "original_binary_reconstruction_proven": False,
+        "driver_signing_or_toolchain_complete": False, "complete_corresponding_source": False,
+    }
 
 
 def native_component(row: dict) -> str:
@@ -179,6 +248,10 @@ def native_component(row: dict) -> str:
         return "qtbase-native"
     if name.startswith("PyQt6/"):
         return "pyqt6-sip" if name.startswith("PyQt6/sip.") else "pyqt6"
+    if name.casefold().startswith("numpy.libs/") and name.rsplit("/", 1)[-1].casefold().startswith(("msvcp", "vcruntime")):
+        require(name == NUMPY_MSVC["destination"] and row.get("sha256") == NUMPY_MSVC["sha256"],
+                "Unreviewed NumPy-bundled Microsoft runtime")
+        return "runtime-msvc-numpy"
     prefixes = {"numpy/": "numpy", "numpy.libs/": "numpy", "PIL/": "pillow", "charset_normalizer/": "charset-normalizer",
                 "cryptography/": "cryptography", "psutil/": "psutil", "yaml/": "pyyaml", "zeroconf/": "zeroconf",
                 "pythonwin/": "pywin32", "win32/": "pywin32", "pywin32_system32/": "pywin32",
@@ -198,6 +271,43 @@ def locate_archive(stack: ExitStack, caches: list[Path], artifact: dict) -> Path
             lock(stack, path, artifact)
             return path
     raise source.SourceInputError("Pinned source archive unavailable: " + artifact["filename"])
+
+
+def collect_manifest_sources(stack: ExitStack, caches: list[Path], manifest: dict,
+                             files: dict, inspections: dict) -> dict:
+    """Keep direct and transitive archives distinct; never replace an earlier input."""
+    selected = []
+    folded = {name.casefold() for name in files}
+    local_inspections = {}
+    for component in manifest["components"]:
+        if component["artifacts"]:
+            selected.append(component)
+        for artifact in component["artifacts"]:
+            name = "archives/" + artifact["filename"]
+            require(name.casefold() not in folded and artifact["filename"].casefold()
+                    not in {key.casefold() for key in inspections}, "Source archive collides across manifests")
+            path = locate_archive(stack, caches, artifact)
+            inspection = source.verify_artifact(path, artifact)
+            local_inspections[artifact["filename"]] = inspection
+            inspections[artifact["filename"]] = inspection
+            files[name] = (path, {key: artifact[key] for key in ("size", "sha256")})
+            folded.add(name.casefold())
+    return source.make_receipt(manifest, selected, local_inspections)
+
+
+def cpython_transitive_manifest(stack: ExitStack, cpython_archive: Path, output: Path) -> tuple[dict, dict]:
+    # Versions come from the pinned interpreter build files, not from the
+    # supplemental manifest asserting its own expected component inventory.
+    from scripts import verify_cpython_native_sources as cpython
+
+    expected = cpython.expected_inventory(cpython_archive)
+    expected_path = output / "expected-native-transitives.json"
+    with expected_path.open("xb") as stream:
+        stream.write(source.canonical_json(expected))
+    lock(stack, expected_path)
+    manifest_path = ROOT / "packaging/native-transitive-source-inputs.json"
+    lock(stack, manifest_path)
+    return source.load_manifest(manifest_path, expected_path), expected
 
 
 def zip_info(name: str) -> zipfile.ZipInfo:
@@ -344,18 +454,24 @@ def assemble(args: argparse.Namespace) -> dict:
         lock(stack, expected_path)
         lock(stack, args.manifest)
         manifest = source.load_manifest(args.manifest, expected_path)
+        historical_role = historical_windivert_role(
+            manifest, (ROOT / "scripts/native_rebuild/build_clumsy.py").read_bytes())
         metadata["source-inputs.json"] = source.canonical_json(manifest)
         metadata["context/expected-components.json"] = source.canonical_json(effective)
-        inspections, selected = {}, []
-        for component in manifest["components"]:
-            if component["artifacts"]:
-                selected.append(component)
-            for artifact in component["artifacts"]:
-                path = locate_archive(stack, args.cache, artifact)
-                inspections[artifact["filename"]] = source.verify_artifact(path, artifact)
-                files["archives/" + artifact["filename"]] = (path, {k: artifact[k] for k in ("size", "sha256")})
-        source_receipt = source.make_receipt(manifest, selected, inspections)
+        inspections = {}
+        source_receipt = collect_manifest_sources(stack, args.cache, manifest, files, inspections)
         metadata["source-receipt.json"] = source.canonical_json(source_receipt)
+        interpreter = next(row for row in manifest["components"] if row["id"] == "cpython-runtime")
+        require(len(interpreter["artifacts"]) == 1, "Unexpected interpreter source selection")
+        interpreter_archive = files["archives/" + interpreter["artifacts"][0]["filename"]][0]
+        transitive_manifest, transitive_expected = cpython_transitive_manifest(stack, interpreter_archive, output)
+        direct_ids = {row["id"] for row in manifest["components"]}
+        transitive_ids = {row["id"] for row in transitive_manifest["components"]}
+        require(not direct_ids.intersection(transitive_ids), "Direct and transitive components overlap")
+        transitive_receipt = collect_manifest_sources(stack, args.cache, transitive_manifest, files, inspections)
+        metadata["native-transitive-source-inputs.json"] = source.canonical_json(transitive_manifest)
+        metadata["native-transitive-source-receipt.json"] = source.canonical_json(transitive_receipt)
+        metadata["context/expected-native-transitives.json"] = source.canonical_json(transitive_expected)
         source_pin = adoption["source_archive"]
         application = args.build_root / Path(source_pin["path"]).name
         add("application/" + application.name, application, source_pin)
@@ -401,9 +517,14 @@ def assemble(args: argparse.Namespace) -> dict:
                    "recipe_and_manifest_checkpoint": checkpoint, "all_recipe_files_match_application_checkpoint": True,
                    "supporting_evidence_scope": "Hash-bound observations supplied separately; not asserted to be files from the application checkpoint.",
                    "files": sorted(file_pins, key=lambda r: r["path"]),
-                   "source_component_count": len(manifest["components"]), "source_archive_count": len(inspections),
-                   "uncollected_components": source_receipt["uncollected_components"],
-                   "delivery_gaps": source_receipt["delivery_gaps"],
+                   "source_component_count": len(direct_ids) + len(transitive_ids),
+                   "direct_source_component_count": len(direct_ids),
+                   "transitive_source_component_count": len(transitive_ids),
+                   "source_archive_count": len(inspections),
+                   "transitive_source_roots": {"cpython-runtime": sorted(transitive_ids)},
+                   "historical_source_roles": [historical_role],
+                   "uncollected_components": source_receipt["uncollected_components"] + transitive_receipt["uncollected_components"],
+                   "delivery_gaps": source_receipt["delivery_gaps"] + transitive_receipt["delivery_gaps"],
                    "native_counts": {key: len(value["native_files"]) for key, value in mappings.items()},
                    "complete_corresponding_source": False, "native_rebuild_proven": False, "release_approved": False,
                    "distribution_approved": False, "compat_runtime_tested": False, "public_delivery_proven": False,

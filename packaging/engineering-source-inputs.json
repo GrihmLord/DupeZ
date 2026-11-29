@@ -148,7 +148,7 @@
         "https://github.com/kalirenegade-dev/clumsy/tree/bc87e73066168520d76122c9165e99ea703b166c"
       ],
       "gaps": [
-        "The release tag resolves to the pinned source commit, and its external IUP dependency matches the official IUP DLL. Independently reconstruct the Clumsy executable and record exact compiler/configuration inputs; release-asset correspondence is not source rebuild proof."
+        "The release tag resolves to the pinned source commit, and its external IUP dependency matches the official IUP DLL. Two recorded alternative-toolchain builds compile the unchanged upstream C and produce identical outputs. Historical shipped-binary reconstruction, local vendored functional changes and runtime replacement/compatibility remain unproven."
       ],
       "artifacts": [
         {
@@ -184,7 +184,7 @@
         "https://www.python.org/downloads/release/python-31317/"
       ],
       "gaps": [
-        "Windows bundled OpenSSL, libffi and statically linked compression/parser libraries require exact source revisions, patches and build-input mapping beyond the CPython archive. OS-loaded DLLs are not supplied as source inputs."
+        "The supplemental native-transitive-source-inputs.json retains the six versions selected by the pinned PCbuild metadata; Expat remains vendored in this interpreter archive. Original compiler/configuration correspondence and native rebuild/replacement remain unproven. OS-loaded DLLs are not supplied as source inputs; applicable source exclusions require separate assessment."
       ],
       "artifacts": [
         {
@@ -346,6 +346,26 @@
       ]
     },
     {
+      "id": "historical-windivert-clumsy",
+      "version": "2.2.0",
+      "source_status": "upstream-source-pinned",
+      "evidence_urls": [
+        "https://github.com/basil00/WinDivert/tree/091ffb3d49094253bacaee5c7cdd227409218ad8",
+        "https://github.com/kalirenegade-dev/clumsy/tree/bc87e73066168520d76122c9165e99ea703b166c/external"
+      ],
+      "gaps": [
+        "This historical source role covers the declared WinDivert 2.2.0 vendored packages in application/Clumsy source archives and the 2.2.0-A header/import-library dependency selected by the Clumsy rebuild recipe. The separately inventoried current managed DLL/driver uses WinDivert 2.2.2. Original DLL/driver/example reconstruction, historical signing/toolchain inputs and complete source correspondence remain unproven."
+      ],
+      "artifacts": [
+        {
+          "filename": "WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+          "url": "https://codeload.github.com/basil00/WinDivert/zip/091ffb3d49094253bacaee5c7cdd227409218ad8",
+          "size": 203333,
+          "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16"
+        }
+      ]
+    },
+    {
       "id": "idna",
       "version": "3.18",
       "artifacts": [
@@ -408,7 +428,7 @@
         "https://sourceforge.net/projects/iup/files/3.30/Docs%20and%20Sources/iup-3.30_Sources.zip/download"
       ],
       "gaps": [
-        "The bundled iup.dll exactly matches the official IUP 3.30 Win64 dll16 package and pinned Clumsy dependency; its header matches the retained source archive. SourceForge replaced the source archive on 2023-10-13 after the 2020 binary release. Exact source revision, patches, compiler/toolchain inputs and independently verified rebuild remain unresolved.",
+        "The bundled iup.dll matches the official IUP 3.30 Win64 dll16 package and pinned Clumsy dependency. All 2745 retained source files match SVN r5892 exactly or with line-ending differences. Two alternative-toolchain builds with the recorded typed-pointer patch produce identical outputs and pass a limited inert API/image test. Historical shipped-binary compiler/configuration reconstruction and full application replacement/compatibility remain unproven.",
         "SourceForge's stable archive locator redirects to an expiring signed mirror URL. The collector intentionally rejects redirects and query tokens; use a separately reviewed bounded acquisition, then verify the cached size/hash before collection."
       ],
       "artifacts": [
@@ -786,6 +806,19 @@
       ]
     },
     {
+      "id": "runtime-msvc-numpy",
+      "version": "14.40.33810.0",
+      "source_status": "unresolved",
+      "artifacts": [],
+      "evidence_urls": [
+        "https://pypi.org/project/numpy/2.4.6/",
+        "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files"
+      ],
+      "gaps": [
+        "NumPy 2.4.6 bundles a renamed Microsoft MSVCP140 runtime with file version 14.40.33810.0. Its exact wheel/member bytes are mapped separately from NumPy source and the newer private/base Microsoft runtime. Microsoft source is not supplied; applicable source exclusions, redistribution entitlement and notice/delivery assessment remain unresolved."
+      ]
+    },
+    {
       "id": "sounddevice",
       "version": "0.5.5",
       "artifacts": [
@@ -823,21 +856,22 @@
     },
     {
       "id": "windivert",
-      "version": "2.2",
+      "version": "2.2.2",
       "source_status": "upstream-source-pinned",
       "evidence_urls": [
-        "https://api.github.com/repos/basil00/WinDivert/git/ref/tags/v2.2.0",
-        "https://github.com/basil00/WinDivert/releases/tag/v2.2.0"
+        "https://api.github.com/repos/basil00/WinDivert/git/ref/tags/v2.2.2",
+        "https://github.com/basil00/WinDivert/releases/tag/v2.2.2",
+        "https://reqrypt.org/windivert-faq.html"
       ],
       "gaps": [
-        "Both bundled WinDivert DLL and driver match the official v2.2.0 release asset, whose tag resolves to the pinned source commit (recorded 2026-10-24). Independent source rebuild/replacement evidence, exact build inputs and applicable driver-signing constraints remain unresolved."
+        "The selected WinDivert 2.2.2 source is pinned to the official release commit. The managed DLL/driver upgrade is covered by separate source, byte-provenance, API and signature evidence. Kernel-driver reconstruction, actual driver-effect compatibility and applicable signing/replacement constraints remain unresolved; compile-only DLL checks do not establish those outcomes."
       ],
       "artifacts": [
         {
-          "filename": "WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
-          "url": "https://codeload.github.com/basil00/WinDivert/zip/091ffb3d49094253bacaee5c7cdd227409218ad8",
-          "size": 203333,
-          "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16"
+          "filename": "WinDivert-2.2.2-1789526ecfb9ff5397c94f9f54c1a3dc2fb60440.zip",
+          "url": "https://codeload.github.com/basil00/WinDivert/zip/1789526ecfb9ff5397c94f9f54c1a3dc2fb60440",
+          "size": 203965,
+          "sha256": "25054821d47ec0ef2227c79f3d6688a3a11d6a128d8f103710d1022e92ea1054"
         }
       ]
     },

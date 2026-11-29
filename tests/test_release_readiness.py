@@ -15,6 +15,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(readiness, "ROOT", tmp_path)
     monkeypatch.setattr(readiness.preflight, "check_source", lambda _version: [])
     monkeypatch.setattr(readiness.preflight, "_check_license_policy", lambda **_kwargs: ([], []))
+    monkeypatch.setattr(readiness.native_security_review, "release_errors", lambda: [])
     return tmp_path
 
 

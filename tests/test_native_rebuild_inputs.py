@@ -1,9 +1,11 @@
 """Exercise native recipe trust boundaries without launching a native tool."""
 import hashlib
+import gc
 import io
 import os
 from pathlib import Path
 import zipfile
+import weakref
 
 import pytest
 
@@ -165,6 +167,29 @@ def test_held_input_blocks_write_and_rename_then_releases(tmp_path, monkeypatch)
             source.rename(tmp_path / "moved")
     source.write_bytes(b"changed")
     assert source.read_bytes() == b"changed"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows sharing modes")
+def test_held_input_releases_temporary_path_buffer_before_consumer(tmp_path, monkeypatch):
+    """Thousands of held inputs must not each retain a 64 KiB scratch buffer."""
+    monkeypatch.setattr(common, "ROOT", tmp_path)
+    source = tmp_path / "source"
+    source.write_bytes(b"inert input")
+    create = common.ctypes.create_unicode_buffer
+    buffers = []
+
+    def observe(*args, **kwargs):
+        buffer = create(*args, **kwargs)
+        buffers.append(weakref.ref(buffer))
+        return buffer
+
+    monkeypatch.setattr(common.ctypes, "create_unicode_buffer", observe)
+    with common.held_file(common.pin(source)):
+        gc.collect()
+        assert buffers and all(reference() is None for reference in buffers)
+        with pytest.raises(PermissionError):
+            source.write_bytes(b"changed")
+    source.write_bytes(b"released")
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows sharing modes")

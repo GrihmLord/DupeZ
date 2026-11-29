@@ -194,13 +194,70 @@ def test_engineering_manifest_exactly_covers_profile_and_build_tools(tmp_path):
     target = tmp_path / "expected.json"
     target.write_bytes(source.canonical_json(effective))
     manifest = source.load_manifest(root / "packaging/engineering-source-inputs.json", target)
-    assert len(manifest["components"]) == 46
-    assert sum(len(c["artifacts"]) for c in manifest["components"]) == 45
-    assert [c["id"] for c in manifest["components"] if not c["artifacts"]] == ["runtime-msvc"]
+    assert len(manifest["components"]) == 48
+    assert sum(len(c["artifacts"]) for c in manifest["components"]) == 46
+    assert [c["id"] for c in manifest["components"] if not c["artifacts"]] == ["runtime-msvc", "runtime-msvc-numpy"]
     changed = copy.deepcopy(inventory)
     next(c for c in changed["additional_components"] if c["id"] == "pyinstaller-bootloader")["version"] = "1.0"
     with pytest.raises(source.SourceInputError, match="Freezer/source"):
         review.expected_inventory(changed, build_lock, candidate, msvc)
+    changed = copy.deepcopy(inventory)
+    next(c for c in changed["runtime_components"] if c["name"] == "numpy")["version"] = "2.5.0"
+    with pytest.raises(source.SourceInputError, match="NumPy's embedded runtime"):
+        review.expected_inventory(changed, build_lock, candidate, msvc)
+
+
+def test_historical_windivert_role_keeps_current_runtime_separate():
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "packaging/engineering-source-inputs.json").read_bytes())
+    recipe = (root / "scripts/native_rebuild/build_clumsy.py").read_bytes()
+    role = review.historical_windivert_role(manifest, recipe)
+    assert role["source_component"] == "historical-windivert-clumsy"
+    assert role["version"] == "2.2.0"
+    assert role["parent_source_component"] == "clumsy"
+    assert role["current_managed_runtime_version"] == "2.2.2"
+    assert role["historical_source_used_for_current_runtime_mapping"] is False
+    assert role["original_binary_reconstruction_proven"] is False
+    assert role["complete_corresponding_source"] is False
+    assert role["external_recipe_input"]["path"].endswith("WinDivert-2.2.0-A.zip")
+    for name in ("WinDivert.dll", "WinDivert64.sys"):
+        assert review.native_component({"destination": "app/firewall/" + name, "origin": "managed-native"}) == "windivert"
+
+
+@pytest.mark.parametrize("change", ["missing", "version", "status", "sha256", "size", "filename", "url", "current", "recipe", "parent"])
+def test_historical_windivert_requires_exact_source_and_recipe_inputs(change):
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "packaging/engineering-source-inputs.json").read_bytes())
+    recipe = (root / "scripts/native_rebuild/build_clumsy.py").read_bytes()
+    historical = next(row for row in manifest["components"] if row["id"] == "historical-windivert-clumsy")
+    if change == "missing":
+        manifest["components"].remove(historical)
+    elif change == "version":
+        historical["version"] = "2.2.2"
+    elif change == "status":
+        historical["source_status"] = "unresolved"
+    elif change in {"sha256", "filename", "url", "size"}:
+        historical["artifacts"][0][change] = 1 if change == "size" else "modified"
+    elif change == "current":
+        next(row for row in manifest["components"] if row["id"] == "windivert")["version"] = "2.2.0"
+    elif change == "recipe":
+        recipe = recipe.replace(b"WinDivert-2.2.0-A.zip", b"WinDivert-2.2.2-A.zip")
+    else:
+        next(row for row in manifest["components"] if row["id"] == "clumsy")["artifacts"][0]["sha256"] = "0" * 64
+    with pytest.raises(source.SourceInputError, match="WinDivert|Clumsy"):
+        review.historical_windivert_role(manifest, recipe)
+
+
+def test_numpy_microsoft_runtime_is_not_attributed_to_numpy_sources():
+    row = {"destination": review.NUMPY_MSVC["destination"], "sha256": review.NUMPY_MSVC["sha256"],
+           "origin": "locked-build-venv"}
+    assert review.native_component(row) == "runtime-msvc-numpy"
+    for changed in ({**row, "sha256": "0" * 64}, {**row, "sha256": None},
+                    {**row, "destination": row["destination"].upper()},
+                    {**row, "destination": "numpy.libs/msvcp140-other.dll"},
+                    {**row, "destination": "numpy.libs/vcruntime140-other.dll"}):
+        with pytest.raises(source.SourceInputError, match="Unreviewed NumPy-bundled"):
+            review.native_component(changed)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows sharing-read boundary")
@@ -219,3 +276,77 @@ def test_input_lock_denies_mutation_until_bundle_reads_complete(tmp_path):
     path.write_bytes(b"replace")
     with ExitStack() as stack, pytest.raises(RuntimeError):
         review.lock(stack, path, pin(b"source"))
+
+
+def source_manifest_for(component, archive):
+    return {"schema": source.SCHEMA, "reviewed_on": "2026-11-24", "scope": "third-party-source-inputs",
+            "delivery_gaps": ["Native reconstruction remains unproven."], "components": [{
+                "id": component, "version": "1.0", "source_status": "upstream-source-pinned",
+                "artifacts": [{"filename": archive.name, **pin(archive.read_bytes()),
+                               "url": "https://codeload.github.com/python/cpython-source-deps/zip/" + "a" * 40}],
+                "evidence_urls": ["https://github.com/python/cpython-source-deps"], "gaps": []}]}
+
+
+def test_direct_and_transitive_archives_keep_separate_receipts(tmp_path, read_lock):
+    manifests = []
+    for name in ("interpreter", "transitive"):
+        archive = tmp_path / (name + ".zip")
+        with zipfile.ZipFile(archive, "w") as stream:
+            stream.writestr("source/LICENSE", name.encode())
+        manifests.append(source_manifest_for(name, archive))
+    files, inspections = {}, {}
+    with ExitStack() as stack:
+        direct = review.collect_manifest_sources(stack, [tmp_path], manifests[0], files, inspections)
+        transitive = review.collect_manifest_sources(stack, [tmp_path], manifests[1], files, inspections)
+    assert {row["filename"] for row in direct["artifacts"]} == {"interpreter.zip"}
+    assert {row["filename"] for row in transitive["artifacts"]} == {"transitive.zip"}
+    assert set(inspections) == {"interpreter.zip", "transitive.zip"}
+    assert set(files) == {"archives/interpreter.zip", "archives/transitive.zip"}
+    assert direct["delivery_gaps"] == transitive["delivery_gaps"] == ["Native reconstruction remains unproven."]
+
+
+@pytest.mark.parametrize("name", ["same.zip", "SAME.zip"])
+@pytest.mark.parametrize("existing_in", ["files", "inspections"])
+def test_supplemental_archive_cannot_overwrite_prior_collection(tmp_path, name, existing_in):
+    archive = tmp_path / name
+    archive.write_bytes(b"not inspected when a collision already exists")
+    manifest = source_manifest_for("transitive", archive)
+    files = {"archives/same.zip": (tmp_path / "original", pin(b"original"))} if existing_in == "files" else {}
+    inspections = {"same.zip": {"members": 1}} if existing_in == "inspections" else {}
+    before_files, before_inspections = files.copy(), inspections.copy()
+    with ExitStack() as stack, pytest.raises(source.SourceInputError, match="collides across manifests"):
+        review.collect_manifest_sources(stack, [tmp_path], manifest, files, inspections)
+    assert files == before_files and inspections == before_inspections
+
+
+def test_transitive_archive_is_rehashed_before_collection(tmp_path, read_lock):
+    archive = tmp_path / "transitive.zip"
+    with zipfile.ZipFile(archive, "w") as stream:
+        stream.writestr("source/LICENSE", b"original")
+    manifest = source_manifest_for("transitive", archive)
+    archive.write_bytes(archive.read_bytes().replace(b"original", b"tampered"))
+    with ExitStack() as stack, pytest.raises(source.SourceInputError, match="unavailable"):
+        review.collect_manifest_sources(stack, [tmp_path], manifest, {}, {})
+
+
+def test_transitive_versions_must_match_interpreter_build_metadata(tmp_path, monkeypatch, read_lock):
+    from scripts import verify_cpython_native_sources as cpython
+
+    archive = tmp_path / "dependency.zip"
+    archive.write_bytes(b"source archive placeholder; metadata check does not open it")
+    manifest = source_manifest_for("cpython-zlib", archive)
+    packaging = tmp_path / "packaging"
+    packaging.mkdir()
+    (packaging / "native-transitive-source-inputs.json").write_bytes(source.canonical_json(manifest))
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    requested_archives = []
+
+    def interpreter_inventory(path):
+        requested_archives.append(path)
+        return {"runtime_components": [], "additional_components": [{"id": "cpython-zlib", "version": "1.1"}]}
+
+    monkeypatch.setattr(cpython, "expected_inventory", interpreter_inventory)
+    interpreter = tmp_path / "Python-pinned.tar.xz"
+    with ExitStack() as stack, pytest.raises(source.SourceInputError, match="version"):
+        review.cpython_transitive_manifest(stack, interpreter, tmp_path)
+    assert requested_archives == [interpreter]

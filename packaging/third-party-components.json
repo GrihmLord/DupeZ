@@ -292,13 +292,14 @@
     {
       "id": "windivert",
       "name": "WinDivert",
-      "version": "2.2",
+      "version": "2.2.2",
       "declared_license": "LGPL-3.0-only OR GPL-2.0-only",
-      "homepage": "https://github.com/basil00/WinDivert/releases/tag/v2.2.0",
+      "homepage": "https://github.com/basil00/WinDivert/releases/tag/v2.2.2",
       "source": {
         "type": "repository-files",
         "paths": [
-          "app/firewall/clumsy_src/external/WinDivert-2.2.0-A/LICENSE"
+          "packaging/licenses/WinDivert-LICENSE.txt",
+          "packaging/licenses/WinDivert-xxHash-NOTICE.txt"
         ]
       },
       "supplemental_files": []
