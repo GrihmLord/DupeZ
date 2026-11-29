@@ -1,0 +1,1126 @@
+{
+  "alert_count": 48,
+  "alerts": [
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-wqgw-9xfh-qf2g",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-wqgw-9xfh-qf2g",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 73,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-xcvg-w56q-r89m",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-xcvg-w56q-r89m",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 72,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-xvh5-g6gv-559v",
+      "affected_range": ">= 5.4.0, <= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-xvh5-g6gv-559v",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 71,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-6q48-6c7w-9gw2",
+      "affected_range": ">= 2019.03.09, < 2026.10.18",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "2026.10.23",
+      "fixed_version": "2026.10.18",
+      "ghsa": "GHSA-6q48-6c7w-9gw2",
+      "main_matches_range": true,
+      "main_version": "2026.2.25",
+      "manifest": "requirements-locked.txt",
+      "number": 70,
+      "package": "certifi",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-5x8w-8jj5-q52h",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-5x8w-8jj5-q52h",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 69,
+      "package": "pillow",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-654x-cwwv-5j9c",
+      "affected_range": ">= 11.2.1, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-654x-cwwv-5j9c",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 68,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-78g4-xqwv-q3g8",
+      "affected_range": ">= 11.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-78g4-xqwv-q3g8",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 67,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-g7cr-3p24-7wf7",
+      "affected_range": ">= 9.4.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-g7cr-3p24-7wf7",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 66,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-9v9v-9qvf-h2hj",
+      "affected_range": "< 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-9v9v-9qvf-h2hj",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 65,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-g4qv-2jxx-769h",
+      "affected_range": ">= 11.0.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-g4qv-2jxx-769h",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 64,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-3j72-p6qg-6xp7",
+      "affected_range": "< 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-3j72-p6qg-6xp7",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 63,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-4rm8-3hmm-39fg",
+      "affected_range": "< 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-4rm8-3hmm-39fg",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 62,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-mrfp-p49p-3hf2",
+      "affected_range": ">= 5.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-mrfp-p49p-3hf2",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 61,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-v9pv-5gc8-w2m6",
+      "affected_range": ">= 11.0.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-v9pv-5gc8-w2m6",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 60,
+      "package": "pillow",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-24rc-8hj2-v98c",
+      "affected_range": ">= 9.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-24rc-8hj2-v98c",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 59,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-g842-9rc4-69pw",
+      "affected_range": "< 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-g842-9rc4-69pw",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 58,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-p8hx-v2p6-rp84",
+      "affected_range": "< 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-p8hx-v2p6-rp84",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 57,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-332p-7hrc-92wf",
+      "affected_range": ">= 2.0.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-332p-7hrc-92wf",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 55,
+      "package": "pillow",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-4rr5-89j8-mwwm",
+      "affected_range": ">= 11.3.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-4rr5-89j8-mwwm",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 54,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-f2g6-542v-9j58",
+      "affected_range": ">= 5.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-f2g6-542v-9j58",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 53,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-5xm2-6676-qcp9",
+      "affected_range": ">= 8.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-5xm2-6676-qcp9",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 52,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-gg2r-wvfm-q9rx",
+      "affected_range": ">= 4.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-gg2r-wvfm-q9rx",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 51,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-jg86-v3jv-hrpm",
+      "affected_range": ">= 5.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-jg86-v3jv-hrpm",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 50,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-254f-3936-288h",
+      "affected_range": ">= 5.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-254f-3936-288h",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 49,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-xgh8-jp6q-p5x8",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-xgh8-jp6q-p5x8",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 48,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-rfgq-q3w2-pmv2",
+      "affected_range": ">= 9.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-rfgq-q3w2-pmv2",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 47,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-74r2-7ff9-mjj2",
+      "affected_range": ">= 5.4.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-74r2-7ff9-mjj2",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 46,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-22hg-r758-rrw9",
+      "affected_range": ">= 7.2.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-22hg-r758-rrw9",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 45,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-fc9g-5qg7-mf45",
+      "affected_range": ">= 9.2.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-fc9g-5qg7-mf45",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 44,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-27h8-gf7j-v5hc",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-27h8-gf7j-v5hc",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 43,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-cp9v-662q-vvx9",
+      "affected_range": ">= 12.0.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-cp9v-662q-vvx9",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 42,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-j4m9-6w36-pw47",
+      "affected_range": ">= 10.0.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-j4m9-6w36-pw47",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 41,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-7mwm-ghpf-9vrm",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-7mwm-ghpf-9vrm",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 40,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-4558-3h8r-v8xp",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-4558-3h8r-v8xp",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 39,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-w889-685w-c8fh",
+      "affected_range": ">= 2.6.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-w889-685w-c8fh",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 38,
+      "package": "pillow",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-8988-9cw3-xx77",
+      "affected_range": ">= 1.26.0, < 2.8.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "2.8.0",
+      "fixed_version": "2.8.0",
+      "ghsa": "GHSA-8988-9cw3-xx77",
+      "main_matches_range": true,
+      "main_version": "2.7.0",
+      "manifest": "requirements-locked.txt",
+      "number": 36,
+      "package": "urllib3",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-xmj3-9gf7-h52w",
+      "affected_range": ">= 38.2.2, < 84.1.0",
+      "engineering_build_matches_range": true,
+      "engineering_build_version": "83.0.0",
+      "engineering_runtime_matches_range": null,
+      "engineering_runtime_version": null,
+      "fixed_version": "84.1.0",
+      "ghsa": "GHSA-xmj3-9gf7-h52w",
+      "main_matches_range": true,
+      "main_version": "83.0.0",
+      "manifest": "packaging/requirements-build-locked.txt",
+      "number": 35,
+      "package": "setuptools",
+      "severity": "low"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-vx6w-vv9f-6gvg",
+      "affected_range": ">= 2.3.0, <= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-vx6w-vv9f-6gvg",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 34,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-p4wg-p73j-c528",
+      "affected_range": ">= 5.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-p4wg-p73j-c528",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 33,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-q45j-58j2-45rg",
+      "affected_range": ">= 5.3.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-q45j-58j2-45rg",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 32,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-c6hw-5grf-ff96",
+      "affected_range": ">= 8.1.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-c6hw-5grf-ff96",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 31,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-462x-pgg6-55fp",
+      "affected_range": ">= 8.2.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-462x-pgg6-55fp",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 30,
+      "package": "pillow",
+      "severity": "medium"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-65qm-jvmh-6pqg",
+      "affected_range": ">= 9.2.0, < 13.0.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-65qm-jvmh-6pqg",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 29,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-pchr-8j38-3x4p",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-pchr-8j38-3x4p",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 28,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-58r4-6rv3-gfh8",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-58r4-6rv3-gfh8",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 27,
+      "package": "pillow",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-8g5g-8vmr-9782",
+      "affected_range": "<= 12.3.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "13.0.0",
+      "fixed_version": "13.0.0",
+      "ghsa": "GHSA-8g5g-8vmr-9782",
+      "main_matches_range": true,
+      "main_version": "12.3.0",
+      "manifest": "requirements-locked.txt",
+      "number": 26,
+      "package": "pillow",
+      "severity": "critical"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-vxq7-64xx-v4gw",
+      "affected_range": ">= 1.10.3, < 2.8.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "2.8.0",
+      "fixed_version": "2.8.0",
+      "ghsa": "GHSA-vxq7-64xx-v4gw",
+      "main_matches_range": true,
+      "main_version": "2.7.0",
+      "manifest": "requirements-locked.txt",
+      "number": 25,
+      "package": "urllib3",
+      "severity": "high"
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-gh4c-6fx4-qh6g",
+      "affected_range": ">= 2.6.2, < 2.8.0",
+      "engineering_build_matches_range": null,
+      "engineering_build_version": null,
+      "engineering_runtime_matches_range": false,
+      "engineering_runtime_version": "2.8.0",
+      "fixed_version": "2.8.0",
+      "ghsa": "GHSA-gh4c-6fx4-qh6g",
+      "main_matches_range": true,
+      "main_version": "2.7.0",
+      "manifest": "requirements-locked.txt",
+      "number": 24,
+      "package": "urllib3",
+      "severity": "medium"
+    }
+  ],
+  "alerts_modified": false,
+  "build_security_cleared": false,
+  "default_branch": "main",
+  "default_branch_commit": "77fb1d8883c1942be163ff5f67c9794d38591d0f",
+  "engineering_build_affected_alerts": 1,
+  "engineering_checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+  "engineering_runtime_affected_alerts": 0,
+  "engineering_runtime_distribution_count": 24,
+  "inputs": [
+    {
+      "path": "build/dependabot-review-20261129/alerts-open.json",
+      "sha256": "2c3e5736bdb0a023135674678a2a02ee8439f42165c40b5ee595974b8b363e86",
+      "size": 663119
+    },
+    {
+      "path": "build/dependabot-review-20261129/fetch-receipt.json",
+      "sha256": "9578de295df65ead28ecaffdcb532005b3f7a69a203e9febbe4da307e7ab8a5f",
+      "size": 959
+    },
+    {
+      "path": "build/dependabot-review-20261129/main-runtime-lock-response.json",
+      "sha256": "292029b64ace72fc6a7636a823a452dbe96e316634f3d61eb2d9512b2dbe0998",
+      "size": 82934
+    },
+    {
+      "path": "build/dependabot-review-20261129/main-build-lock-response.json",
+      "sha256": "3fcce820c21b452442d14be36f89aefe0e0d757fba16f4dcf800f9effb58419c",
+      "size": 4893
+    },
+    {
+      "path": "build/dependabot-review-20261129/default-branch-fetch-receipt.json",
+      "sha256": "c0ff902ee4dcad0a9bbee41df16b1362a9b9d54f15b3cf11174b6e92ad41b987",
+      "size": 2713
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/requirements-locked.txt",
+      "sha256": "6418f8b9cc5691021a581ce6e7ce88f01d43dcab238e72d9b51e0a02384a48dc",
+      "size": 50841
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/packaging/requirements-build-locked.txt",
+      "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc",
+      "size": 2733
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/setuptools-83.0.0.dist-info/METADATA",
+      "sha256": "26e45e90de763c6938d93d1df2ecd6782a0f1514d41cbd22ebef4e0ab6475771",
+      "size": 6581
+    },
+    {
+      "path": "scripts/prepare_qt_adoption.py",
+      "sha256": "1428652ceed866e792db91e7ecc3f9ff926f754f4376cd52f593aecfd02bc80b",
+      "size": 31214
+    },
+    {
+      "path": "scripts/prepare_qt_candidate.py",
+      "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+      "size": 38588
+    },
+    {
+      "path": "build/dependabot-review-20261129/compare_scope.py",
+      "sha256": "6be018118a1557ce31d67e3fe0d797748086d2111a0a9855797ffc038de541be",
+      "size": 6791
+    }
+  ],
+  "locks_changed": false,
+  "observed_at": "2026-11-29T21:55:10.351603+00:00",
+  "package_counts": {
+    "certifi": 1,
+    "pillow": 43,
+    "setuptools": 1,
+    "urllib3": 3
+  },
+  "release_approved": false,
+  "repository": "GrihmLord/DupeZ",
+  "runtime_security_cleared": false,
+  "schema": "dupez.dependabot-scope-comparison.v1",
+  "scope": "Version-range comparison of these 48 open alerts only; not a complete vulnerability scan or exploit proof",
+  "setuptools_candidate": {
+    "acquired": false,
+    "candidate_adopted": false,
+    "installed": false,
+    "license_expression": "MIT",
+    "pypi_url": "https://pypi.org/project/setuptools/84.1.0/#files",
+    "released": "2026-10-19",
+    "requires_python": ">=3.10",
+    "source": {
+      "filename": "setuptools-84.1.0.tar.gz",
+      "sha256": "23657205b63d4d31395ab917815247f694aafad28cd21316bf5fd45a51048ea0"
+    },
+    "trusted_publishing": false,
+    "version": "84.1.0",
+    "wheel": {
+      "filename": "setuptools-84.1.0-py3-none-any.whl",
+      "sha256": "5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9"
+    }
+  },
+  "severity_counts": {
+    "critical": 6,
+    "high": 26,
+    "low": 1,
+    "medium": 15
+  },
+  "wheel_metadata_inspection": [
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/altgraph-0.17.5-py2.py3-none-any.whl",
+        "sha256": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+        "size": 21228
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/certifi-2026.10.23-py3-none-any.whl",
+        "sha256": "e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1",
+        "size": 135082
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/cffi-2.0.0-cp313-cp313-win_amd64.whl",
+        "sha256": "19f705ada2530c1167abacb171925dd886168931e0a7b78f5bffcae5c6b5be75",
+        "size": 183402
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/charset_normalizer-3.4.7-cp313-cp313-win_amd64.whl",
+        "sha256": "3946fa46a0cf3e4c8cb1cc52f56bb536310d34f25f01ca9b6c16afa767dab110",
+        "size": 158819
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/colorama-0.4.6-py2.py3-none-any.whl",
+        "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+        "size": 25335
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl",
+        "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c",
+        "size": 3824692
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl",
+        "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
+        "size": 18059
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/idna-3.18-py3-none-any.whl",
+        "sha256": "7f952cbe720b688055e3f87de14f5c3e5fdaa8bc3928985c4077ca689de849a2",
+        "size": 65455
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/ifaddr-0.2.0-py3-none-any.whl",
+        "sha256": "085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748",
+        "size": 12314
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/keyboard-0.13.5-py3-none-any.whl",
+        "sha256": "8e9c2422f1217e0bd84489b9ecd361027cc78415828f4fe4f88dd4acd587947b",
+        "size": 58098
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/numpy-2.4.6-cp313-cp313-win_amd64.whl",
+        "sha256": "c4fc99836233ea196540b17ab0983aff60ed07941751930f5f4d05bc3b3b7359",
+        "size": 12318598
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/openpyxl-3.1.5-py2.py3-none-any.whl",
+        "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+        "size": 250910
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/packaging-26.2-py3-none-any.whl",
+        "sha256": "5fc45236b9446107ff2415ce77c807cee2862cb6fac22b8a73826d0693b0980e",
+        "size": 100195
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pefile-2024.8.26-py3-none-any.whl",
+        "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+        "size": 74766
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+        "sha256": "9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42",
+        "size": 7284777
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/psutil-7.2.2-cp37-abi3-win_amd64.whl",
+        "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+        "size": 137737
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pycparser-3.0-py3-none-any.whl",
+        "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+        "size": 48172
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyinstaller-6.22.2-py3-none-win_amd64.whl",
+        "sha256": "9b990fa6bbe143572f06644a984ad0d7aa2e2ccc6929d4916031343a5888e9a7",
+        "size": 1405725
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyinstaller_hooks_contrib-2026.6-py3-none-any.whl",
+        "sha256": "fd13b8ac126b35361175edacd41a0d97080b75dd5f4b594ecefefff969509dd3",
+        "size": 457159
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/PyQt6-6.12.1-6.12.1dupezrasternonet-cp310-abi3-win_amd64.whl",
+        "sha256": "f97423543906d716ab9860fef856d2c899d59ca39787d0a90c084ae1f130e2ca",
+        "size": 19275925
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyqt6_sip-13.13.1-cp313-cp313-win_amd64.whl",
+        "sha256": "f3c7709d928b40aec5aad21edfed16996d180d4471e386dd2356dec76a4b1bd8",
+        "size": 53787
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyqtgraph-0.14.0-py3-none-any.whl",
+        "sha256": "7abb7c3e17362add64f8711b474dffac5e7b0e9245abdf992e9a44119b7aa4f5",
+        "size": 1924755
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyserial-3.5-py2.py3-none-any.whl",
+        "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0",
+        "size": 90585
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pywin32-312-cp313-cp313-win_amd64.whl",
+        "sha256": "c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9",
+        "size": 6914298
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pywin32_ctypes-0.2.3-py3-none-any.whl",
+        "sha256": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8",
+        "size": 30756
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/pyyaml-6.0.3-cp313-cp313-win_amd64.whl",
+        "sha256": "79005a0d97d5ddabfeeea4cf676af11e647e41d81c9a7722a193022accdb6b7c",
+        "size": 154090
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/requests-2.34.2-py3-none-any.whl",
+        "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+        "size": 73075
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/setuptools-83.0.0-py3-none-any.whl",
+        "sha256": "29b23c360f22f414dc7336bb39178cc7bcbf6021ed2733cde173f09dba19abb3",
+        "size": 1008090
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/sounddevice-0.5.5-py3-none-win_amd64.whl",
+        "sha256": "cfc6b2c49fb7f555591c78cb8ecf48d6a637fd5b6e1db5fec6ed9365d64b3519",
+        "size": 365324
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/urllib3-2.8.0-py3-none-any.whl",
+        "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+        "size": 135717
+      }
+    },
+    {
+      "legacy_namespace_metadata_members": [],
+      "wheel": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/wheelhouse/zeroconf-0.150.0-cp313-cp313-win_amd64.whl",
+        "sha256": "122c6bec1f462c0feaa7f8fe4a4bc605f5c0d8f8e82e2ebd5aeae48a24da4564",
+        "size": 1511540
+      }
+    }
+  ]
+}

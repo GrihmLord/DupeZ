@@ -4,7 +4,55 @@ This runbook completes the protected v5.8.0 artifact gates in strict order.
 Source tests and a clean merge are prerequisites, not substitutes for testing
 the exact frozen files that will be published.
 
-## Current status — November 24
+## Current status — November 29
+
+GPL-3.0-only with corresponding source and the disclosed unsigned/manual-install
+route remain selected. No new license-route or signing-route choice is needed.
+All six evidence-backed distribution decisions remain unresolved.
+
+Code checkpoint `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` includes
+asynchronous cancellable diagnostics, bounded IPv4/UDP/TCP classification,
+WinDivert 2.2.2 input admission checks and new native mapping/build recipes.
+Ruff and AST pass all **501 tracked Python files**.
+Full source validation: **4,367 passed, 10 expected skips, zero failures/errors**.
+
+| Current evidence | State and remaining boundary |
+| --- | --- |
+| Application rebuilds | Both fresh frozen builds pass exact-source/archive/native inspection with 114 native entries each and no System32 origins. |
+| GPU runtime | GPU import/TLS maintenance, normal and forced-low-resource dashboard safety dry-runs, and the hash-bound Windows PowerShell 5.1 consumer pass; 34 fresh-profile UI tests also pass. |
+| Compat runtime | Pending by owner instruction; no new UAC retry or Compat launch is part of this follow-up |
+| QtCore compilation | Two fresh local QtCore-only builds produce identical DLL and import-library bytes; no QtCore runtime probe was run. Alternative-ABI Core-only work does not replace retained Qt/PyQt binaries |
+| Source delivery | Two byte-identical source bundles retain 52 archives for 54 components. A fresh same-host recipient rebuilt IUP from delivered source and matched both prior alternative-toolchain artifacts; public access and complete corresponding-source obligations remain open. Complete public delivery and native replacement/relink obligations remain open |
+| Package-index advisory review | 24 exact package responses contained no advisories on November 29; offline replay verifies the fresh build's identical dependency lock and all 24 captured responses (zero advisories) |
+| Build-tool security | Setuptools 83.0.0 still matches GHSA-xmj3-9gf7-h52w; review/adopt a fixed build-tool version and refresh lock/build/source evidence. No waiver is recorded |
+| Hosted checks | All 14 checks on pushed code head `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` were blocked before execution by GitHub billing on November 29; see the [exact-head run](https://github.com/GrihmLord/DupeZ/actions/runs/46314417058) |
+| Existing-release status update | Code checkpoint `ec83052` is pushed. Evidence/documentation updates and an existing v5.7.9 development-status note are prepared; the final PR/release-note update has not yet been observed. |
+
+**CPython security adoption is a separate public-release blocker.** Retained
+3.13.17 has not adopted the 3.13.18 security fixes; the read-only readiness and
+distribution preflight now report that unresolved state. Select and verify an
+appropriate patched Windows runtime/toolchain, update actual binaries and
+source mappings together, rebuild both variants, and refresh the scoped tests
+and delivery receipts. Do not clear this blocker by changing a label or
+substituting a clean package-index scan.
+
+The [Dependabot scope review](../audits/DEPENDABOT_SCOPE_2026-11-29.md) confirms the current 24-package runtime is outside the 47 main-runtime alert ranges, while the setuptools build-tool alert still applies. Runtime-only advisory results must not hide that separate remaining work. The [CPython 3.14.10 feasibility review](../audits/CPYTHON_MIGRATION_FEASIBILITY_2026-11-29.md) identifies an official binary route and available compatible runtime/test wheel metadata, without adopting or testing the new interpreter. Preserve the current checkpoint while planning that separate migration.
+
+The refreshed NumPy/MSVC mapping leaves Microsoft source and redistribution
+determinations unresolved. The retained WinDivert license record is preserved;
+the current notice differs only by one removed extra terminal LF. Input and
+notice equivalence do not establish licensing entitlement. The public Clumsy
+review and mock tests do not close live packet, full feature/hotkey, or Laganator parity requirements.
+
+See the [November 29 engineering follow-up](../audits/NATIVE_REBUILD_FOLLOWUP_2026-11-29.md),
+[CPython security review](../audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md),
+and [PR 84](https://github.com/GrihmLord/DupeZ/pull/84). No billing/account change,
+new release/tag, or complete source/license approval is inferred.
+
+## Historical November 24 checkpoint
+
+The following results belong to their stated older checkpoint. They are not
+substitutes for November 29 results.
 
 GPL-3.0-only with corresponding source and the disclosed unsigned/manual-install
 route remain selected. No new license-route or signing-route choice is needed.
@@ -66,7 +114,7 @@ No account, payment or spending change is part of this work.
 
 <a id="owner-action-checklist"></a>
 
-## Owner-action checklist (2026-11-24)
+## Owner-action checklist (existing selections retained)
 
 The owner has selected the explicitly disclosed unsigned/manual-install route
 and approved GPL-3.0-only open-source distribution with corresponding source.

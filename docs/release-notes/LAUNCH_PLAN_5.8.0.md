@@ -1,41 +1,66 @@
 # DupeZ v5.8.0 release and launch plan
 
-Local validation checked: 2026-11-24. Disposition: **SOURCE CANDIDATE / PUBLIC RELEASE BLOCKED**.
+Local engineering evidence checked: 2026-11-29. Disposition: **SOURCE CANDIDATE / PUBLIC RELEASE BLOCKED**.
 
 This is an execution plan, not a release approval. No public launch date is
-committed. Do not promote the old files in `dist`, the prior private engineering
-snapshot, or a passing source-only preflight into a release candidate.
+committed. Engineering builds and a source push do not establish that public
+release gates have passed.
 
-## Current decision map
+## Current decision map — November 29
 
 | Gate | Verified state | Owner / next action |
 | --- | --- | --- |
-| Source changes | Clean checkpoint `1668606` adds isolated native compilation and source delivery to the Qt/PyQt 6.12.1 engineering profile | Keep exact-commit evidence bound; source push is not public release approval |
-| Hosted CI | All 14 checks on prior pushed head `03c8677` were billing-blocked on November 24; see PR 84 for diagnostics on the newest push | Owner resolves the account restriction privately; local tests remain separate |
-| Main governance | The September 4 governance audit recorded protected main, no bypass actors, PR/review-thread requirements and 14 strict checks | Preserve controls and reverify live settings before merge/publication |
-| Production environment | The recorded governance audit limits production-release deployments to main | Reverify live settings before release; no independent maintainer review is claimed |
-| Distribution terms | GPL-3.0-only and corresponding source already selected; contribution rights and six evidence-backed determinations remain unresolved | Owner supplies rights and use-context evidence; validate actual delivery before recording determinations |
-| Signing route | Owner selected the explicitly disclosed unsigned/manual-install route on October 7 | Preserve `-AllowUnsigned` through all phases and verify protected updater signing separately |
-| Dependency advisories | The October 24 canonical runtime scan reported zero active PyPI advisory records across 27 packages; the engineering profile has a different effective inventory | Rescan the exact eventual release inventory; a Python package scan does not cover native libraries or the interpreter |
-| Native runtime security | New engineering builds adopt Qt 6.12.1; all three vendor HTTP-response guards are present in its source, while Qt Network remains excluded | Canonical Qt 6.11.2 remains unchanged/affected; retained native security review and tiny-WebP limitation remain open |
-| Microsoft runtime provenance | Both new builds collect exactly three signed-package-pinned DLLs from the closed private stage; no System32 origin is accepted | Preserve exact-stage validation; applicable redistribution basis and complete notice/delivery review remain separate |
-| Source/rebuild evidence | Repeated IUP and upstream Clumsy compilation produces identical bytes; IUP inert API/image test passes; source bundle covers 46 components with 45 retained archives | Complete remaining native reconstruction, source/replacement mappings and public corresponding-source/relink delivery |
-| Full Clumsy integration | Standard-module wiring exists, but full observable behavior parity is not established | Complete the scoped control/lifecycle/effect matrix on both frozen variants |
-| Disruption hotkeys | Opt-in configuration, Qt dispatch, owned lifecycle and F1 reporting have mocked regression coverage | Exact-build background/tray, elevated-window and key-release checks remain required |
-| Exact artifacts | Both `1668606` builds pass exact-source/archive/native inspection; 4,135 tests pass with ten skips; GPU maintenance, two safety dry-run lifecycle profiles and PS5.1 evidence consumer pass | Compat runtime remains pending; hardware/hotkey and protected-main release validation remain required |
-| Launch operations | Copy and rollback checklist prepared below | Publish only after verified draft; then verify public downloads and communicate |
+| Source changes | Clean code checkpoint `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` adds responsive diagnostics, bounded packet interpretation, managed WinDivert input checks and native source/rebuild work | Preserve exact-checkpoint evidence; documentation/evidence commits do not silently rebind these results |
+| Source validation | Ruff and AST checks pass all 501 tracked Python files; full suite: 4,367 passed, 10 expected skips, zero failures/errors | Complete and retain exact-checkpoint receipts |
+| Hosted CI | All 14 checks on pushed code head `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` were blocked before execution by GitHub billing on November 29; see the [exact-head run](https://github.com/GrihmLord/DupeZ/actions/runs/46314417058) | Owner resolves the actual account restriction privately; require all 14 passing exact-head checks before merge |
+| Main governance | The September 4 audit recorded protected main, no bypass actors, PR/review-thread requirements and 14 strict checks | Reverify live controls before merge/publication |
+| Production environment | The recorded audit limits production-release deployments to main | Reverify live settings; no independent maintainer review is claimed |
+| Distribution terms | GPL-3.0-only with corresponding source is selected; all six policy determinations remain unresolved | Supply contribution rights/use-context evidence and verify actual delivery before recording determinations |
+| Signing route | The disclosed unsigned/manual-install route is selected | Preserve `-AllowUnsigned` through protected phases and protected updater signing |
+| Package advisories | Official PyPI responses for 24 retained engineering packages contained no advisories on November 29; offline replay verifies the fresh build's identical dependency lock and all 24 captured responses (zero advisories) | This covers locked distributions at the scan time, not CPython or embedded native libraries |
+| Build-tool advisories | Setuptools 83.0.0 remains affected by GHSA-xmj3-9gf7-h52w; the clean 24-package runtime scan does not cover it | Review/adopt a fixed build-tool version, then refresh locks, build tests and source evidence; no waiver or dismissal is recorded |
+| Interpreter security | Retained CPython 3.13.17 has an unresolved 3.13.18 security-adoption gap; distribution/readiness checks explicitly block it | Adopt and verify a patched Windows runtime, update source/target mappings, then rebuild and retest |
+| Qt/native security | The engineering profile retains Qt/PyQt 6.12.1 with Qt Network excluded; WinDivert 2.2.2 managed inputs now have paired byte/path/held-file admission checks | Preserve retained-native review limits; file admission is not live driver identity or packet-effect validation |
+| Microsoft runtime mapping | The three private-stage DLLs retain exact-package pins; November 29 NumPy mapping separately identifies its renamed MSVC runtime | Complete applicable source, redistribution and notice determinations; a package signature is not entitlement |
+| Native compilation | Two fresh local QtCore-only builds produce identical DLL and import-library bytes; no QtCore runtime probe was run. | QtCore proof uses an alternative ABI and does not rebuild/replace retained QtGui, QtWidgets, QtNetwork or PyQt |
+| Source delivery | Two byte-identical source bundles retain 52 archives for 54 components. A fresh same-host recipient rebuilt IUP from delivered source and matched both prior alternative-toolchain artifacts; public access and complete corresponding-source obligations remain open. | Complete remaining native reconstruction/replacement mappings and actual public recipient delivery |
+| Diagnostics | Checks run outside the UI thread with progress and cooperative cancellation; resource diagnostics use managed paths and correctly identify Clumsy's required standard-effects role | Exact-artifact results are recorded separately below; a presence check does not exercise effects |
+| Clumsy/features/hotkeys | Public Clumsy contracts and synthetic/mocked parser/control/module coverage are documented; malformed/truncated/fragmented traffic no longer trains transport classification | Complete exact-artifact control/lifecycle/effect and background/tray/elevated-window/key-release acceptance; Laganator and current-season equivalence remain unverified |
+| Exact artifacts | Both fresh frozen builds pass exact-source/archive/native inspection with 114 native entries each and no System32 origins. GPU import/TLS maintenance, normal and forced-low-resource dashboard safety dry-runs, and the hash-bound Windows PowerShell 5.1 consumer pass; 34 fresh-profile UI tests also pass. | Compat runtime remains pending by owner instruction; hardware/hotkey and protected release validation remain required |
+| Publication | Code checkpoint `ec83052` is pushed. Evidence/documentation updates and an existing v5.7.9 development-status note are prepared; the final PR/release-note update has not yet been observed. | Any update is source/evidence and the existing v5.7.9 development-status note only; no new release/tag approval follows |
 
-Live evidence was read from [PR 84](https://github.com/GrihmLord/DupeZ/pull/84),
-the repository ruleset/environment APIs, and the
-[source-release check](https://github.com/GrihmLord/DupeZ/actions/runs/33845703840).
-The account-lock annotation explains why the September job did not run; it is not
-evidence that local tests failed or that billing remains blocked. The launch-attempt
-refresh verified successful October 6–7 hosted runs, including
-[CodeQL on current main](https://github.com/GrihmLord/DupeZ/actions/runs/37662373073).
-Those runs do not validate this PR 84 source refresh. No payment,
-downgrade or account change was made by this work.
+## November 29 source and native follow-up
 
-## November 24 native compilation and source delivery
+The current engineering code checkpoint is
+`ec83052e6f5610da5c0c6bfb06ce2aaf94741131`. Diagnostics now report progress
+without running checks on the Qt UI thread, support cooperative cancellation,
+and avoid exporting incomplete results as a completed report. Packet parsers
+respect IPv4/UDP/TCP declared bounds and avoid interpreting fragmented traffic
+as complete transport data. Native startup verifies the managed WinDivert DLL
+and driver together before loading and uses restricted dependency search.
+
+Public-source comparison establishes the reviewed Clumsy module contracts.
+The user reports a direct conversation with Laganator's author and supplied no
+public reference; this review does not establish its behavior or effectiveness
+for a game season. The focused 322-test synthetic/mocked packet/control run is recorded
+separately from the full checkpoint suite. No new live packet session or Compat
+runtime launch is claimed by that work.
+
+Retained CPython 3.13.17 remains explicitly blocked pending security adoption.
+A clean PyPI advisory response or Qt Network exclusion does not clear the
+interpreter gap. The refreshed NumPy mapping and exact one-terminal-LF
+WinDivert notice normalization preserve their historical source records;
+neither supplies a missing distribution approval.
+
+The [Dependabot scope review](../audits/DEPENDABOT_SCOPE_2026-11-29.md) separates 47 runtime alerts against old main pins from the current engineering runtime, which is outside those ranges. The remaining build-tool alert still applies to setuptools 83.0.0. Its narrower observed install conditions do not waive remediation. The [CPython migration feasibility review](../audits/CPYTHON_MIGRATION_FEASIBILITY_2026-11-29.md) identifies an official Windows x64 3.14.10 binary route and compatible runtime/test wheel metadata; no interpreter or wheel adoption, installation, test pass or security clearance is claimed.
+
+See the [November 29 follow-up](../audits/NATIVE_REBUILD_FOLLOWUP_2026-11-29.md),
+[interpreter security review](../audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md),
+and [public tool comparison](../audits/PUBLIC_TOOL_PARITY_REVIEW_2026-11-29.md).
+The exact-head hosted status belongs to [PR 84](https://github.com/GrihmLord/DupeZ/pull/84).
+No payment, subscription, spending or account change is part of this work.
+
+## Historical November 24 native compilation and source delivery
 
 Clean checkpoint `1668606e2856296a757d2442d90fa226bdaae9eb` passes
 **4,135 tests with ten expected skips** and Ruff/AST checks for all **486**

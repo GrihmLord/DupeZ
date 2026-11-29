@@ -4,6 +4,43 @@ This runbook separates source approval from public artifact approval. Merging
 reviewed source does not authorize a tag or release; release approval belongs
 to the exact rebuilt and validated bytes.
 
+## Current engineering evidence — November 29, 2026
+
+Code checkpoint `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` passes
+**4,367 tests with ten expected skips and zero failures/errors**. Ruff and AST
+checks pass all **501 tracked Python files**. Both fresh frozen builds pass
+exact-source, archive and native inspection, with 114 native entries each and
+no System32 origins.
+
+GPU import/TLS maintenance, normal and forced-low-resource dashboard safety
+dry-runs, and the hash-bound Windows PowerShell 5.1 consumer pass. All 34
+fresh-profile UI tests also pass. **Compat runtime remains pending by owner
+instruction.** Historical November 24 results retain their older checkpoint in
+the [launch plan](release-notes/LAUNCH_PLAN_5.8.0.md#historical-november-24-native-compilation-and-source-delivery).
+
+| Additional engineering evidence | Release limit |
+| --- | --- |
+| Diagnostics progress/cancellation, transport bounds and paired managed WinDivert input checks | Source regressions and data admission do not establish every live packet effect or full hotkey behavior |
+| Two fresh local QtCore-only builds produce identical DLL and import-library bytes; no QtCore runtime probe was run. | Alternative-toolchain QtCore work is not a retained MSVC Qt/PyQt replacement or a Compat runtime pass |
+| Two byte-identical source bundles retain 52 archives for 54 components. A fresh same-host recipient rebuilt IUP from delivered source and matched both prior alternative-toolchain artifacts; public access and complete corresponding-source obligations remain open. | Complete native reconstruction, public corresponding-source/relink access and all six distribution determinations remain open |
+| 24 official PyPI package responses reported no advisories on November 29; offline replay verifies the fresh build's identical dependency lock and all 24 captured responses (zero advisories) | Package-index coverage does not clear the interpreter or all embedded native components |
+| Setuptools 83.0.0 matches GHSA-xmj3-9gf7-h52w | The build-tool advisory remains unresolved; fixed candidate metadata and narrow observed install conditions do not establish remediation or a waiver |
+| All 14 checks on pushed code head `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` were blocked before execution by GitHub billing on November 29; see the [exact-head run](https://github.com/GrihmLord/DupeZ/actions/runs/46314417058) | All required exact-head hosted checks and protected-main artifact gates remain mandatory |
+
+The retained CPython 3.13.17 target has an unresolved security-adoption gap
+against 3.13.18. The distribution preflight and readiness report now block that
+state. Neither the Qt 6.12.1 no-QtNetwork engineering profile nor successful
+retained-input builds clear it. See the
+[CPython review](audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md) and
+[November 29 evidence](audits/NATIVE_REBUILD_FOLLOWUP_2026-11-29.md).
+
+The [Dependabot comparison](audits/DEPENDABOT_SCOPE_2026-11-29.md) distinguishes the current runtime's nonmatching versions from the 47 old-main runtime alerts and the still-applicable setuptools build alert. [CPython 3.14.10 feasibility](audits/CPYTHON_MIGRATION_FEASIBILITY_2026-11-29.md) establishes an official binary route and compatible runtime/test wheel metadata only; installation, imports, builds, source mapping and regression/runtime checks are still required.
+
+The chosen GPL-3.0-only and disclosed unsigned/manual-install routes remain
+unchanged. The steps below describe the protected release process; they do not
+authorize a new Compat launch while it is deferred, a billing change, or a
+v5.8.0 release/tag before its gates pass.
+
 ## 0. Repository trust controls (blocking)
 
 DupeZ is currently a solo-maintainer repository. Its server-side policy must
