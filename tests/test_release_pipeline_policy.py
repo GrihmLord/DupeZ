@@ -411,7 +411,7 @@ def test_unsigned_workflow_is_artifact_only_and_requires_protected_staging():
         "scripts\\record_manual_release_validation.ps1",
         "scripts\\stage_release.ps1 -Mode Draft",
         "scripts\\stage_release.ps1 -Mode Publish",
-        "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     ):
         assert token in workflow, token
 
@@ -966,7 +966,7 @@ def test_release_workflow_keeps_keys_on_protected_nonpublishing_runner():
     assert "id-token: write" in workflow
     assert "attestations: write" in workflow
     assert "artifact-metadata: write" in workflow
-    assert "actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d" in workflow
+    assert "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6" in workflow
     assert "subject-checksums: dist/SHA256SUMS.txt" in workflow
     assert "sbom-path: dist/DupeZ.sbom.json" in workflow
     assert "release create" not in workflow
