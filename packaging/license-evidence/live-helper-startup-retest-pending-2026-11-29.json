@@ -1,0 +1,56 @@
+{
+  "artifact": {
+    "path": "build/startup-helper-fixes-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+    "sha256": "9b2a98913795ca21be0bf20141a24317ae53ccc183483111d5d2fbbf21e53646",
+    "size": 57292176
+  },
+  "checkpoint": "8ed278242003933db45a4177c6fc42f204c07e43",
+  "cleanup": {
+    "evidence": {
+      "path": "build/startup-helper-live-20261129/forced-test-cleanup-b.json",
+      "sha256": "3c9f0b594bbde1586585354d0582f669954e38fcce88c55f0c13f273e5a28ee2",
+      "size": 238
+    },
+    "process_observation": {
+      "path": "build/startup-helper-live-20261129/processes-after-exit-b.json",
+      "sha256": "2f10fce2e0fe864ae3ebf9a76c4aab85e5f7ba5577da5a4270844c1018bb6519",
+      "size": 91
+    },
+    "remaining_gpu_or_helper_processes": 0
+  },
+  "compat_runtime_tested": false,
+  "date": "2026-11-29",
+  "dismissal": "Two UI attempts could not activate the result dialog; only the owned test GUI was terminated after matching path, PID, parent, creation time and unchanged helper log",
+  "error_markers": [
+    "2026-11-29 18:22:00 - ERROR - DupeZ - _log_with_context:395 - Disruption engine init error: Disruption engine init failed: Privileged helper authorization was refused or could not be completed. Restart DupeZ to retry authorization.",
+    "2026-11-29 18:22:00 - ERROR - DupeZ - _log_with_context:395 - [Splash] Starting controller FAILED: Disruption engine init failed: Privileged helper authorization was refused or could not be completed. Restart DupeZ to retry authorization."
+  ],
+  "gui_log": {
+    "path": "build/startup-helper-live-20261129/gui-session-b-authorization-incomplete.log",
+    "sha256": "4a336ddf18323c31829e5efd251c63469fd265890be2fd9fc96bab4a2ac7eaf2",
+    "size": 1828
+  },
+  "helper_log_bytes_after": 650931,
+  "helper_log_bytes_before": 650931,
+  "helper_readiness_observed": false,
+  "installed_application_replaced": false,
+  "launch_requested_utc": "2026-11-30T00:19:49.0990568Z",
+  "launcher_exit_code": -1,
+  "launcher_exit_code_captured": true,
+  "limits": [
+    "Cannot distinguish a declined, timed-out, or otherwise incomplete Windows authorization from this safe error detail",
+    "Earlier successful live helper test belongs to the 369c59d artifact",
+    "New artifact passed imports/TLS and both dashboard safety dry-runs, but its real helper acceptance remains pending",
+    "No automatic authorization retry or Windows security-setting change"
+  ],
+  "normal_shutdown_verified": false,
+  "packet_actions_requested": false,
+  "schema": "dupez.live-helper-startup-attempt.v1",
+  "status": "authorization-not-completed-live-validation-pending",
+  "ui_observation": {
+    "detail": "Privileged helper authorization was refused or could not be completed. Restart DupeZ to retry authorization.",
+    "method": "Windows screenshot and accessibility tree",
+    "title": "Initialization Failed"
+  },
+  "user_authorization_dialog_automated": false
+}
