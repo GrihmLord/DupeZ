@@ -26,11 +26,11 @@ description string.
 Detection methods:
 
   1. pyserial list_ports — cross-platform, picks up VID/PID/description
-  2. Windows WMI fallback via wmic — when pyserial is unavailable
+  2. Windows CIM fallback — when pyserial finds no matching serial device
 
 Dependencies:
   - pyserial>=3.5 (optional, for VID/PID enumeration)
-  - No hard dependencies — falls back to wmic on Windows
+  - No hard dependencies — falls back to Windows PowerShell CIM on Windows
 
 Future:
   - If a community serial protocol surfaces for either ecosystem,
@@ -39,6 +39,8 @@ Future:
 
 from __future__ import annotations
 
+import base64
+import json
 import os
 import re
 import sys
@@ -46,8 +48,7 @@ import threading
 import time
 from typing import List, Dict, Optional, Callable
 from dataclasses import dataclass
-from app.logs.logger import log_info, log_error
-from app.utils.helpers import _NO_WINDOW
+from app.logs.logger import log_info, log_error, log_warning
 
 __all__ = [
     "CRONUS_VID",
@@ -196,51 +197,84 @@ class DeviceDetector:
         return devices
 
     def _scan_windows(self) -> List[ScriptDevice]:
-        """Scan for Cronus/Titan devices on Windows: pyserial + WMI fallback."""
+        """Scan serial ports, then query present local PnP devices through CIM."""
         devices = self._scan_pyserial()
         if devices:
             return devices
 
-        # WMI fallback via subprocess — query for any of our supported VIDs.
-        # We iterate VIDs rather than building a compound WHERE clause to
-        # keep each wmic invocation simple and the resulting argv hard to
-        # mis-parse if someone changes the VID constants downstream.
         try:
             from app.core import safe_subprocess as _safe_sp
-            wmic_path = _safe_sp.resolve_system_binary(
-                "wmic",
-                subdirectory=("wbem",),
-            )
 
-            for vid in SUPPORTED_VIDS:
-                # Defense in depth — argv whitelist would catch this
-                # already, but guarding here makes the intent explicit.
-                if not re.fullmatch(r"[0-9a-fA-F]{4}", vid):
-                    log_error(f"DeviceDetector: rejecting non-hex VID {vid!r}")
+            # Only reviewed hex identifiers enter this fixed local query.
+            vids = tuple(dict.fromkeys(
+                vid.upper() for vid in SUPPORTED_VIDS
+                if isinstance(vid, str) and re.fullmatch(r"[0-9a-fA-F]{4}", vid)
+            ))
+            if not vids:
+                return []
+            powershell = _safe_sp.resolve_system_binary(
+                "powershell",
+                subdirectory=("WindowsPowerShell", "v1.0"),
+            )
+            where = " OR ".join(f"DeviceID LIKE '%VID[_]{vid}%'" for vid in vids)
+            # Explicit system-module imports avoid PSModulePath discovery.
+            # No ComputerName/CimSession means local COM, without WinRM.
+            # Base64 carries UTF-8 JSON through any Windows console code page.
+            script = rf"""
+$ErrorActionPreference = 'Stop'
+$PSModuleAutoLoadingPreference = 'None'
+Microsoft.PowerShell.Core\Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1"
+Microsoft.PowerShell.Core\Import-Module "$PSHOME\Modules\CimCmdlets\CimCmdlets.psd1"
+$rows = @(foreach ($device in (CimCmdlets\Get-CimInstance -ClassName Win32_PnPEntity -Filter "Present = TRUE AND ({where})" -Property Name,DeviceID,Present -OperationTimeoutSec 8)) {{
+    [pscustomobject]@{{ Name = $device.Name; DeviceID = $device.DeviceID; Present = $device.Present }}
+}})
+$json = Microsoft.PowerShell.Utility\ConvertTo-Json -InputObject $rows -Compress
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))
+"""
+            result = _safe_sp.run(
+                [powershell, "-NoProfile", "-NonInteractive", "-Command", script],
+                timeout=10.0,
+                expect_returncode=(0,),
+                intent="gpc.cim_enumerate_script_devices",
+            )
+            if len(result.stdout) > 1024 * 1024:
+                raise ValueError("device query response is too large")
+            payload = json.loads(base64.b64decode(
+                result.stdout.strip(), validate=True,
+            ).decode("utf-8"))
+            if isinstance(payload, dict):
+                payload = [payload]
+            if not isinstance(payload, list):
+                raise ValueError("device query did not return a record list")
+            seen = set()
+            for row in payload:
+                if not isinstance(row, dict) or row.get("Present") is not True:
                     continue
-                result = _safe_sp.run(
-                    [wmic_path, "path", "Win32_PnPEntity", "where",
-                     f"DeviceID like '%VID_{vid}%'",
-                     "get", "Name,DeviceID", "/format:csv"],
-                    timeout=10.0,
-                    expect_returncode=None,
-                    intent="gpc.wmic_enumerate_script_device",
-                )
-                for line in result.stdout.strip().split('\n'):
-                    if vid.lower() in line.lower():
-                        parts = line.split(',')
-                        if len(parts) >= 3:
-                            name = parts[-1].strip() or "GPC Script Device"
-                            devices.append(ScriptDevice(
-                                name=name, vid=vid, connected=True,
-                                device_type=_classify_device(name, vid),
-                            ))
-        except Exception as e:
-            # Only log once — wmic is missing on many Windows installs.
-            if not getattr(self, '_wmi_warned', False):
-                log_error(f"DeviceDetector: WMI scan failed (suppressing repeats): {e}")
-                self._wmi_warned = True
-        return devices
+                device_id = row.get("DeviceID")
+                if not isinstance(device_id, str):
+                    continue
+                identity = device_id.upper()
+                vid_match = re.search(r"(?:^|[\\&])VID_([0-9A-F]{4})(?=[\\&]|$)", identity)
+                if not vid_match or vid_match[1] not in vids or identity in seen:
+                    continue
+                pid_match = re.search(r"(?:^|[\\&])PID_([0-9A-F]{4})(?=[\\&]|$)", identity)
+                raw_name = row.get("Name")
+                name = raw_name.strip() if isinstance(raw_name, str) else ""
+                name = name or "GPC Script Device"
+                vid = vid_match[1]
+                devices.append(ScriptDevice(
+                    name=name, vid=vid, pid=pid_match[1] if pid_match else "",
+                    connected=True, device_type=_classify_device(name, vid),
+                ))
+                seen.add(identity)
+            return devices
+        except Exception:
+            # Discovery is optional. Do not expose device IDs or raw provider
+            # error output, or flood the log while a provider is unavailable.
+            if not getattr(self, '_cim_warned', False):
+                log_warning("DeviceDetector: Windows device discovery unavailable (suppressing repeats)")
+                self._cim_warned = True
+            return []
 
     def _scan_unix(self) -> List[ScriptDevice]:
         """Scan for Cronus/Titan devices on Linux/Mac."""

@@ -13,6 +13,7 @@ from PyQt6.QtCore import QTimer, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
 from app.logs.logger import log_info, log_error
+from app.utils.helpers import get_resource_path
 
 __all__ = ["ThemeManager", "get_theme_manager"]
 
@@ -26,7 +27,8 @@ class ThemeManager(QObject):
     def __init__(self) -> None:
         super().__init__()
         self.current_theme = "dark"
-        self.themes_dir = "app/themes"
+        self._theme_applied = False
+        self.themes_dir = get_resource_path("themes")
         self.theme_files = {
             "light": "light.qss",
             "dark": "dark.qss",
@@ -59,6 +61,26 @@ class ThemeManager(QObject):
             except Exception as e:
                 log_error(f"Error loading theme {theme_name}: {e}")
 
+        # Keep startup usable if the packaged dark stylesheet is unavailable.
+        # The existing generator is static unless rainbow mode starts its timer.
+        if "dark" not in self.theme_styles:
+            self.theme_styles["dark"] = self.create_rainbow_stylesheet({
+                "background": "#050810",
+                "background_alt": "#0a0f1a",
+                "surface": "#0f172a",
+                "text_primary": "#e2e8f0",
+                "text_secondary": "#94a3b8",
+                "accent_primary": "#00f0ff",
+                "accent_secondary": "#00d9ff",
+                "accent_tertiary": "#ef4444",
+                "button_normal": "#1e293b",
+                "button_hover": "#334155",
+                "button_pressed": "#0f172a",
+                "border": "#334155",
+                "border_highlight": "#00f0ff",
+            })
+            log_info("Using generated fallback for theme: dark")
+
         # Rainbow theme uses dynamic stylesheet generation — provide a
         # minimal static fallback so apply_theme("rainbow") succeeds
         # even when rainbow.qss doesn't exist on disk.
@@ -78,7 +100,7 @@ class ThemeManager(QObject):
                 return False
 
             # Prevent infinite loops by checking if theme is already applied
-            if self.current_theme == theme_name:
+            if self._theme_applied and self.current_theme == theme_name:
                 log_info(f"Theme {theme_name} is already applied")
                 return True
 
@@ -91,6 +113,7 @@ class ThemeManager(QObject):
             if app:
                 app.setStyleSheet(self.theme_styles[theme_name])
                 self.current_theme = theme_name
+                self._theme_applied = True
                 log_info(f"Applied theme: {theme_name}")
                 self.theme_changed.emit(theme_name)
 
@@ -488,4 +511,3 @@ def get_theme_manager() -> ThemeManager:
 # directly will get None until get_theme_manager() is called, so the
 # preferred import is ``from app.themes.theme_manager import get_theme_manager``.
 theme_manager: Optional[ThemeManager] = None
-
