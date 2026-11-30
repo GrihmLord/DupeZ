@@ -6,7 +6,25 @@ This is an execution plan, not a release approval. No public launch date is
 committed. Engineering builds and a source push do not establish that public
 release gates have passed.
 
-## Current decision map — November 29
+## Current functionality checkpoint — November 29
+
+Code checkpoint `dd612b2c91725b49dc6bce005e3e1aec50494ce4` corrects map status
+reporting after the live GPU test. The full source suite passes **4,425 tests
+with 10 expected skips**, and Ruff/AST pass all **504 tracked Python files**.
+The earlier `8ed2782` GPU artifact passed normal UAC/helper authentication,
+view navigation and clean shutdown. The latest map-status build has separate
+native, import/TLS and dashboard safety-dry-run evidence; live acceptance is
+not transferred between artifacts. **Compat runtime remains pending.**
+
+The repository About text and topics now match the README. The development
+branch and [PR 84](https://github.com/GrihmLord/DupeZ/pull/84) carry the new
+source; protected `main` remains at `77fb1d8`. Its active ruleset still requires
+14 strict checks with no bypass. Billing continues to prevent hosted checks
+from starting. Native/security, corresponding-source, licensing and final
+feature/release gates remain open. See the
+[functionality review](../audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md).
+
+## Earlier native decision map — November 29
 
 | Gate | Verified state | Owner / next action |
 | --- | --- | --- |

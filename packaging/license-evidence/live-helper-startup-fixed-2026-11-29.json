@@ -1,0 +1,111 @@
+{
+  "artifact": {
+    "path": "build/startup-helper-fixes-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+    "sha256": "9b2a98913795ca21be0bf20141a24317ae53ccc183483111d5d2fbbf21e53646",
+    "size": 57292176
+  },
+  "checkpoint": "8ed278242003933db45a4177c6fc42f204c07e43",
+  "clumsy_executed": false,
+  "compat_runtime_tested": false,
+  "compat_status": "pending by user instruction",
+  "completed_process_observation_utc": "2026-11-30T01:21:38.9851350Z",
+  "date": "2026-11-29",
+  "driver_functionality_tested": false,
+  "expected_webengine_placeholder_logged": true,
+  "gui_log": {
+    "path": "build/startup-helper-live-20261129/gui-session-c.log",
+    "sha256": "826615f13ac9ba387e9086c3f95cc277d77570f4e9d89bd8546bba209e33e27e",
+    "size": 9098
+  },
+  "gui_markers": [
+    "2026-11-29 19:18:44 - INFO - DupeZ - _log_with_context:395 - Renderer tier: tier1_hw | Architecture: split | Admin: False",
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - Disruption engine initialized",
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - [Splash] AppController initialized",
+    "2026-11-29 19:18:56 - INFO - DupeZ - _log_with_context:395 - DupeZ started successfully",
+    "2026-11-29 19:21:14 - INFO - DupeZ - _log_with_context:395 - Controller shutdown complete",
+    "2026-11-29 19:21:15 - INFO - DupeZ - _log_with_context:395 - DupeZ Shutting Down | Context: shutdown_time=2026-11-29T19:21:15.491095"
+  ],
+  "helper_log_segment": {
+    "end_byte": 652885,
+    "path": "build/startup-helper-live-20261129/helper-session-c.log",
+    "sha256": "0eeeb857028d12c6d4e130f5a56091a3fc985aaddbc7ecc1e4fca3051e2881bc",
+    "size": 1954,
+    "start_byte": 650931
+  },
+  "helper_markers": [
+    "2026-11-29 19:18:54,156 [INFO] dupez-helper: dupez_helper starting with a validated parent binding",
+    "2026-11-29 19:18:54,259 [INFO] dupez-helper: disruption engine running in helper process (degraded=False)",
+    "2026-11-29 19:18:54,262 [INFO] app.firewall_helper.server: run_helper_server: PipeServer started, dispatcher ready",
+    "2026-11-29 19:18:54,318 [INFO] app.firewall_helper.transport: PipeServer: handshake complete, client authenticated",
+    "2026-11-29 19:21:18,072 [WARNING] parent-watcher: validated parent process gone, initiating shutdown",
+    "2026-11-29 19:21:18,730 [INFO] dupez-helper: dupez_helper exit"
+  ],
+  "installed_application_replaced": false,
+  "launch_mode": "ordinary GUI; normal runas helper elevation; no automation of authorization dialog",
+  "launch_requested_utc": "2026-11-30T01:18:42.3349835Z",
+  "limitations": [
+    "Readiness and shutdown only; no packet effects, game functionality, hotkey operation, or driver capture tested",
+    "Default automatic local network discovery and background patch checking ran",
+    "Frozen profile intentionally omits embedded WebEngine; its existing placeholder message is not a helper failure",
+    "Existing user profile was not launched because it contains an enabled overdue schedule",
+    "Original installed v5.7.9 failure was not reproduced in this session",
+    "Licensing, native/source, dependency-security, release and hosted-billing blockers remain separate"
+  ],
+  "log_timezone": "America/Chicago",
+  "normal_exit": {
+    "action": "File > Exit shortcut Ctrl+Q",
+    "controller_shutdown_logged": true,
+    "gui_exit_code_captured": true,
+    "helper_parent_exit_observed": true,
+    "launcher_exit_code": 0,
+    "launcher_exited_utc": "2026-11-30T01:21:18.2874059Z",
+    "remaining_gpu_or_helper_processes": 0
+  },
+  "observed_nonfatal_defects": [
+    "Map status bar reports GPU while embedded browser is unavailable"
+  ],
+  "packet_actions_requested": false,
+  "packet_engine_activation_markers_observed": false,
+  "previous_live_record": {
+    "path": "packaging/license-evidence/live-helper-startup-2026-11-29.json",
+    "sha256": "f34c8a9777212f7f95bc2712ac65480b80953abb21a9c7914d1101ad2063572b",
+    "size": 4332
+  },
+  "profile_scope": "fresh DUPEZ_USER_ROOT; existing saved schedule excluded; canonical Windows helper authentication and hardened log paths retained",
+  "safety_dry_run": false,
+  "schema": "dupez.live-helper-startup.v1",
+  "status": "authenticated-helper-and-dashboard-started-then-shut-down",
+  "theme_fix_markers": [
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - Loaded theme: light",
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - Loaded theme: dark",
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - Loaded theme: hacker",
+    "2026-11-29 19:18:54 - INFO - DupeZ - _log_with_context:395 - Loaded theme: rainbow",
+    "2026-11-29 19:18:55 - INFO - DupeZ - _log_with_context:395 - Applied theme: dark"
+  ],
+  "ui_observations": {
+    "account_data_used": "fresh bundled starter template only",
+    "automation_note": "Hotkeys dialog element click failed with a stale cached element; refreshed screenshot and Escape dismissed it.",
+    "disruptions": 0,
+    "embedded_browser_started": false,
+    "engine": "Ready",
+    "global_start_stop_panic_hooks": "Disabled in fresh profile",
+    "global_tray_hook": "Registered (key release)",
+    "known_ui_defects": [
+      "Map status bar reported GPU while embedded browser was unavailable; source fix required."
+    ],
+    "manual_map_url_displayed": true,
+    "normal_exit_action": "Ctrl+Q",
+    "packet_actions_requested": false,
+    "scheduled_disruptions": "none",
+    "target": "none",
+    "theme": "dark",
+    "views_observed": [
+      "Clumsy Control",
+      "Map manual URL fallback",
+      "Account Tracker starter template",
+      "Network Tools traffic monitor",
+      "F1 shortcut status"
+    ],
+    "window_title": "DupeZ v5.8.0"
+  }
+}

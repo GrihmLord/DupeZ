@@ -65,14 +65,15 @@ and the [v5.8.0 launch plan](docs/release-notes/LAUNCH_PLAN_5.8.0.md).
 
 | Area | Latest recorded state |
 | --- | --- |
-| **Startup fixes** | 241 targeted tests passed for helper startup, privilege boundaries, themes, and device discovery at checkpoint `8ed2782`. |
+| **Source validation** | 4,425 tests passed with 10 expected skips at checkpoint `dd612b2`; lint and syntax checks passed across 504 Python files. |
 | **GPU engineering build** | Native-file inspection, import/TLS checks, and normal and low-resource dashboard dry-runs passed for the rebuilt artifact. |
-| **Live helper startup** | The earlier `369c59d` artifact completed authenticated helper startup and normal shutdown. The rebuilt artifact's UAC authorization did not complete; its live acceptance remains pending. |
+| **Live helper startup** | The `8ed2782` GPU artifact passed normal UAC authorization, authenticated helper startup, view navigation, and normal shutdown. The subsequent map-status rebuild has separate safety-dry-run validation. |
 | **Compat runtime** | Runtime testing remains pending. |
 | **Hosted CI** | The latest recorded checks were prevented from starting by GitHub billing. Local results do not replace hosted checks. |
 | **Public distribution** | Dependency remediation, native reconstruction, source delivery, licensing determinations, and final release gates remain open. |
 
-See the [startup audit](docs/audits/LIVE_HELPER_STARTUP_2026-11-29.md) for
+See the [functionality review](docs/audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md)
+and [startup audit](docs/audits/LIVE_HELPER_STARTUP_2026-11-29.md) for
 artifact-specific results and the
 [release runbook](docs/release-notes/BLOCKED_RELEASE_GATES_RUNBOOK_5.8.0.md)
 for remaining actions.
@@ -191,7 +192,7 @@ failures and the keys currently armed.
 
 | Variant | Process model | Current validation scope |
 | --- | --- | --- |
-| **GPU** | A normal-user GUI communicates with an authenticated elevated helper for privileged operations. | Rebuilt artifact checks and dashboard dry-runs passed; live acceptance for the latest rebuild is pending. |
+| **GPU** | A normal-user GUI communicates with an authenticated elevated helper for privileged operations. | Live helper startup/shutdown passed on `8ed2782`; the later map-status rebuild has separate artifact and dashboard dry-run checks. |
 | **Compat** | A single elevated process provides the legacy in-process architecture. | Runtime testing remains pending. |
 
 The current frozen engineering profile uses Qt/PyQt 6.12.1 with **Qt Network

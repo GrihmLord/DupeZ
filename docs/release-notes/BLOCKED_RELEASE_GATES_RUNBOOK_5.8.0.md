@@ -10,6 +10,19 @@ GPL-3.0-only with corresponding source and the disclosed unsigned/manual-install
 route remain selected. No new license-route or signing-route choice is needed.
 All six evidence-backed distribution decisions remain unresolved.
 
+The latest functionality checkpoint is `dd612b2c91725b49dc6bce005e3e1aec50494ce4`:
+**4,425 source tests passed, 10 expected skips**, with Ruff/AST passing all
+**504 Python files**. A normal UAC/helper startup and clean shutdown passed on
+the earlier `8ed2782` GPU artifact. The subsequent map-status rebuild has its
+own native, maintenance and safety-dry-run evidence. Compat remains pending.
+The GitHub About text/topics are current; `main` still requires the 14 hosted
+checks that billing prevents from starting. See the
+[functionality review](../audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md) and
+[PR 84](https://github.com/GrihmLord/DupeZ/pull/84) for exact-artifact scope and
+the latest pushed head.
+
+## Earlier native checkpoint — November 29
+
 Code checkpoint `ec83052e6f5610da5c0c6bfb06ce2aaf94741131` includes
 asynchronous cancellable diagnostics, bounded IPv4/UDP/TCP classification,
 WinDivert 2.2.2 input admission checks and new native mapping/build recipes.

@@ -2,6 +2,15 @@
 
 Project documentation lives here. Top-level docs (`README.md`, `CHANGELOG.md`, `ROADMAP.md`) stay at the repo root; everything below is supporting material.
 
+## Current verification and release work
+
+- [Functionality verification](audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md)
+  — current source tests, GPU checks, GitHub state and remaining acceptance.
+- [Live helper startup](audits/LIVE_HELPER_STARTUP_2026-11-29.md)
+  — successful UAC/helper sessions and preserved failed attempts.
+- [v5.8.0 launch plan](release-notes/LAUNCH_PLAN_5.8.0.md)
+  — release progress and remaining gates.
+
 ## Layout
 
 ### `adr/` — Architecture Decision Records

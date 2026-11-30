@@ -8,6 +8,11 @@ What's coming next. Priorities shift based on community feedback — open an iss
 
 **Status:** In progress
 
+Latest source validation: **4,425 passed / 10 expected skips**, plus a successful
+live GPU helper session on its recorded artifact. The
+[functionality review](docs/audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md)
+separates completed checks from remaining live feature and release acceptance.
+
 - **Bounded resilience ownership** — the merged v5.7.9 repair becomes the
   public baseline with one process-wide packet owner and deterministic
   Clumsy/Native capability routing.
@@ -28,10 +33,10 @@ What's coming next. Priorities shift based on community feedback — open an iss
   OpenVEX only when findings exist), deterministic exact-lock license notices,
   an exact-commit source archive, and staged download verification must pass
   before v5.8.0 is public.
-- **Distribution terms** — publication remains blocked until the owner approves
-  project terms compatible with the exact GPL-3.0-only PyQt binding wheels and
-  all six license/IP evidence decisions are recorded. No paid entitlement is
-  assumed by the build.
+- **Distribution terms** — GPL-3.0-only with corresponding source is selected.
+  Publication remains blocked until all six license/IP evidence decisions and
+  actual delivery obligations are completed. No paid entitlement is assumed
+  by the build.
 - **Protected release governance** — `main` requires pull requests, resolution
   of review conversations, and all 14 up-to-date exact-head checks, with no
   direct update, force-push, deletion, or bypass path. The
