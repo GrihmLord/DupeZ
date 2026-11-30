@@ -526,6 +526,7 @@ class DupeZDashboard(QMainWindow):
         self.view_stack.setCurrentIndex(index)
         for i, btn in enumerate(self.nav_buttons):
             btn.setChecked(i == index)
+        self._refresh_map_status()
         if index == 1:
             status = str(
                 getattr(self.map_view, "webengine_status", "unavailable")
@@ -544,6 +545,7 @@ class DupeZDashboard(QMainWindow):
     def _on_map_webengine_status(self, status: str) -> None:
         """Record actual navigation readiness, including async failures."""
 
+        self._refresh_map_status()
         normalized = str(status)
         if normalized == "ready":
             log_info("Map: dashboard WebEngine navigation ready")
@@ -954,7 +956,7 @@ class DupeZDashboard(QMainWindow):
     # ── Status bar ──────────────────────────────────────────────────
 
     def _setup_status_bar(self) -> None:
-        """Create the bottom status bar with device/disruption counts + GPU tier."""
+        """Create the bottom status bar with counts and actual map readiness."""
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
         self.device_status_label = QLabel("Devices: 0")
@@ -966,21 +968,43 @@ class DupeZDashboard(QMainWindow):
         self.status_bar.addWidget(self.device_status_label)
         self.status_bar.addPermanentWidget(self.disruption_status_label)
 
-        # GPU renderer tier indicator — shows whether the map is HW-accelerated
-        _tier = os.environ.get("DUPEZ_MAP_RENDERER_TIER", "tier3_cpu")
-        _tier_labels = {
-            "tier1_hw": ("GPU", "#00ff88", "Map: hardware GPU raster (ANGLE/D3D11)"),
-            "tier3_cpu": ("CPU", "#ff4444", "Map: CPU raster (no GPU) — use DupeZ-GPU.exe for best performance"),
-        }
-        label_text, color, tooltip = _tier_labels.get(_tier, ("?", "#94a3b8", "Unknown renderer tier"))
-        self._gpu_tier_label = QLabel(f"  Map: {label_text}")
+        self._gpu_tier_label = QLabel()
         self._gpu_tier_label.setAccessibleName("Map renderer status")
-        self._gpu_tier_label.setStyleSheet(f"color: {color}; font-size: 10px; font-weight: 600;")
-        self._gpu_tier_label.setToolTip(tooltip)
         self.status_bar.addPermanentWidget(self._gpu_tier_label)
+        self._refresh_map_status()
+
+    def _refresh_map_status(self) -> None:
+        """Show available map behavior before advertising a renderer setting."""
+        label = getattr(self, "_gpu_tier_label", None)
+        if label is None:
+            return  # Map signals can arrive before the status bar is created.
+        view = getattr(self, "map_view", None)
+        status = getattr(view, "webengine_status", "unavailable")
+        color = "#94a3b8"
+        if status == "unavailable" and getattr(view, "manual_url_ready", False) is True:
+            text, tooltip = "Manual URL", "Open the approved map URL manually in your browser."
+        elif status == "ready" and getattr(view, "webengine_ready", False) is True:
+            tier = os.environ.get("DUPEZ_MAP_RENDERER_TIER", "tier3_cpu")
+            text = {"tier1_hw": "GPU", "tier3_cpu": "CPU"}.get(tier, "Ready")
+            tooltip = "Embedded map ready."
+            if text in {"GPU", "CPU"}:
+                tooltip += f" Configured renderer: {text}."
+            color = "#00ff88"
+        elif status in {"deferred", "initializing", "loading"}:
+            text = {"deferred": "Not loaded", "initializing": "Starting", "loading": "Loading"}[status]
+            tooltip = "Embedded map navigation is not ready."
+        else:
+            text = {"failed": "Failed", "crashed": "Crashed"}.get(status, "Unavailable")
+            tooltip = "Embedded map unavailable. Open the Map view for details."
+            color = "#fbbf24"
+        label.setText(f"  Map: {text}")
+        label.setToolTip(tooltip)
+        label.setAccessibleDescription(tooltip)
+        label.setStyleSheet(f"color: {color}; font-size: 10px; font-weight: 600;")
 
     def _update_status_bar(self) -> None:
         """Request the shared status-bar/tray snapshot off the Qt thread."""
+        self._refresh_map_status()
         controller = self.controller
         if controller is None or self._dashboard_poll_in_flight:
             return

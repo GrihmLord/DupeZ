@@ -174,7 +174,8 @@ def test_dashboard_manual_signal_requires_actual_valid_widget_and_active_map_tab
         def setCurrentIndex(self, index):
             self.index = index
 
-    dashboard = SimpleNamespace(map_view=widget, view_stack=Stack(), nav_buttons=[])
+    dashboard = SimpleNamespace(map_view=widget, view_stack=Stack(), nav_buttons=[],
+                                _refresh_map_status=lambda: None)
     active = "Map: dashboard view active with manual approved URL"
     namespace["_on_map_webengine_status"](dashboard, "unavailable")
     assert active not in messages
