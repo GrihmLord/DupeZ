@@ -1,0 +1,541 @@
+{
+  "actual_uac_startup_failure_reproduced": false,
+  "artifact": {
+    "path": "build/startup-diagnostics-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+    "sha256": "1f2161613dcb15636d701b23eaf5c2f9d5b7bbabc3546a125b5e46c8fc6627fa",
+    "size": 57290543
+  },
+  "checkpoint": "369c59d853c6a402b6fc13abe4d6b0ae346d2c10",
+  "clumsy_executed": false,
+  "collector": {
+    "path": "build/startup-diagnostics-20261129/collect_gpu_evidence.py",
+    "sha256": "4e532b7d54def7be3aeccf83d6da0f3cc76341a587464bb3f0efc8e9b0429c42",
+    "size": 16463
+  },
+  "compat_built": false,
+  "compat_runtime_tested": false,
+  "compat_status": "pending by user instruction",
+  "exact_checkpoint_source_archive": {
+    "path": "build/startup-diagnostics-20261129/DupeZ-v5.8.0-source.zip",
+    "sha256": "55abc05821809089543fec36ef338d3d9e90081594baace3f2a39bab4d0a4de3",
+    "size": 25804397
+  },
+  "gpu_lifecycle": {
+    "evidence": {
+      "path": "build/startup-diagnostics-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-gpu.json",
+      "sha256": "bb1499b93dfd144f2c4c27b0049ecd15fca02331b84562aa06a2bf2c7c53a4c6",
+      "size": 2711
+    },
+    "mode": "production-safety-dry-run",
+    "runs": [
+      {
+        "architecture_observed": "Architecture: split | Admin: False",
+        "clean_exit": true,
+        "commit": "369c59d853c6a402b6fc13abe4d6b0ae346d2c10",
+        "crash_files": [],
+        "cycle": 1,
+        "executable": "DupeZ-GPU.exe",
+        "executable_sha256": "1f2161613dcb15636d701b23eaf5c2f9d5b7bbabc3546a125b5e46c8fc6627fa",
+        "exit_code": 0,
+        "launched_from_admin": false,
+        "map_result": "Map: dashboard view active with manual approved URL",
+        "network_validation_mode": "production-safety-dry-run",
+        "process_names_observed": [
+          "DupeZ-GPU.exe"
+        ],
+        "profile": "normal",
+        "source_fingerprint": "3b732c88b96138cf270cf3e8fd4b8e1afaf03cb5cbb951b81458dcdbaff3a5cb",
+        "source_state": "clean",
+        "started_at_utc": "2026-11-29T22:52:17Z",
+        "startup_duration_ms": 9488,
+        "validation_session_id": "fbf59f2a-ed4d-4c4e-94b7-747eba57bdf5",
+        "variant": "GPU",
+        "webengine_helper_observed": false,
+        "working_set_bytes": 138403840
+      },
+      {
+        "architecture_observed": "Architecture: split | Admin: False",
+        "clean_exit": true,
+        "commit": "369c59d853c6a402b6fc13abe4d6b0ae346d2c10",
+        "crash_files": [],
+        "cycle": 1,
+        "executable": "DupeZ-GPU.exe",
+        "executable_sha256": "1f2161613dcb15636d701b23eaf5c2f9d5b7bbabc3546a125b5e46c8fc6627fa",
+        "exit_code": 0,
+        "launched_from_admin": false,
+        "map_result": "Map: dashboard view active with manual approved URL",
+        "network_validation_mode": "production-safety-dry-run",
+        "process_names_observed": [
+          "DupeZ-GPU.exe"
+        ],
+        "profile": "forced-low-resource",
+        "source_fingerprint": "3b732c88b96138cf270cf3e8fd4b8e1afaf03cb5cbb951b81458dcdbaff3a5cb",
+        "source_state": "clean",
+        "started_at_utc": "2026-11-29T22:52:34Z",
+        "startup_duration_ms": 6127,
+        "validation_session_id": "fbf59f2a-ed4d-4c4e-94b7-747eba57bdf5",
+        "variant": "GPU",
+        "webengine_helper_observed": false,
+        "working_set_bytes": 139329536
+      }
+    ],
+    "source_state": "clean"
+  },
+  "hash_bound_powershell_contract": {
+    "evidence_sha256": "bb1499b93dfd144f2c4c27b0049ecd15fca02331b84562aa06a2bf2c7c53a4c6",
+    "helper": {
+      "path": "build/startup-diagnostics-20261129/check-gpu-evidence.ps1",
+      "sha256": "a385a47987a685727a450c053194e2cb8e7a6e552e1b82ccd159a70ad2140ebd",
+      "size": 1760
+    },
+    "verified": true,
+    "version_result": "Actual GPU v4 evidence: PASS; Windows PowerShell 5.1.26100.9818"
+  },
+  "installed_application_replaced": false,
+  "installer_created": false,
+  "licensing_approval_inferred": false,
+  "limitations": [
+    "The real elevation and authenticated helper path was not exercised; this record cannot establish that the observed installed-version UAC failure is reproduced or fixed end to end.",
+    "Previously recorded CPython 3.13.17 and setuptools 83 dependency findings remain unremediated; these startup checks do not close those security findings.",
+    "The artifact is local and unsigned. Public release, remaining licensing/source gaps, Compat validation and GitHub billing remain separate."
+  ],
+  "live_helper_executed": false,
+  "maintenance": {
+    "checks": [
+      {
+        "check": "runtime-imports",
+        "exit_code": 0,
+        "observed_processes": 2,
+        "observed_processes_exited": true,
+        "report": {
+          "check": "runtime-imports",
+          "ok": true
+        },
+        "report_sha256": "5c76cb9b688a6a008bda6c1ef2196e7cbd81f651d7563567802f516b78a88179"
+      },
+      {
+        "check": "native-tls",
+        "exit_code": 0,
+        "observed_processes": 2,
+        "observed_processes_exited": true,
+        "report": {
+          "backend": "python-ssl",
+          "check": "native-tls",
+          "check_hostname": true,
+          "ok": true,
+          "qt_network": "excluded",
+          "verify_mode": "CERT_REQUIRED"
+        },
+        "report_sha256": "6581b72cfc1cd84f88d3c0b7bc20327a10f115372d8bccdfd53056ca9efedd4d"
+      }
+    ],
+    "observation": {
+      "path": "build/startup-diagnostics-20261129/runtime-checkout/build/runtime/gpu-maintenance/maintenance-observation.json",
+      "sha256": "90530b5b896e58a1cc58d3a23c7457163881cef2495895999be7e21d634de816",
+      "size": 1267
+    }
+  },
+  "native_collection_manifest": {
+    "path": "build/startup-diagnostics-20261129/runtime-checkout/build/clean-gpu/dupez_gpu/native-binaries.json",
+    "sha256": "b2e6d437ac4c30e62645ab2496168fd68c84deb8b20d7797d905b38212686c9f",
+    "size": 47152
+  },
+  "native_entry_count": 114,
+  "native_observation": {
+    "path": "build/startup-diagnostics-20261129/gpu-native.json",
+    "sha256": "472ae805e6cc39f6d81284bdff61a395efff6565364e04692eb994c2d7c8d369",
+    "size": 1929
+  },
+  "native_origin_counts": {
+    "locked-build-venv": 83,
+    "managed-native": 4,
+    "pinned-msvc-redist": 3,
+    "verified-base-python": 24
+  },
+  "observed_at_utc": "2026-11-29T22:53:14.859751+00:00",
+  "observed_on": "2026-11-29",
+  "packet_or_driver_effects_activated": false,
+  "pipeline": {
+    "path": "build/startup-diagnostics-20261129/gpu_pipeline.py",
+    "sha256": "29e3d420557dd1c77eb76a3933bcf81fdd14b8351484a3752680df0151493523",
+    "size": 16259
+  },
+  "profile": {
+    "path": "build/startup-diagnostics-20261129/runtime-checkout/build/qt-profile/engineering-profile.json",
+    "sha256": "703f81357804cd738da5c734c1b7c340c77921429e49761838316f1ff1322d46",
+    "size": 106312
+  },
+  "qt_build_profile": "frozen-raster-no-qtnetwork",
+  "qt_network_included": false,
+  "qt_webengine_executed": false,
+  "release_approved": false,
+  "retained_failed_preflight": {
+    "pipeline": {
+      "path": "build/startup-diagnostics-20261129/failed-git-preflight-a/gpu_pipeline.py",
+      "sha256": "981632bf7094ac05ac4246d7c6a103b6c8a8f2094034fbf1764d3dcdce47babe",
+      "size": 15187
+    },
+    "preservation": {
+      "path": "build/startup-diagnostics-20261129/failed-git-preflight-a/preservation.json",
+      "sha256": "704cdb723b3083e6b6d69682256f14761c9276166d8dcf23ddd98e53362bba2a",
+      "size": 824
+    },
+    "processes_launched": 0,
+    "reason": "Optional system Git lock reused a release-artifact single-link guard, but installed Git uses hard links",
+    "receipt": {
+      "path": "build/startup-diagnostics-20261129/failed-git-preflight-a/build-receipt.json",
+      "sha256": "7313e2c2f8fd2a1a04a685a0747a7873f3b75e30b536ef4bf27788b9ff301ab8",
+      "size": 1899
+    }
+  },
+  "schema": "dupez.startup-gpu-engineering-evidence.v1",
+  "scope": "Local GPU engineering artifact from the new startup-diagnostic code checkpoint; source/static-native inspection, imports/TLS maintenance and dashboard safety dry-run only.",
+  "security_release_approved": false,
+  "stages": [
+    {
+      "finished_at": "2026-11-29T22:50:49.295066+00:00",
+      "processes": [
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-root-head.log",
+            "sha256": "92b2038c291f79a79332bfdb22bc6afc901903d266fa87b4dbeac4e0aa3846ec",
+            "size": 41
+          },
+          "name": "build-git-root-head",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-clone.log",
+            "sha256": "e8275989043ba31470d43bffefc4592bfe58c5a050ebf3d59506f78bbc853e50",
+            "size": 1181
+          },
+          "name": "build-git-clone",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-detach.log",
+            "sha256": "632706192c83756b847ad2d0a1eab035af5b8110914c434821a32cb7e5c9fb66",
+            "size": 72
+          },
+          "name": "build-git-detach",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-archive.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "build-git-archive",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-head.log",
+            "sha256": "92b2038c291f79a79332bfdb22bc6afc901903d266fa87b4dbeac4e0aa3846ec",
+            "size": 41
+          },
+          "name": "build-git-head",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-clean.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "build-git-clean",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-files.log",
+            "sha256": "e3517dbc11b3047881833b6c7cae00e6a0e523bbd1b9e10c5a17d6d120ab0fbd",
+            "size": 53795
+          },
+          "name": "build-git-files",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/profile-preparation.log",
+            "sha256": "d9aeccf8f7b5a54088532acb06d534fd04d4a3ea5eed6b824fd6a6c9948b9906",
+            "size": 80
+          },
+          "name": "profile-preparation",
+          "timeout_seconds": 600
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-build.log",
+            "sha256": "6994c7acaafad3b2da52f647fb018cb7c8c64ee8bc0e89550cd24d08ad8b12c7",
+            "size": 19222
+          },
+          "name": "gpu-build",
+          "timeout_seconds": 600
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/build-git-clean-after.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "build-git-clean-after",
+          "timeout_seconds": 120
+        }
+      ],
+      "receipt": {
+        "path": "build/startup-diagnostics-20261129/build-receipt.json",
+        "sha256": "21163766de423458851fc949471530780024e28a316cfb68d84d64d75517d1e3",
+        "size": 11238
+      },
+      "stage": "build",
+      "started_at": "2026-11-29T22:47:26.337573+00:00",
+      "tracked_source_count": 1186,
+      "tracked_source_inventory_sha256": "06b7056814ce73e2a7a0d02b78592ade8b9d09d2164db83e843cc1ba995455a8",
+      "tracked_source_unchanged": true,
+      "trusted_git": {
+        "held_against_write_and_delete": false,
+        "observed_link_count": 2,
+        "origin": "trusted Program Files Git installation",
+        "pre_post_bytes_identical": true,
+        "sha256": "3cbd024d9d11ef08bd6a0cb5a973613c50825b4952bc6006f3f4222f436091e5",
+        "size": 46480
+      }
+    },
+    {
+      "finished_at": "2026-11-29T22:51:48.476760+00:00",
+      "processes": [
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/inspect-git-head.log",
+            "sha256": "92b2038c291f79a79332bfdb22bc6afc901903d266fa87b4dbeac4e0aa3846ec",
+            "size": 41
+          },
+          "name": "inspect-git-head",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/inspect-git-clean.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "inspect-git-clean",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/inspect-git-files.log",
+            "sha256": "e3517dbc11b3047881833b6c7cae00e6a0e523bbd1b9e10c5a17d6d120ab0fbd",
+            "size": 53795
+          },
+          "name": "inspect-git-files",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/source-archive.log",
+            "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+            "size": 4
+          },
+          "name": "source-archive",
+          "timeout_seconds": 180
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-native.log",
+            "sha256": "9a498e797597aede4a7ae12fdf063647221fbc864517c238ff6c918037626404",
+            "size": 89
+          },
+          "name": "gpu-native",
+          "timeout_seconds": 180
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-archive.log",
+            "sha256": "6e8ea1a1daac11b790a0690da43237d8a3a3e9ed37619c173ff9a1e8919796fe",
+            "size": 37
+          },
+          "name": "gpu-archive",
+          "timeout_seconds": 180
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/inspect-git-clean-after.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "inspect-git-clean-after",
+          "timeout_seconds": 120
+        }
+      ],
+      "receipt": {
+        "path": "build/startup-diagnostics-20261129/inspect-receipt.json",
+        "sha256": "28f686a422cce7c76c08dad7cf086a579467dbb3fd50fff4924918f6c96c62f6",
+        "size": 9366
+      },
+      "stage": "inspect",
+      "started_at": "2026-11-29T22:51:28.403327+00:00",
+      "tracked_source_count": 1186,
+      "tracked_source_inventory_sha256": "06b7056814ce73e2a7a0d02b78592ade8b9d09d2164db83e843cc1ba995455a8",
+      "tracked_source_unchanged": true,
+      "trusted_git": {
+        "held_against_write_and_delete": false,
+        "observed_link_count": 2,
+        "origin": "trusted Program Files Git installation",
+        "pre_post_bytes_identical": true,
+        "sha256": "3cbd024d9d11ef08bd6a0cb5a973613c50825b4952bc6006f3f4222f436091e5",
+        "size": 46480
+      }
+    },
+    {
+      "finished_at": "2026-11-29T22:52:54.167370+00:00",
+      "processes": [
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/runtime-git-head.log",
+            "sha256": "92b2038c291f79a79332bfdb22bc6afc901903d266fa87b4dbeac4e0aa3846ec",
+            "size": 41
+          },
+          "name": "runtime-git-head",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/runtime-git-clean.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "runtime-git-clean",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/runtime-git-files.log",
+            "sha256": "e3517dbc11b3047881833b6c7cae00e6a0e523bbd1b9e10c5a17d6d120ab0fbd",
+            "size": 53795
+          },
+          "name": "runtime-git-files",
+          "timeout_seconds": 120
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/source-preflight.log",
+            "sha256": "7bcbd4819eb2cf08659d6280442b36af83fd714b5a4a1183b6e028b3d89b6187",
+            "size": 488
+          },
+          "name": "source-preflight",
+          "timeout_seconds": 180
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-maintenance.log",
+            "sha256": "40a18b0b5d92e141ac45118a89c24b60f7c4248a735757187b5f9c571b3619e4",
+            "size": 1011
+          },
+          "name": "gpu-maintenance",
+          "timeout_seconds": 180
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-lifecycle.log",
+            "sha256": "a6af54ee8294f39d41b08ca98c85e94370261ab9d770f23da34d362afa220489",
+            "size": 229
+          },
+          "name": "gpu-lifecycle",
+          "timeout_seconds": 480
+        },
+        {
+          "cwd": "build/startup-diagnostics-20261129/runtime-checkout",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/gpu-evidence-consumer.log",
+            "sha256": "45a026d1a2965efee5a1761d397b29a2ffa64d62adfe7e3c54440e4d88d7c11a",
+            "size": 158
+          },
+          "name": "gpu-evidence-consumer",
+          "timeout_seconds": 60
+        },
+        {
+          "cwd": ".",
+          "exit_code": 0,
+          "log": {
+            "path": "build/startup-diagnostics-20261129/runtime-git-clean-after.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size": 0
+          },
+          "name": "runtime-git-clean-after",
+          "timeout_seconds": 120
+        }
+      ],
+      "receipt": {
+        "path": "build/startup-diagnostics-20261129/runtime-receipt.json",
+        "sha256": "5b140406636eaf26b8ae800f7d9cd27ff0fe1d1e7d310c3c3b0982acaa74e90d",
+        "size": 10200
+      },
+      "stage": "runtime",
+      "started_at": "2026-11-29T22:52:03.492806+00:00",
+      "tracked_source_count": 1186,
+      "tracked_source_inventory_sha256": "06b7056814ce73e2a7a0d02b78592ade8b9d09d2164db83e843cc1ba995455a8",
+      "tracked_source_unchanged": true,
+      "trusted_git": {
+        "held_against_write_and_delete": false,
+        "observed_link_count": 2,
+        "origin": "trusted Program Files Git installation",
+        "pre_post_bytes_identical": true,
+        "sha256": "3cbd024d9d11ef08bd6a0cb5a973613c50825b4952bc6006f3f4222f436091e5",
+        "size": 46480
+      }
+    }
+  ],
+  "status": "new-checkpoint-gpu-built-inspected-and-safety-dry-run-verified"
+}

@@ -1,0 +1,3412 @@
+{
+  "build": {
+    "artifacts": [
+      {
+        "path": "DupeZ-v5.8.0-source.zip",
+        "sha256": "81363cba90fe5bb078a6a18c8019ced7d92ccda816308a503420cabe0efa5a63",
+        "size": 25673998
+      },
+      {
+        "path": "runtime-checkout/build/runtime/DupeZ-GPU.exe",
+        "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+        "size": 57287945
+      },
+      {
+        "path": "runtime-checkout/build/runtime/DupeZ-Compat.exe",
+        "sha256": "dc95e62191031cf917ce03000ed8570e0cd147846479f16130bc06a2551003ac",
+        "size": 57289113
+      }
+    ],
+    "build_environment": "runtime-checkout/build/qt-profile/build-venv",
+    "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+    "qt_build_profile": "frozen-raster-no-qtnetwork"
+  },
+  "build_receipt": {
+    "path": "build/qt-native-followup-20261129/build-receipt.json",
+    "sha256": "1211885a22f85713180cc49734f3b52fa95c02ad17d7f852e05efbb58e84de45",
+    "size": 757
+  },
+  "canonical_component_inventory_changed": true,
+  "canonical_production_locks_changed": false,
+  "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+  "collector": {
+    "path": "build/qt-native-followup-20261129/collect_evidence.py",
+    "sha256": "2119d36861cb0111253fb6016cd8cb2e21b3bcbc380d1f2ca1dbe1a0b1e58ddc",
+    "size": 48027
+  },
+  "compat_runtime": {
+    "absent_reports": [
+      "build/qt-native-followup-20261129/runtime-checkout/build/runtime/compat-maintenance/maintenance-observation.json",
+      "build/qt-native-followup-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-compat.json",
+      "build/qt-native-followup-20261129/runtime-checkout/build/runtime/compat-runner-result.json",
+      "build/qt-native-followup-20261129/compat-consumer-hash-bound.log"
+    ],
+    "fresh_uac_attempt": false,
+    "prior_runtime_evidence_reused": false,
+    "runtime_tested": false,
+    "status": "pending-by-owner-instruction"
+  },
+  "complete_corresponding_source": false,
+  "coordinated_qt_candidate": {
+    "binding_version": "6.12.1",
+    "manifest": {
+      "path": "packaging/qt-raster-no-network-inputs.json",
+      "sha256": "5371b077d07336086513a7563a074d0fc505df027bd1f7699f764cca2ca41ff1",
+      "size": 10732
+    },
+    "native_compilation_performed": false,
+    "preparations": [
+      {
+        "origins": {
+          "corresponding_source_rebuild_proven": false,
+          "members": [
+            {
+              "archive_member": "bin/Qt6Core.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Core.dll",
+              "sha256": "3b803976495efa3f9e53b95d1dbdeec78504d6a6c9136665f119f8c6f37602a2",
+              "size": 10501944
+            },
+            {
+              "archive_member": "bin/Qt6Gui.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Gui.dll",
+              "sha256": "b78e2fd6e66abe4965cec8fe5d70b386aa5e54fc703b248176bc153d8b6c947f",
+              "size": 9795896
+            },
+            {
+              "archive_member": "bin/Qt6PrintSupport.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6PrintSupport.dll",
+              "sha256": "89d76863c01cf5ceff46fda9d4f13be648d29537d5bf5c95769926562afdbb19",
+              "size": 403768
+            },
+            {
+              "archive_member": "bin/Qt6Svg.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/bin/Qt6Svg.dll",
+              "sha256": "8fb5c2f56d3d181ebda9b46713cbfcd2391d283755644155db2bbbed4e6375b5",
+              "size": 609592
+            },
+            {
+              "archive_member": "bin/Qt6SvgWidgets.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/bin/Qt6SvgWidgets.dll",
+              "sha256": "b5a14612931068f6f62a6585a030bb5b6d80d23a0d3ac61f197a3cc859e3b93e",
+              "size": 59192
+            },
+            {
+              "archive_member": "bin/Qt6Test.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Test.dll",
+              "sha256": "70bfa0af5682c648c8b15acb137339a50edf681f891ff826055346b585dee25d",
+              "size": 384824
+            },
+            {
+              "archive_member": "bin/Qt6Widgets.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Widgets.dll",
+              "sha256": "6bad5cb160b00467e2e41f30312509bc148dae259cbf4d7050ed62464f899aa9",
+              "size": 6488376
+            },
+            {
+              "archive_member": "plugins/iconengines/qsvgicon.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/plugins/iconengines/qsvgicon.dll",
+              "sha256": "3bc33eed194f27889a75e9d17e3c3c52d48688fdac5ced0482d2948f1873b85d",
+              "size": 72504
+            },
+            {
+              "archive_member": "plugins/imageformats/qgif.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qgif.dll",
+              "sha256": "095227acd9df49577ba2e0822d6b71b04a5924868ed70c71554000a9d146b7b8",
+              "size": 45368
+            },
+            {
+              "archive_member": "plugins/imageformats/qicns.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qicns.dll",
+              "sha256": "3d05303687d2b5a58f8a7f34ea77766027b302148d93224d6afe0163eb0a9496",
+              "size": 56632
+            },
+            {
+              "archive_member": "plugins/imageformats/qico.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qico.dll",
+              "sha256": "22c206efc97130882ab364f8e9311913efa36edcfe56c301593f14edbf805a6f",
+              "size": 46392
+            },
+            {
+              "archive_member": "plugins/imageformats/qjpeg.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qjpeg.dll",
+              "sha256": "90ff30df6d7e5a074aad2640a6a368ed0ab1984640bd90fd2876b5a87a7f6a95",
+              "size": 592184
+            },
+            {
+              "archive_member": "plugins/imageformats/qsvg.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/plugins/imageformats/qsvg.dll",
+              "sha256": "5a62f7d1cc6bd439ecb76819d34997123be035d75468210930c90c19f362126b",
+              "size": 39736
+            },
+            {
+              "archive_member": "plugins/imageformats/qtga.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qtga.dll",
+              "sha256": "25358a16fc9edd3d884d5bae89a4c80fd1455a7bc2372c230e8782a7a298dda5",
+              "size": 38712
+            },
+            {
+              "archive_member": "plugins/imageformats/qtiff.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qtiff.dll",
+              "sha256": "62fa19df707ccdf1baa8659c51233e4666ec611b71742574fd534defc1ea4e59",
+              "size": 991544
+            },
+            {
+              "archive_member": "plugins/imageformats/qwbmp.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qwbmp.dll",
+              "sha256": "32eb1c81ce9e2e3b372fb1e1b71c9a1f75da58db2480306a96f11c8c4c7526b8",
+              "size": 36664
+            },
+            {
+              "archive_member": "plugins/imageformats/qwebp.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qwebp.dll",
+              "sha256": "d1201f19aa1681fe29a1cc273a4bbd26df75f9b51e5066f0b316c36fea5cc157",
+              "size": 565048
+            },
+            {
+              "archive_member": "plugins/platforms/qminimal.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qminimal.dll",
+              "sha256": "4afe3df996d24490c7136d53a7ad89acfeefabddf21b809b7f4586d76576fbce",
+              "size": 62264
+            },
+            {
+              "archive_member": "plugins/platforms/qoffscreen.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qoffscreen.dll",
+              "sha256": "64dc04fad8003397222a2deb6f2851fd3f6173cc3a3b8aa886475d851d25f3d2",
+              "size": 111416
+            },
+            {
+              "archive_member": "plugins/platforms/qwindows.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qwindows.dll",
+              "sha256": "e6c4a38afdee49baffd207ccd7001bd409141f2c61a3798720350630ae5400ee",
+              "size": 1004344
+            },
+            {
+              "archive_member": "plugins/styles/qmodernwindowsstyle.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/styles/qmodernwindowsstyle.dll",
+              "sha256": "e81cfe30cb66b36231c2dcb725e1ddfbe2934dba71510836c67d00a6a2ee730d",
+              "size": 240440
+            },
+            {
+              "archive_member": "translations/qtbase_ar.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ar.qm",
+              "sha256": "e03fe68d83201543698fd7fe267dd5dfc5bfd195147e74ff2f19ac3491401263",
+              "size": 160017
+            },
+            {
+              "archive_member": "translations/qtbase_bg.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_bg.qm",
+              "sha256": "e448ac9e3f16c29eb27af3012efe21052daa78fabfb34cd6dff2f69ee3bd3cdb",
+              "size": 165337
+            },
+            {
+              "archive_member": "translations/qtbase_ca.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ca.qm",
+              "sha256": "5298532fc52ffbc4e2c549f277151a61e741921c834286f7c04d3753677b6b04",
+              "size": 269007
+            },
+            {
+              "archive_member": "translations/qtbase_cs.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_cs.qm",
+              "sha256": "03028b42df5479270371e4c3bdc7df2f56cbbe6dda956a2864ac6f6415861fe8",
+              "size": 174701
+            },
+            {
+              "archive_member": "translations/qtbase_da.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_da.qm",
+              "sha256": "7d1e5ca3310b54d104c19bf2abd402b38e584e87039a70e153c4a9af74b25c22",
+              "size": 181387
+            },
+            {
+              "archive_member": "translations/qtbase_de.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_de.qm",
+              "sha256": "a1483bae0385c380edad72b818ce7c2f54ba617ba4c709b2a34a76886d5b5f3d",
+              "size": 224345
+            },
+            {
+              "archive_member": "translations/qtbase_en.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_en.qm",
+              "sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+              "size": 33
+            },
+            {
+              "archive_member": "translations/qtbase_es.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_es.qm",
+              "sha256": "7b64ba9e921234a38495410f431338af6a3e91982c92df33b2e466d421338152",
+              "size": 269055
+            },
+            {
+              "archive_member": "translations/qtbase_fa.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fa.qm",
+              "sha256": "f78e59b5bdd586181a999034ba418868ed17fe9c05707fb65e523f70e92253d2",
+              "size": 148156
+            },
+            {
+              "archive_member": "translations/qtbase_fi.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fi.qm",
+              "sha256": "e47fe13713e184d07fa4495dde0c589b0e8f562e91574a3558a9363443a4fa72",
+              "size": 179941
+            },
+            {
+              "archive_member": "translations/qtbase_fr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fr.qm",
+              "sha256": "314243a55c32679ad473fdfe48dc7d66e973ad0fc8bf2164480c58dddb50c1a7",
+              "size": 159463
+            },
+            {
+              "archive_member": "translations/qtbase_gd.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_gd.qm",
+              "sha256": "63b439dd44139aa3aed54c2ebe03fa9bc77f22c14ed8fba8eff2608445bb233d",
+              "size": 189580
+            },
+            {
+              "archive_member": "translations/qtbase_he.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_he.qm",
+              "sha256": "e1ebca16afe8994356f81ca007fbdb9ddf865842010fe908923d873b687cad3f",
+              "size": 138690
+            },
+            {
+              "archive_member": "translations/qtbase_hr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_hr.qm",
+              "sha256": "bb9eec9a9a652c1340dc75eb2e749be50df00f885b3d6900dfc76799c45b244d",
+              "size": 149711
+            },
+            {
+              "archive_member": "translations/qtbase_hu.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_hu.qm",
+              "sha256": "98463295539d769c8645a0b7fb95ad38454cfd0b14f36af485513f036ddbbbc6",
+              "size": 205885
+            },
+            {
+              "archive_member": "translations/qtbase_it.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_it.qm",
+              "sha256": "7808ed542a7833c4bd94ec8bdfbbca00bb4f2fe15979b9121ce3249323687300",
+              "size": 161166
+            },
+            {
+              "archive_member": "translations/qtbase_ja.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ja.qm",
+              "sha256": "2b9581c69b975f59be505b127cd3c19d403ef3d12e0e8386fb97238223e9c1df",
+              "size": 129913
+            },
+            {
+              "archive_member": "translations/qtbase_ka.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ka.qm",
+              "sha256": "e55e4b72fa620bebee5297ca59dfe2f49894a1e544f2b7485b1cfd8829289d6f",
+              "size": 201105
+            },
+            {
+              "archive_member": "translations/qtbase_kk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_kk.qm",
+              "sha256": "daea83490e02f54547078f4bd5bde2767f0746c0ffc6cad1ed5c6b8f49099511",
+              "size": 261008
+            },
+            {
+              "archive_member": "translations/qtbase_ko.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ko.qm",
+              "sha256": "0179ed1b136e1cb3f583351eaa2c545ba3d83a6ee3f82c32505926a1a5f5f183",
+              "size": 156799
+            },
+            {
+              "archive_member": "translations/qtbase_lg.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_lg.qm",
+              "sha256": "31c0cc4ce13b1d74fe0c19ed0b47638fb31e20c93ee08092533e884007aebfb5",
+              "size": 315764
+            },
+            {
+              "archive_member": "translations/qtbase_lv.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_lv.qm",
+              "sha256": "846e047573ae40c83671c3ba7f73e27efc24b98c82701da0df9973e574178bb2",
+              "size": 153608
+            },
+            {
+              "archive_member": "translations/qtbase_nl.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_nl.qm",
+              "sha256": "f61513bcdbb6ad800585f9437a95d018aab17fa12ee414aa31462ff279d8240e",
+              "size": 202861
+            },
+            {
+              "archive_member": "translations/qtbase_nn.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_nn.qm",
+              "sha256": "f9f2fb7c60e7fcb38bbd3c1314ef122145594265e20b0659ff00004baab13ac7",
+              "size": 196411
+            },
+            {
+              "archive_member": "translations/qtbase_pl.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_pl.qm",
+              "sha256": "3cf6b5c14d5eb0cf81e9af2066e66b3aa579a6b9b3c323ed670761f6254a8c54",
+              "size": 162962
+            },
+            {
+              "archive_member": "translations/qtbase_pt_BR.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_pt_BR.qm",
+              "sha256": "3475d61604b938d459949801a906dbd34a8ca824ade94120015d676e208da859",
+              "size": 290955
+            },
+            {
+              "archive_member": "translations/qtbase_ru.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ru.qm",
+              "sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b",
+              "size": 203767
+            },
+            {
+              "archive_member": "translations/qtbase_sk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_sk.qm",
+              "sha256": "d586ae2c314074cf398417fdecb40709d5478dfeb0a67c2fe60d509ee9b59ed7",
+              "size": 125763
+            },
+            {
+              "archive_member": "translations/qtbase_sv.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_sv.qm",
+              "sha256": "5a2178dd2c03cc4516697f1fb0049649c9ed53f5cde6b937786733dae06aeda8",
+              "size": 249963
+            },
+            {
+              "archive_member": "translations/qtbase_tr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_tr.qm",
+              "sha256": "353fdfd7165659a49212e7a25bf91c0a71588e52c836f7496640f26782414634",
+              "size": 248720
+            },
+            {
+              "archive_member": "translations/qtbase_uk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_uk.qm",
+              "sha256": "51b8ff55b37dc5907d637a8ddda12fbe816852b0244c74eb4f0fb84867a786e0",
+              "size": 158274
+            },
+            {
+              "archive_member": "translations/qtbase_zh_CN.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_zh_CN.qm",
+              "sha256": "0481a9b92a6f0578400e960a7d5ee70217a6a450eaf7f98b7d32b8dbd0d58616",
+              "size": 147222
+            },
+            {
+              "archive_member": "translations/qtbase_zh_TW.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_zh_TW.qm",
+              "sha256": "21012b2b427f8d09d31ce9cae582ca27955b478ca3dc2ec18a3068d808638c6a",
+              "size": 126185
+            },
+            {
+              "archive_member": "PyQt6/QtCore.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtCore.pyd",
+              "sha256": "5ab19c7d3c4bb76c2c0cb73838d01bad27d49c6200a220ed597c70a336581f98",
+              "size": 2779648
+            },
+            {
+              "archive_member": "PyQt6/QtGui.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtGui.pyd",
+              "sha256": "fa5e3f7cd005a7c96972cd0ac3ac82be57db76127c47f3ffe24c33a80d930b40",
+              "size": 2780160
+            },
+            {
+              "archive_member": "PyQt6/QtPrintSupport.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtPrintSupport.pyd",
+              "sha256": "1c936fc10b44a9b688bdccec55903c1f8baf73747e52aabdb13dbfab1db4ed25",
+              "size": 263680
+            },
+            {
+              "archive_member": "PyQt6/QtSvg.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtSvg.pyd",
+              "sha256": "0702766d7b90245ce3a24f07858c90f759c6f60855d9bfcac2e186e4db057136",
+              "size": 50688
+            },
+            {
+              "archive_member": "PyQt6/QtSvgWidgets.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtSvgWidgets.pyd",
+              "sha256": "896ad7f59a7dd9920c02cb11939d7ddf916e1971518113c41e79c6814dc6ebe3",
+              "size": 98304
+            },
+            {
+              "archive_member": "PyQt6/QtTest.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtTest.pyd",
+              "sha256": "e2dd78a9a34c1793a46e3637a61ef7414fbd6c076010da42e2069b3328b70f84",
+              "size": 68096
+            },
+            {
+              "archive_member": "PyQt6/QtWidgets.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtWidgets.pyd",
+              "sha256": "3e6438e4a776b377b8165982cb120d13cb9a8fb6f7d5a0a7cefccd4a47a51bdb",
+              "size": 5236224
+            }
+          ],
+          "native_count": 28,
+          "status": "exact-pinned-input-bytes",
+          "translation_count": 33,
+          "wheel": {
+            "sha256": "f97423543906d716ab9860fef856d2c899d59ca39787d0a90c084ae1f130e2ca",
+            "size": 19275925
+          }
+        },
+        "prepare_log": {
+          "path": "build/qt6121-candidate-20261124/prepare.log",
+          "sha256": "5b7aa677932cecaecd9115a6feb625e7c7c550eddefebe7dd1c41ff7ae1b732c",
+          "size": 896
+        },
+        "receipt": {
+          "path": "build/qt6121-candidate-20261124/preparation-receipt.json",
+          "sha256": "97aec70f465f8b365c3e9f975f20b060f868c1b5973461022b747e188387f375",
+          "size": 75233
+        },
+        "wheel": {
+          "path": "build/qt6121-candidate-20261124/wheel/PyQt6-6.12.1-6.12.1dupezrasternonet-cp310-abi3-win_amd64.whl",
+          "sha256": "f97423543906d716ab9860fef856d2c899d59ca39787d0a90c084ae1f130e2ca",
+          "size": 19275925
+        }
+      },
+      {
+        "origins": {
+          "corresponding_source_rebuild_proven": false,
+          "members": [
+            {
+              "archive_member": "bin/Qt6Core.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Core.dll",
+              "sha256": "3b803976495efa3f9e53b95d1dbdeec78504d6a6c9136665f119f8c6f37602a2",
+              "size": 10501944
+            },
+            {
+              "archive_member": "bin/Qt6Gui.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Gui.dll",
+              "sha256": "b78e2fd6e66abe4965cec8fe5d70b386aa5e54fc703b248176bc153d8b6c947f",
+              "size": 9795896
+            },
+            {
+              "archive_member": "bin/Qt6PrintSupport.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6PrintSupport.dll",
+              "sha256": "89d76863c01cf5ceff46fda9d4f13be648d29537d5bf5c95769926562afdbb19",
+              "size": 403768
+            },
+            {
+              "archive_member": "bin/Qt6Svg.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/bin/Qt6Svg.dll",
+              "sha256": "8fb5c2f56d3d181ebda9b46713cbfcd2391d283755644155db2bbbed4e6375b5",
+              "size": 609592
+            },
+            {
+              "archive_member": "bin/Qt6SvgWidgets.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/bin/Qt6SvgWidgets.dll",
+              "sha256": "b5a14612931068f6f62a6585a030bb5b6d80d23a0d3ac61f197a3cc859e3b93e",
+              "size": 59192
+            },
+            {
+              "archive_member": "bin/Qt6Test.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Test.dll",
+              "sha256": "70bfa0af5682c648c8b15acb137339a50edf681f891ff826055346b585dee25d",
+              "size": 384824
+            },
+            {
+              "archive_member": "bin/Qt6Widgets.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/bin/Qt6Widgets.dll",
+              "sha256": "6bad5cb160b00467e2e41f30312509bc148dae259cbf4d7050ed62464f899aa9",
+              "size": 6488376
+            },
+            {
+              "archive_member": "plugins/iconengines/qsvgicon.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/plugins/iconengines/qsvgicon.dll",
+              "sha256": "3bc33eed194f27889a75e9d17e3c3c52d48688fdac5ced0482d2948f1873b85d",
+              "size": 72504
+            },
+            {
+              "archive_member": "plugins/imageformats/qgif.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qgif.dll",
+              "sha256": "095227acd9df49577ba2e0822d6b71b04a5924868ed70c71554000a9d146b7b8",
+              "size": 45368
+            },
+            {
+              "archive_member": "plugins/imageformats/qicns.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qicns.dll",
+              "sha256": "3d05303687d2b5a58f8a7f34ea77766027b302148d93224d6afe0163eb0a9496",
+              "size": 56632
+            },
+            {
+              "archive_member": "plugins/imageformats/qico.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qico.dll",
+              "sha256": "22c206efc97130882ab364f8e9311913efa36edcfe56c301593f14edbf805a6f",
+              "size": 46392
+            },
+            {
+              "archive_member": "plugins/imageformats/qjpeg.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/imageformats/qjpeg.dll",
+              "sha256": "90ff30df6d7e5a074aad2640a6a368ed0ab1984640bd90fd2876b5a87a7f6a95",
+              "size": 592184
+            },
+            {
+              "archive_member": "plugins/imageformats/qsvg.dll",
+              "input_id": "qtsvg-binary",
+              "input_sha256": "a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739",
+              "path": "PyQt6/Qt6/plugins/imageformats/qsvg.dll",
+              "sha256": "5a62f7d1cc6bd439ecb76819d34997123be035d75468210930c90c19f362126b",
+              "size": 39736
+            },
+            {
+              "archive_member": "plugins/imageformats/qtga.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qtga.dll",
+              "sha256": "25358a16fc9edd3d884d5bae89a4c80fd1455a7bc2372c230e8782a7a298dda5",
+              "size": 38712
+            },
+            {
+              "archive_member": "plugins/imageformats/qtiff.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qtiff.dll",
+              "sha256": "62fa19df707ccdf1baa8659c51233e4666ec611b71742574fd534defc1ea4e59",
+              "size": 991544
+            },
+            {
+              "archive_member": "plugins/imageformats/qwbmp.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qwbmp.dll",
+              "sha256": "32eb1c81ce9e2e3b372fb1e1b71c9a1f75da58db2480306a96f11c8c4c7526b8",
+              "size": 36664
+            },
+            {
+              "archive_member": "plugins/imageformats/qwebp.dll",
+              "input_id": "qtimageformats-binary",
+              "input_sha256": "5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612",
+              "path": "PyQt6/Qt6/plugins/imageformats/qwebp.dll",
+              "sha256": "d1201f19aa1681fe29a1cc273a4bbd26df75f9b51e5066f0b316c36fea5cc157",
+              "size": 565048
+            },
+            {
+              "archive_member": "plugins/platforms/qminimal.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qminimal.dll",
+              "sha256": "4afe3df996d24490c7136d53a7ad89acfeefabddf21b809b7f4586d76576fbce",
+              "size": 62264
+            },
+            {
+              "archive_member": "plugins/platforms/qoffscreen.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qoffscreen.dll",
+              "sha256": "64dc04fad8003397222a2deb6f2851fd3f6173cc3a3b8aa886475d851d25f3d2",
+              "size": 111416
+            },
+            {
+              "archive_member": "plugins/platforms/qwindows.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/platforms/qwindows.dll",
+              "sha256": "e6c4a38afdee49baffd207ccd7001bd409141f2c61a3798720350630ae5400ee",
+              "size": 1004344
+            },
+            {
+              "archive_member": "plugins/styles/qmodernwindowsstyle.dll",
+              "input_id": "qtbase-binary",
+              "input_sha256": "7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e",
+              "path": "PyQt6/Qt6/plugins/styles/qmodernwindowsstyle.dll",
+              "sha256": "e81cfe30cb66b36231c2dcb725e1ddfbe2934dba71510836c67d00a6a2ee730d",
+              "size": 240440
+            },
+            {
+              "archive_member": "translations/qtbase_ar.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ar.qm",
+              "sha256": "e03fe68d83201543698fd7fe267dd5dfc5bfd195147e74ff2f19ac3491401263",
+              "size": 160017
+            },
+            {
+              "archive_member": "translations/qtbase_bg.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_bg.qm",
+              "sha256": "e448ac9e3f16c29eb27af3012efe21052daa78fabfb34cd6dff2f69ee3bd3cdb",
+              "size": 165337
+            },
+            {
+              "archive_member": "translations/qtbase_ca.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ca.qm",
+              "sha256": "5298532fc52ffbc4e2c549f277151a61e741921c834286f7c04d3753677b6b04",
+              "size": 269007
+            },
+            {
+              "archive_member": "translations/qtbase_cs.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_cs.qm",
+              "sha256": "03028b42df5479270371e4c3bdc7df2f56cbbe6dda956a2864ac6f6415861fe8",
+              "size": 174701
+            },
+            {
+              "archive_member": "translations/qtbase_da.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_da.qm",
+              "sha256": "7d1e5ca3310b54d104c19bf2abd402b38e584e87039a70e153c4a9af74b25c22",
+              "size": 181387
+            },
+            {
+              "archive_member": "translations/qtbase_de.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_de.qm",
+              "sha256": "a1483bae0385c380edad72b818ce7c2f54ba617ba4c709b2a34a76886d5b5f3d",
+              "size": 224345
+            },
+            {
+              "archive_member": "translations/qtbase_en.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_en.qm",
+              "sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf",
+              "size": 33
+            },
+            {
+              "archive_member": "translations/qtbase_es.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_es.qm",
+              "sha256": "7b64ba9e921234a38495410f431338af6a3e91982c92df33b2e466d421338152",
+              "size": 269055
+            },
+            {
+              "archive_member": "translations/qtbase_fa.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fa.qm",
+              "sha256": "f78e59b5bdd586181a999034ba418868ed17fe9c05707fb65e523f70e92253d2",
+              "size": 148156
+            },
+            {
+              "archive_member": "translations/qtbase_fi.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fi.qm",
+              "sha256": "e47fe13713e184d07fa4495dde0c589b0e8f562e91574a3558a9363443a4fa72",
+              "size": 179941
+            },
+            {
+              "archive_member": "translations/qtbase_fr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_fr.qm",
+              "sha256": "314243a55c32679ad473fdfe48dc7d66e973ad0fc8bf2164480c58dddb50c1a7",
+              "size": 159463
+            },
+            {
+              "archive_member": "translations/qtbase_gd.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_gd.qm",
+              "sha256": "63b439dd44139aa3aed54c2ebe03fa9bc77f22c14ed8fba8eff2608445bb233d",
+              "size": 189580
+            },
+            {
+              "archive_member": "translations/qtbase_he.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_he.qm",
+              "sha256": "e1ebca16afe8994356f81ca007fbdb9ddf865842010fe908923d873b687cad3f",
+              "size": 138690
+            },
+            {
+              "archive_member": "translations/qtbase_hr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_hr.qm",
+              "sha256": "bb9eec9a9a652c1340dc75eb2e749be50df00f885b3d6900dfc76799c45b244d",
+              "size": 149711
+            },
+            {
+              "archive_member": "translations/qtbase_hu.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_hu.qm",
+              "sha256": "98463295539d769c8645a0b7fb95ad38454cfd0b14f36af485513f036ddbbbc6",
+              "size": 205885
+            },
+            {
+              "archive_member": "translations/qtbase_it.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_it.qm",
+              "sha256": "7808ed542a7833c4bd94ec8bdfbbca00bb4f2fe15979b9121ce3249323687300",
+              "size": 161166
+            },
+            {
+              "archive_member": "translations/qtbase_ja.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ja.qm",
+              "sha256": "2b9581c69b975f59be505b127cd3c19d403ef3d12e0e8386fb97238223e9c1df",
+              "size": 129913
+            },
+            {
+              "archive_member": "translations/qtbase_ka.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ka.qm",
+              "sha256": "e55e4b72fa620bebee5297ca59dfe2f49894a1e544f2b7485b1cfd8829289d6f",
+              "size": 201105
+            },
+            {
+              "archive_member": "translations/qtbase_kk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_kk.qm",
+              "sha256": "daea83490e02f54547078f4bd5bde2767f0746c0ffc6cad1ed5c6b8f49099511",
+              "size": 261008
+            },
+            {
+              "archive_member": "translations/qtbase_ko.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ko.qm",
+              "sha256": "0179ed1b136e1cb3f583351eaa2c545ba3d83a6ee3f82c32505926a1a5f5f183",
+              "size": 156799
+            },
+            {
+              "archive_member": "translations/qtbase_lg.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_lg.qm",
+              "sha256": "31c0cc4ce13b1d74fe0c19ed0b47638fb31e20c93ee08092533e884007aebfb5",
+              "size": 315764
+            },
+            {
+              "archive_member": "translations/qtbase_lv.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_lv.qm",
+              "sha256": "846e047573ae40c83671c3ba7f73e27efc24b98c82701da0df9973e574178bb2",
+              "size": 153608
+            },
+            {
+              "archive_member": "translations/qtbase_nl.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_nl.qm",
+              "sha256": "f61513bcdbb6ad800585f9437a95d018aab17fa12ee414aa31462ff279d8240e",
+              "size": 202861
+            },
+            {
+              "archive_member": "translations/qtbase_nn.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_nn.qm",
+              "sha256": "f9f2fb7c60e7fcb38bbd3c1314ef122145594265e20b0659ff00004baab13ac7",
+              "size": 196411
+            },
+            {
+              "archive_member": "translations/qtbase_pl.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_pl.qm",
+              "sha256": "3cf6b5c14d5eb0cf81e9af2066e66b3aa579a6b9b3c323ed670761f6254a8c54",
+              "size": 162962
+            },
+            {
+              "archive_member": "translations/qtbase_pt_BR.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_pt_BR.qm",
+              "sha256": "3475d61604b938d459949801a906dbd34a8ca824ade94120015d676e208da859",
+              "size": 290955
+            },
+            {
+              "archive_member": "translations/qtbase_ru.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_ru.qm",
+              "sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b",
+              "size": 203767
+            },
+            {
+              "archive_member": "translations/qtbase_sk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_sk.qm",
+              "sha256": "d586ae2c314074cf398417fdecb40709d5478dfeb0a67c2fe60d509ee9b59ed7",
+              "size": 125763
+            },
+            {
+              "archive_member": "translations/qtbase_sv.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_sv.qm",
+              "sha256": "5a2178dd2c03cc4516697f1fb0049649c9ed53f5cde6b937786733dae06aeda8",
+              "size": 249963
+            },
+            {
+              "archive_member": "translations/qtbase_tr.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_tr.qm",
+              "sha256": "353fdfd7165659a49212e7a25bf91c0a71588e52c836f7496640f26782414634",
+              "size": 248720
+            },
+            {
+              "archive_member": "translations/qtbase_uk.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_uk.qm",
+              "sha256": "51b8ff55b37dc5907d637a8ddda12fbe816852b0244c74eb4f0fb84867a786e0",
+              "size": 158274
+            },
+            {
+              "archive_member": "translations/qtbase_zh_CN.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_zh_CN.qm",
+              "sha256": "0481a9b92a6f0578400e960a7d5ee70217a6a450eaf7f98b7d32b8dbd0d58616",
+              "size": 147222
+            },
+            {
+              "archive_member": "translations/qtbase_zh_TW.qm",
+              "input_id": "qttranslations-binary",
+              "input_sha256": "716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e",
+              "path": "PyQt6/Qt6/translations/qtbase_zh_TW.qm",
+              "sha256": "21012b2b427f8d09d31ce9cae582ca27955b478ca3dc2ec18a3068d808638c6a",
+              "size": 126185
+            },
+            {
+              "archive_member": "PyQt6/QtCore.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtCore.pyd",
+              "sha256": "5ab19c7d3c4bb76c2c0cb73838d01bad27d49c6200a220ed597c70a336581f98",
+              "size": 2779648
+            },
+            {
+              "archive_member": "PyQt6/QtGui.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtGui.pyd",
+              "sha256": "fa5e3f7cd005a7c96972cd0ac3ac82be57db76127c47f3ffe24c33a80d930b40",
+              "size": 2780160
+            },
+            {
+              "archive_member": "PyQt6/QtPrintSupport.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtPrintSupport.pyd",
+              "sha256": "1c936fc10b44a9b688bdccec55903c1f8baf73747e52aabdb13dbfab1db4ed25",
+              "size": 263680
+            },
+            {
+              "archive_member": "PyQt6/QtSvg.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtSvg.pyd",
+              "sha256": "0702766d7b90245ce3a24f07858c90f759c6f60855d9bfcac2e186e4db057136",
+              "size": 50688
+            },
+            {
+              "archive_member": "PyQt6/QtSvgWidgets.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtSvgWidgets.pyd",
+              "sha256": "896ad7f59a7dd9920c02cb11939d7ddf916e1971518113c41e79c6814dc6ebe3",
+              "size": 98304
+            },
+            {
+              "archive_member": "PyQt6/QtTest.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtTest.pyd",
+              "sha256": "e2dd78a9a34c1793a46e3637a61ef7414fbd6c076010da42e2069b3328b70f84",
+              "size": 68096
+            },
+            {
+              "archive_member": "PyQt6/QtWidgets.pyd",
+              "input_id": "pyqt6",
+              "input_sha256": "91c3a6a520f3e35e022bb7e05a6bf7d47d5b25eb0f0d6ca9c734c18d12d470ff",
+              "path": "PyQt6/QtWidgets.pyd",
+              "sha256": "3e6438e4a776b377b8165982cb120d13cb9a8fb6f7d5a0a7cefccd4a47a51bdb",
+              "size": 5236224
+            }
+          ],
+          "native_count": 28,
+          "status": "exact-pinned-input-bytes",
+          "translation_count": 33,
+          "wheel": {
+            "sha256": "f97423543906d716ab9860fef856d2c899d59ca39787d0a90c084ae1f130e2ca",
+            "size": 19275925
+          }
+        },
+        "prepare_log": {
+          "path": "build/qt6121-candidate-repeat-20261124/prepare.log",
+          "sha256": "26afdf48a8d8a2a5b2574f17c2c31fa572f8298d811ef030c33a217ac8bc989d",
+          "size": 931
+        },
+        "receipt": {
+          "path": "build/qt6121-candidate-repeat-20261124/preparation-receipt.json",
+          "sha256": "f9406657e51858c19bada829d0f70840b8685838da590c284ae653a8fed32b60",
+          "size": 75233
+        },
+        "wheel": {
+          "path": "build/qt6121-candidate-repeat-20261124/wheel/PyQt6-6.12.1-6.12.1dupezrasternonet-cp310-abi3-win_amd64.whl",
+          "sha256": "f97423543906d716ab9860fef856d2c899d59ca39787d0a90c084ae1f130e2ca",
+          "size": 19275925
+        }
+      }
+    ],
+    "qt_version": "6.12.1",
+    "repeated_wheel_bytes_identical": true,
+    "sip_version": "13.13.1"
+  },
+  "distribution_approved": false,
+  "exact_git_archive_match": true,
+  "fresh_profile_ui_tests": {
+    "observation": {
+      "artifacts": [
+        {
+          "path": "build/qt-native-followup-20261129/profile-ui-tests/pytest.log",
+          "sha256": "87ce72b31ddb463d9c4a34a242a7119637472f57a534d2bfcb4bac99de7e6982",
+          "size": 266
+        },
+        {
+          "path": "build/qt-native-followup-20261129/profile-ui-tests/junit.xml",
+          "sha256": "b6a21961b5ce8d8c04bdebd8bc7c1fead7c07d7bf5e97f45ed6e56c388c16844",
+          "size": 4785
+        },
+        {
+          "path": "build/qt-native-followup-20261129/profile-ui-tests/runtime-before.json",
+          "sha256": "c18c5189deeda746ac7452b0b07bada9bc1b81f23b5c926d4505a0d192b9cb4b",
+          "size": 3193
+        },
+        {
+          "path": "build/qt-native-followup-20261129/profile-ui-tests/runtime-after.json",
+          "sha256": "51889b58a124cce8c0f762914d6f4dfc7bd439a67d6fd77f7d228fd651f6062f",
+          "size": 4221
+        }
+      ],
+      "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+      "checkpoint_after": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+      "command": [
+        "<workspace>\\build\\qt-native-followup-20261129\\runtime-checkout\\build\\qt-profile\\build-venv\\Scripts\\python.exe",
+        "-I",
+        "<workspace>\\build\\qt-native-followup-20261129\\run_profile_ui.py",
+        "--checkpoint",
+        "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+        "--child"
+      ],
+      "compat_runtime_tested": false,
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "passed": 34,
+        "skipped": 0,
+        "tests": 34
+      },
+      "cwd": "build/qt-native-followup-20261129/runtime-checkout",
+      "environment_set": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "TEMP": "private workspace temp",
+        "TMP": "private workspace temp"
+      },
+      "error_type": null,
+      "exit_code": 0,
+      "finished_at": "2026-11-29T21:48:25.416786+00:00",
+      "input_pins": [
+        {
+          "path": "build/qt-native-followup-20261129/run_profile_ui.py",
+          "sha256": "e7f5deab0f9c85fe54ea9d759f3484b2e4b39e9e72f3f67d4b21006e31062435",
+          "size": 12111
+        },
+        {
+          "path": "scripts/native_rebuild/process.py",
+          "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+          "size": 11526
+        },
+        {
+          "path": "scripts/prepare_qt_candidate.py",
+          "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+          "size": 38588
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+          "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+          "size": 255200
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/pyvenv.cfg",
+          "sha256": "1d76515efed8c21ad0990191d1028b1e596afe1c3697b6db8b86623424121908",
+          "size": 481
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/engineering-profile.json",
+          "sha256": "703f81357804cd738da5c734c1b7c340c77921429e49761838316f1ff1322d46",
+          "size": 106312
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/installation-receipt.json",
+          "sha256": "f2abfa60afa195256ddf68382e9284417d3c0605386379364b32e2d9172a93d2",
+          "size": 215
+        },
+        {
+          "path": "build/qt-native-followup-20261129/build-receipt.json",
+          "sha256": "1211885a22f85713180cc49734f3b52fa95c02ad17d7f852e05efbb58e84de45",
+          "size": 757
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/requirements-test-locked.txt",
+          "sha256": "e034946067c34621e1199336de87c071ea3c1bc04d381cf9b5aec677d51dd740",
+          "size": 13127
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/tests/test_diagnostics_dialog.py",
+          "sha256": "2aab309c107d40724ea8526a96a7ddf7305941575eb99727b4153421e95ed66c",
+          "size": 8413
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/tests/test_diagnostics_async.py",
+          "sha256": "b1f8c067979f590c8fe7660223e900d93e9c2ea61e1eb09347dfceb302a8e5de",
+          "size": 7851
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/tests/test_dashboard_hotkeys.py",
+          "sha256": "fcfe98ea0fb9a4d2e64c8b0f230e5b4f20e6462189f54fcc6672a7afe8200298",
+          "size": 6466
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/app/core/diagnostics.py",
+          "sha256": "c0c06d69fb775aaf82eb7a266adbd146a244c5d8035ad003a4e94097a4f49b83",
+          "size": 27192
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/diagnostics_dialog.py",
+          "sha256": "a2ad4a30c1e2a89f180c43de63e50125bfbbe4d1e9524807ed9c9afac51ebc2c",
+          "size": 14209
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/dashboard.py",
+          "sha256": "155d59ac23d19594f1e23dafd028433b5dd115f80f981095a997411e192afcdc",
+          "size": 101052
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/hotkey.py",
+          "sha256": "f07cb40ba024a28e100ef27833c678b54eb868ac921b6cb0f83b8f5abca520a6",
+          "size": 13407
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/disruption_hotkeys.py",
+          "sha256": "c58607f5381977d27ff6a83c92a056cb52a5e67ec7cdbec83b391d8d38154215",
+          "size": 9565
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/tests/conftest.py",
+          "sha256": "9d960e68c47ec9647aec958fa640a4569b2ec947d446b7486f93df4b7e694747",
+          "size": 2911
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/pytest.ini",
+          "sha256": "a7cb1984d9e2a903e6e62ebe9879485a58bd26fa356afdc3fe3c8b6969369dac",
+          "size": 417
+        },
+        {
+          "path": "build/native-security-20261024/test-venv/Lib/site-packages/pytest/__init__.py",
+          "sha256": "7be7a1e2218dc59a19d1ad131e4abe21172a295087efc72898938248782e8766",
+          "size": 5582
+        },
+        {
+          "path": "build/native-security-20261024/test-venv/Lib/site-packages/_pytest/__init__.py",
+          "sha256": "e087512619d6e571b62a568990ec67e7f4c2f56790e6d5c3485eed6dbe2f12ca",
+          "size": 391
+        },
+        {
+          "path": "build/native-security-20261024/test-venv/Lib/site-packages/pytest-9.0.3.dist-info/METADATA",
+          "sha256": "c3966f28791686477bae35e518736d4cbea5b626d3a79011215854e2bc670207",
+          "size": 7556
+        },
+        {
+          "path": "build/native-security-20261024/test-venv/Lib/site-packages/pytest-9.0.3.dist-info/RECORD",
+          "sha256": "f498b203ce3ce591ff2d535e4907c3fad16d7280f284f7f42e9968493ac0a119",
+          "size": 10577
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/__init__.py",
+          "sha256": "d0ad1c90e6f06be229b23578fc0d7cf3899250db79ecf32f5b2ff5ee51a7211e",
+          "size": 1691
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtCore.pyd",
+          "sha256": "5ab19c7d3c4bb76c2c0cb73838d01bad27d49c6200a220ed597c70a336581f98",
+          "size": 2779648
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtGui.pyd",
+          "sha256": "fa5e3f7cd005a7c96972cd0ac3ac82be57db76127c47f3ffe24c33a80d930b40",
+          "size": 2780160
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtWidgets.pyd",
+          "sha256": "3e6438e4a776b377b8165982cb120d13cb9a8fb6f7d5a0a7cefccd4a47a51bdb",
+          "size": 5236224
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/Qt6/bin/Qt6Core.dll",
+          "sha256": "3b803976495efa3f9e53b95d1dbdeec78504d6a6c9136665f119f8c6f37602a2",
+          "size": 10501944
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/Qt6/bin/Qt6Gui.dll",
+          "sha256": "b78e2fd6e66abe4965cec8fe5d70b386aa5e54fc703b248176bc153d8b6c947f",
+          "size": 9795896
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/Qt6/bin/Qt6Widgets.dll",
+          "sha256": "6bad5cb160b00467e2e41f30312509bc148dae259cbf4d7050ed62464f899aa9",
+          "size": 6488376
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/Qt6/plugins/platforms/qoffscreen.dll",
+          "sha256": "64dc04fad8003397222a2deb6f2851fd3f6173cc3a3b8aa886475d851d25f3d2",
+          "size": 111416
+        }
+      ],
+      "inputs_unchanged": true,
+      "packet_effects_tested": false,
+      "pytest_package_source": "build/native-security-20261024/test-venv/Lib/site-packages",
+      "qt_package_source": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages",
+      "release_approved": false,
+      "runtime_after": {
+        "module_pins": {
+          "PyQt6": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/__init__.py",
+            "sha256": "d0ad1c90e6f06be229b23578fc0d7cf3899250db79ecf32f5b2ff5ee51a7211e",
+            "size": 1691
+          },
+          "PyQt6.QtCore": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtCore.pyd",
+            "sha256": "5ab19c7d3c4bb76c2c0cb73838d01bad27d49c6200a220ed597c70a336581f98",
+            "size": 2779648
+          },
+          "PyQt6.QtGui": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtGui.pyd",
+            "sha256": "fa5e3f7cd005a7c96972cd0ac3ac82be57db76127c47f3ffe24c33a80d930b40",
+            "size": 2780160
+          },
+          "PyQt6.QtWidgets": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtWidgets.pyd",
+            "sha256": "3e6438e4a776b377b8165982cb120d13cb9a8fb6f7d5a0a7cefccd4a47a51bdb",
+            "size": 5236224
+          },
+          "PyQt6.sip": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/sip.cp313-win_amd64.pyd",
+            "sha256": "8460f5445dff3af37ddc6dc2586ae9a655831171a33afe6d894a9f738fe52157",
+            "size": 111616
+          },
+          "_pytest": {
+            "path": "build/native-security-20261024/test-venv/Lib/site-packages/_pytest/__init__.py",
+            "sha256": "e087512619d6e571b62a568990ec67e7f4c2f56790e6d5c3485eed6dbe2f12ca",
+            "size": 391
+          },
+          "pytest": {
+            "path": "build/native-security-20261024/test-venv/Lib/site-packages/pytest/__init__.py",
+            "sha256": "7be7a1e2218dc59a19d1ad131e4abe21172a295087efc72898938248782e8766",
+            "size": 5582
+          }
+        },
+        "modules": {
+          "PyQt6": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/__init__.py",
+          "PyQt6.QtCore": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtCore.pyd",
+          "PyQt6.QtGui": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtGui.pyd",
+          "PyQt6.QtWidgets": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtWidgets.pyd",
+          "PyQt6.sip": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/sip.cp313-win_amd64.pyd",
+          "_pytest": "build/native-security-20261024/test-venv/Lib/site-packages/_pytest/__init__.py",
+          "pytest": "build/native-security-20261024/test-venv/Lib/site-packages/pytest/__init__.py"
+        },
+        "pyqt_version": "6.12.1",
+        "pytest_exit_code": 0,
+        "pytest_version": "9.0.3",
+        "python": {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+          "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+          "size": 255200
+        },
+        "python_version": "3.13.17",
+        "qt_version": "6.12.1",
+        "source_module_pins": {
+          "app.core.diagnostics": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/app/core/diagnostics.py",
+            "sha256": "c0c06d69fb775aaf82eb7a266adbd146a244c5d8035ad003a4e94097a4f49b83",
+            "size": 27192
+          },
+          "app.gui.dashboard": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/dashboard.py",
+            "sha256": "155d59ac23d19594f1e23dafd028433b5dd115f80f981095a997411e192afcdc",
+            "size": 101052
+          },
+          "app.gui.diagnostics_dialog": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/diagnostics_dialog.py",
+            "sha256": "a2ad4a30c1e2a89f180c43de63e50125bfbbe4d1e9524807ed9c9afac51ebc2c",
+            "size": 14209
+          },
+          "app.gui.disruption_hotkeys": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/app/gui/disruption_hotkeys.py",
+            "sha256": "c58607f5381977d27ff6a83c92a056cb52a5e67ec7cdbec83b391d8d38154215",
+            "size": 9565
+          }
+        },
+        "test_tool_versions": {
+          "pytest": "9.0.3",
+          "pytest-cov": "7.1.0"
+        }
+      },
+      "runtime_before": {
+        "module_pins": {
+          "PyQt6": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/__init__.py",
+            "sha256": "d0ad1c90e6f06be229b23578fc0d7cf3899250db79ecf32f5b2ff5ee51a7211e",
+            "size": 1691
+          },
+          "PyQt6.QtCore": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtCore.pyd",
+            "sha256": "5ab19c7d3c4bb76c2c0cb73838d01bad27d49c6200a220ed597c70a336581f98",
+            "size": 2779648
+          },
+          "PyQt6.QtGui": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtGui.pyd",
+            "sha256": "fa5e3f7cd005a7c96972cd0ac3ac82be57db76127c47f3ffe24c33a80d930b40",
+            "size": 2780160
+          },
+          "PyQt6.QtWidgets": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtWidgets.pyd",
+            "sha256": "3e6438e4a776b377b8165982cb120d13cb9a8fb6f7d5a0a7cefccd4a47a51bdb",
+            "size": 5236224
+          },
+          "PyQt6.sip": {
+            "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/sip.cp313-win_amd64.pyd",
+            "sha256": "8460f5445dff3af37ddc6dc2586ae9a655831171a33afe6d894a9f738fe52157",
+            "size": 111616
+          },
+          "_pytest": {
+            "path": "build/native-security-20261024/test-venv/Lib/site-packages/_pytest/__init__.py",
+            "sha256": "e087512619d6e571b62a568990ec67e7f4c2f56790e6d5c3485eed6dbe2f12ca",
+            "size": 391
+          },
+          "pytest": {
+            "path": "build/native-security-20261024/test-venv/Lib/site-packages/pytest/__init__.py",
+            "sha256": "7be7a1e2218dc59a19d1ad131e4abe21172a295087efc72898938248782e8766",
+            "size": 5582
+          }
+        },
+        "modules": {
+          "PyQt6": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/__init__.py",
+          "PyQt6.QtCore": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtCore.pyd",
+          "PyQt6.QtGui": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtGui.pyd",
+          "PyQt6.QtWidgets": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/QtWidgets.pyd",
+          "PyQt6.sip": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyQt6/sip.cp313-win_amd64.pyd",
+          "_pytest": "build/native-security-20261024/test-venv/Lib/site-packages/_pytest/__init__.py",
+          "pytest": "build/native-security-20261024/test-venv/Lib/site-packages/pytest/__init__.py"
+        },
+        "pyqt_version": "6.12.1",
+        "pytest_version": "9.0.3",
+        "python": {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+          "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+          "size": 255200
+        },
+        "python_version": "3.13.17",
+        "qt_version": "6.12.1",
+        "test_tool_versions": {
+          "pytest": "9.0.3",
+          "pytest-cov": "7.1.0"
+        }
+      },
+      "schema": "dupez.qt6121-profile-ui-regression.v1",
+      "scope": "Supplementary source UI regressions with fresh profile Qt and appended existing test tools; no dependency installation",
+      "source_unchanged": true,
+      "started_at": "2026-11-29T21:48:19.488970+00:00",
+      "test_files": [
+        "tests/test_diagnostics_dialog.py",
+        "tests/test_diagnostics_async.py",
+        "tests/test_dashboard_hotkeys.py"
+      ],
+      "timeout_seconds": 300,
+      "verified": true
+    },
+    "receipt": {
+      "path": "build/qt-native-followup-20261129/profile-ui-receipt.json",
+      "sha256": "d050512cd053a89d2c55f6bb4ce7960040506039941a971a5304682fc5b11df2",
+      "size": 17282
+    },
+    "scope": "Supplementary source UI tests using the fresh Qt6.12.1 profile; not live packet or Compat testing."
+  },
+  "frozen_artifacts": {
+    "compat": {
+      "archive_preflight": {
+        "path": "build/qt-native-followup-20261129/compat-archive.log",
+        "sha256": "6e8ea1a1daac11b790a0690da43237d8a3a3e9ed37619c173ff9a1e8919796fe",
+        "size": 37
+      },
+      "artifact": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-Compat.exe",
+        "sha256": "dc95e62191031cf917ce03000ed8570e0cd147846479f16130bc06a2551003ac",
+        "size": 57289113
+      },
+      "manifest": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/clean-compat/dupez_compat/native-binaries.json",
+        "sha256": "e1e21943daff3b63799e682d47328da0c55b251433e2732c5c8d1158966ec88d",
+        "size": 47006
+      },
+      "observation": {
+        "artifact": {
+          "name": "DupeZ-Compat.exe",
+          "sha256": "dc95e62191031cf917ce03000ed8570e0cd147846479f16130bc06a2551003ac",
+          "size": 57289113
+        },
+        "collection_manifest": {
+          "sha256": "e1e21943daff3b63799e682d47328da0c55b251433e2732c5c8d1158966ec88d",
+          "size": 47006
+        },
+        "disposition": "offline-local-byte-observation-not-release-approval",
+        "limitations": [
+          "No executable, renderer, socket, or packet engine was launched.",
+          "Caller-supplied local build/source inputs are not independently authenticated.",
+          "The PyInstaller reader is intended for these local builds, not bounded hostile-archive parsing.",
+          "Managed snapshot bytes are checked against source pins; deleted snapshot origins cannot be revisited.",
+          "No arbitrary DLL ABI, vulnerability freedom, complete source, license, or release approval is asserted."
+        ],
+        "managed_source_provenance_sha256": "577b464f4b92ab4f3867fc956e827d17a95ff3cea4cb1d3ce881d59be292e390",
+        "msvc_redist_manifest_sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+        "msvc_redist_package_sha256": "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+        "msvc_runtime_origin_policy": "private-pinned-stage",
+        "msvc_stage_receipt_sha256": "16b99fabc31042036b04deb3f3e9347e15dfd446417756a7e6f51a7f1ff22c42",
+        "msvc_upstream_receipt_sha256": "30217a7920995ff47e78edcc67972a15c07323892aba771874541de5717ec584",
+        "native_entry_count": 114,
+        "native_inventory_sha256": "5d89757502f43084dd917f9668e33b51b35e20fc9242f08d96a1f04a1affd786",
+        "origin_counts": {
+          "locked-build-venv": 83,
+          "managed-native": 4,
+          "pinned-msvc-redist": 3,
+          "verified-base-python": 24
+        },
+        "qt_build_profile": "frozen-raster-no-qtnetwork",
+        "qt_tls_policy": "qt-network-excluded",
+        "release_data_sha256": "f4ea4b72ad43484b94a7a005bcb61abfcaffd693f0292dc188e02293c67d9271",
+        "schema": "dupez.native-build-observation.v1"
+      },
+      "report": {
+        "path": "build/qt-native-followup-20261129/compat-native.json",
+        "sha256": "dc4479c1b9e3f367f9cc58bc88aaf44cd96b37243c8639090a30717bb5310a6c",
+        "size": 1932
+      }
+    },
+    "gpu": {
+      "archive_preflight": {
+        "path": "build/qt-native-followup-20261129/gpu-archive.log",
+        "sha256": "6e8ea1a1daac11b790a0690da43237d8a3a3e9ed37619c173ff9a1e8919796fe",
+        "size": 37
+      },
+      "artifact": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+        "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+        "size": 57287945
+      },
+      "manifest": {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/clean-gpu/dupez_gpu/native-binaries.json",
+        "sha256": "8a28182615d346e939093f9fee692494765bc13544ba7903d3b4af2154063901",
+        "size": 47006
+      },
+      "observation": {
+        "artifact": {
+          "name": "DupeZ-GPU.exe",
+          "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+          "size": 57287945
+        },
+        "collection_manifest": {
+          "sha256": "8a28182615d346e939093f9fee692494765bc13544ba7903d3b4af2154063901",
+          "size": 47006
+        },
+        "disposition": "offline-local-byte-observation-not-release-approval",
+        "limitations": [
+          "No executable, renderer, socket, or packet engine was launched.",
+          "Caller-supplied local build/source inputs are not independently authenticated.",
+          "The PyInstaller reader is intended for these local builds, not bounded hostile-archive parsing.",
+          "Managed snapshot bytes are checked against source pins; deleted snapshot origins cannot be revisited.",
+          "No arbitrary DLL ABI, vulnerability freedom, complete source, license, or release approval is asserted."
+        ],
+        "managed_source_provenance_sha256": "577b464f4b92ab4f3867fc956e827d17a95ff3cea4cb1d3ce881d59be292e390",
+        "msvc_redist_manifest_sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+        "msvc_redist_package_sha256": "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+        "msvc_runtime_origin_policy": "private-pinned-stage",
+        "msvc_stage_receipt_sha256": "16b99fabc31042036b04deb3f3e9347e15dfd446417756a7e6f51a7f1ff22c42",
+        "msvc_upstream_receipt_sha256": "30217a7920995ff47e78edcc67972a15c07323892aba771874541de5717ec584",
+        "native_entry_count": 114,
+        "native_inventory_sha256": "5d89757502f43084dd917f9668e33b51b35e20fc9242f08d96a1f04a1affd786",
+        "origin_counts": {
+          "locked-build-venv": 83,
+          "managed-native": 4,
+          "pinned-msvc-redist": 3,
+          "verified-base-python": 24
+        },
+        "qt_build_profile": "frozen-raster-no-qtnetwork",
+        "qt_tls_policy": "qt-network-excluded",
+        "release_data_sha256": "f4ea4b72ad43484b94a7a005bcb61abfcaffd693f0292dc188e02293c67d9271",
+        "schema": "dupez.native-build-observation.v1"
+      },
+      "report": {
+        "path": "build/qt-native-followup-20261129/gpu-native.json",
+        "sha256": "c44ce98f67ba80717ec8e3589df94530b7a3a72d6f0508a3f93510ab0ca320c6",
+        "size": 1929
+      }
+    }
+  },
+  "full_source_tests": {
+    "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+    "child_environment_names_removed": [
+      "GIT_CONFIG_COUNT",
+      "GIT_CONFIG_KEY_0",
+      "GIT_CONFIG_KEY_1",
+      "GIT_CONFIG_KEY_2",
+      "GIT_CONFIG_KEY_3",
+      "GIT_CONFIG_KEY_4",
+      "GIT_CONFIG_KEY_5",
+      "GIT_CONFIG_KEY_6",
+      "GIT_CONFIG_KEY_7",
+      "GIT_CONFIG_KEY_8",
+      "GIT_CONFIG_KEY_9",
+      "GIT_CONFIG_VALUE_0",
+      "GIT_CONFIG_VALUE_1",
+      "GIT_CONFIG_VALUE_2",
+      "GIT_CONFIG_VALUE_3",
+      "GIT_CONFIG_VALUE_4",
+      "GIT_CONFIG_VALUE_5",
+      "GIT_CONFIG_VALUE_6",
+      "GIT_CONFIG_VALUE_7",
+      "GIT_CONFIG_VALUE_8",
+      "GIT_CONFIG_VALUE_9"
+    ],
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "passed": 4367,
+      "skipped": 10,
+      "tests": 4377
+    },
+    "input_pins": [
+      {
+        "path": "build/qt-native-followup-20261129/run_full_tests_clean.py",
+        "sha256": "731d2f0b0e036d5e0b482edf318f0a869f7cbbc4f6dd9ef29c72e1a9b805214d",
+        "size": 8488
+      },
+      {
+        "path": "scripts/native_rebuild/process.py",
+        "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+        "size": 11526
+      },
+      {
+        "path": "packaging/requirements-build-locked.txt",
+        "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc",
+        "size": 2733
+      },
+      {
+        "path": "requirements-test-locked.txt",
+        "sha256": "e034946067c34621e1199336de87c071ea3c1bc04d381cf9b5aec677d51dd740",
+        "size": 13127
+      },
+      {
+        "path": "build/qt-nonetwork-tests-20261109/wheelhouse/pefile-2024.8.26-py3-none-any.whl",
+        "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+        "size": 74766
+      }
+    ],
+    "installed_pytest_plugins": [
+      {
+        "distribution": "pytest-cov",
+        "entry_point": "pytest_cov",
+        "import_target": "pytest_cov.plugin",
+        "version": "7.1.0"
+      }
+    ],
+    "installed_pytest_plugins_unchanged": true,
+    "junit": {
+      "path": "build/qt-native-followup-20261129/full-source-tests-clean/junit.xml",
+      "sha256": "09e4edd665894db2c7762890e68045311445ca591e829c4b396ca071b68b4501",
+      "size": 627436
+    },
+    "log": {
+      "path": "build/qt-native-followup-20261129/full-source-tests-clean/pytest.log",
+      "sha256": "dc9232779fc59eb1bacf5d4cc2281ed85edb3c344b8c3824b96df9c0d393ae87",
+      "size": 7282
+    },
+    "pytest_version": "9.0.3",
+    "python_version": "3.13.17",
+    "receipt": {
+      "path": "build/qt-native-followup-20261129/full-source-tests-clean/receipt.json",
+      "sha256": "fb1eb11ba997e476924fdbcd800b4fcf7c8791e7d7827a1a38d295fed16c99ba",
+      "size": 3974
+    },
+    "runner_is_admin": false,
+    "skip_identity_baseline": {
+      "path": "packaging/license-evidence/msvc-private-stage-2026-11-24.json",
+      "sha256": "4dcca1aa66dcdd524bb6d4d97ee7ed6c5d312357095239f8f43bc172282eadc1",
+      "size": 43462
+    },
+    "skipped_test_ids": [
+      "tests.test_clumsy_full_controls_hardware::test_every_clumsy_control_runs_on_one_owned_private_target",
+      "tests.test_clumsy_hidden_window_hardware::test_owned_clumsy_is_hidden_until_authenticated_diagnostic_restore",
+      "tests.test_direct_clumsy_event_hardware::test_explicit_direct_clumsy_event_runs_and_releases_cleanly",
+      "tests.test_hardware_diagnostics_redaction::test_redact_diagnostics_rejects_symlink_root",
+      "tests.test_hardware_diagnostics_redaction::test_redact_diagnostics_rejects_symlinks_in_source_tree[False]",
+      "tests.test_hardware_diagnostics_redaction::test_redact_diagnostics_rejects_symlinks_in_source_tree[True]",
+      "tests.test_hardware_smoketest::test_bundled_clumsy_gui_automation_starts_verified",
+      "tests.test_hardware_smoketest::test_each_advertised_module_receives_hardware_traffic",
+      "tests.test_hardware_smoketest::test_scan_then_lag_then_stop_pipeline",
+      "tests.test_release_data::test_prepare_rejects_real_symlink_escape_when_supported"
+    ],
+    "tracked_source_unchanged": true
+  },
+  "gpu_runtime": {
+    "consumer_execution": {
+      "actual_powershell_version": "5.1.26100.9818",
+      "application_executed": false,
+      "argv": [
+        "<system>/WindowsPowerShell/v1.0/powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<workspace>/build/qt-native-followup-20261129/check-gpu-evidence-dotnet.ps1",
+        "-EvidencePath",
+        "<workspace>/build/qt-native-followup-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-gpu.json",
+        "-ContractPath",
+        "<workspace>/build/qt-native-followup-20261129/runtime-checkout/scripts/frozen_runtime_evidence_contract.ps1",
+        "-ExpectedArtifactHash",
+        "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+        "-ExpectedCheckpoint",
+        "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+        "-ExpectedEvidenceHash",
+        "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567"
+      ],
+      "argv_semantics": "<workspace> is the workspace root; <system> is the Windows system directory; all other arguments are literal",
+      "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+      "compat_runtime_tested": false,
+      "cwd": "build/qt-native-followup-20261129/runtime-checkout",
+      "environment": "closed system-only environment with private workspace profile/temp and system PowerShell modules",
+      "error_type": null,
+      "exit_code": 0,
+      "expected_artifact_sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+      "expected_evidence_sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+      "finished_at": "2026-11-29T21:48:06.056217+00:00",
+      "input_pins": [
+        {
+          "path": "build/qt-native-followup-20261129/verify_gpu_consumer_dotnet.py",
+          "sha256": "4a329028a1e38d8f8fcab31231a8216958bfeef2ec29893b668784358632c2b4",
+          "size": 8651
+        },
+        {
+          "path": "build/qt-native-followup-20261129/check-gpu-evidence-dotnet.ps1",
+          "sha256": "a385a47987a685727a450c053194e2cb8e7a6e552e1b82ccd159a70ad2140ebd",
+          "size": 1760
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+          "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+          "size": 57287945
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-gpu.json",
+          "sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+          "size": 2713
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/scripts/frozen_runtime_evidence_contract.ps1",
+          "sha256": "805f5b5dbdcb7017f910edb009779a3fa46dcb9f7212cc0a12bdcd417a5411d5",
+          "size": 10523
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+          "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+          "size": 255200
+        },
+        {
+          "path": "build/qt-native-followup-20261129/build-receipt.json",
+          "sha256": "1211885a22f85713180cc49734f3b52fa95c02ad17d7f852e05efbb58e84de45",
+          "size": 757
+        },
+        {
+          "path": "build/qt-native-followup-20261129/check-gpu-evidence.ps1",
+          "sha256": "d16f26286c2ac9444705a36728edc3985715474738eac7363ef865882187d75a",
+          "size": 939
+        },
+        {
+          "path": "build/qt-native-followup-20261129/gpu-consumer-hash-bound.log",
+          "sha256": "fd6961aeef01ff2556890b8b2e16b42b22a6c98f5c8a1deb7db3a5b1a7971978",
+          "size": 709
+        },
+        {
+          "path": "build/qt-native-followup-20261129/verify_gpu_runtime.py",
+          "sha256": "6f08bde3690ec17ca80f220ce3da9a1c8bc039c48d8bf9a516f4192d67467611",
+          "size": 2831
+        },
+        {
+          "path": "scripts/native_rebuild/common.py",
+          "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af",
+          "size": 8387
+        },
+        {
+          "path": "scripts/native_rebuild/process.py",
+          "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+          "size": 11526
+        },
+        {
+          "path": "scripts/prepare_qt_candidate.py",
+          "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+          "size": 38588
+        }
+      ],
+      "input_pins_after": [
+        {
+          "path": "build/qt-native-followup-20261129/verify_gpu_consumer_dotnet.py",
+          "sha256": "4a329028a1e38d8f8fcab31231a8216958bfeef2ec29893b668784358632c2b4",
+          "size": 8651
+        },
+        {
+          "path": "build/qt-native-followup-20261129/check-gpu-evidence-dotnet.ps1",
+          "sha256": "a385a47987a685727a450c053194e2cb8e7a6e552e1b82ccd159a70ad2140ebd",
+          "size": 1760
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+          "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+          "size": 57287945
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-gpu.json",
+          "sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+          "size": 2713
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/scripts/frozen_runtime_evidence_contract.ps1",
+          "sha256": "805f5b5dbdcb7017f910edb009779a3fa46dcb9f7212cc0a12bdcd417a5411d5",
+          "size": 10523
+        },
+        {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+          "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+          "size": 255200
+        },
+        {
+          "path": "build/qt-native-followup-20261129/build-receipt.json",
+          "sha256": "1211885a22f85713180cc49734f3b52fa95c02ad17d7f852e05efbb58e84de45",
+          "size": 757
+        },
+        {
+          "path": "build/qt-native-followup-20261129/check-gpu-evidence.ps1",
+          "sha256": "d16f26286c2ac9444705a36728edc3985715474738eac7363ef865882187d75a",
+          "size": 939
+        },
+        {
+          "path": "build/qt-native-followup-20261129/gpu-consumer-hash-bound.log",
+          "sha256": "fd6961aeef01ff2556890b8b2e16b42b22a6c98f5c8a1deb7db3a5b1a7971978",
+          "size": 709
+        },
+        {
+          "path": "build/qt-native-followup-20261129/verify_gpu_runtime.py",
+          "sha256": "6f08bde3690ec17ca80f220ce3da9a1c8bc039c48d8bf9a516f4192d67467611",
+          "size": 2831
+        },
+        {
+          "path": "scripts/native_rebuild/common.py",
+          "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af",
+          "size": 8387
+        },
+        {
+          "path": "scripts/native_rebuild/process.py",
+          "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+          "size": 11526
+        },
+        {
+          "path": "scripts/prepare_qt_candidate.py",
+          "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+          "size": 38588
+        }
+      ],
+      "inputs_unchanged": true,
+      "lifecycle_rerun": false,
+      "log": {
+        "path": "build/qt-native-followup-20261129/gpu-consumer-dotnet-hash-bound.log",
+        "sha256": "09769bcf354dedc90fc81b22dc6a37526e64b57fa4aa1d6b07e3d1323b257f7a",
+        "size": 158
+      },
+      "packet_effects_tested": false,
+      "prior_failure": {
+        "helper": {
+          "path": "build/qt-native-followup-20261129/check-gpu-evidence.ps1",
+          "sha256": "d16f26286c2ac9444705a36728edc3985715474738eac7363ef865882187d75a",
+          "size": 939
+        },
+        "log": {
+          "path": "build/qt-native-followup-20261129/gpu-consumer-hash-bound.log",
+          "sha256": "fd6961aeef01ff2556890b8b2e16b42b22a6c98f5c8a1deb7db3a5b1a7971978",
+          "size": 709
+        },
+        "reason": "Get-FileHash CommandNotFoundException after successful contract validation"
+      },
+      "process_ownership": {
+        "active_processes_after_cleanup": 0,
+        "inherited_handles": "log-only",
+        "job_assigned_before_resume": true,
+        "launch_suspended": true
+      },
+      "release_approved": false,
+      "returned_evidence_sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+      "schema": "dupez.gpu-evidence-dotnet-consumer.v1",
+      "started_at": "2026-11-29T21:48:01.948683+00:00",
+      "timeout_seconds": 60,
+      "verified": true
+    },
+    "consumer_log": {
+      "path": "build/qt-native-followup-20261129/gpu-consumer-dotnet-hash-bound.log",
+      "sha256": "09769bcf354dedc90fc81b22dc6a37526e64b57fa4aa1d6b07e3d1323b257f7a",
+      "size": 158
+    },
+    "consumer_receipt": {
+      "path": "build/qt-native-followup-20261129/gpu-consumer-dotnet-receipt.json",
+      "sha256": "f05f2a8dac33350ed6d4d3961a25f63223fa664ace3e0be884b10e75a6232ab9",
+      "size": 8167
+    },
+    "consumer_validated_evidence_sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+    "lifecycle": {
+      "commit": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+      "cycles_per_profile": 1,
+      "executable": "DupeZ-GPU.exe",
+      "executable_sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+      "generated_at_utc": "2026-11-29T21:45:12Z",
+      "network_validation_mode": "production-safety-dry-run",
+      "runs": [
+        {
+          "architecture_observed": "Architecture: split | Admin: False",
+          "clean_exit": true,
+          "commit": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+          "crash_files": [],
+          "cycle": 1,
+          "executable": "DupeZ-GPU.exe",
+          "executable_sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+          "exit_code": 0,
+          "launched_from_admin": false,
+          "map_result": "Map: dashboard view active with manual approved URL",
+          "network_validation_mode": "production-safety-dry-run",
+          "process_names_observed": [
+            "DupeZ-GPU.exe"
+          ],
+          "profile": "normal",
+          "source_fingerprint": "53d52a51d8191b6340291cb3bd27a7c5a4591caf878e6aea07fce65000592966",
+          "source_state": "clean",
+          "started_at_utc": "2026-11-29T21:44:13Z",
+          "startup_duration_ms": 13008,
+          "validation_session_id": "d53dc4dd-dd52-4a15-bdc0-f8b35792260b",
+          "variant": "GPU",
+          "webengine_helper_observed": false,
+          "working_set_bytes": 140808192
+        },
+        {
+          "architecture_observed": "Architecture: split | Admin: False",
+          "clean_exit": true,
+          "commit": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+          "crash_files": [],
+          "cycle": 1,
+          "executable": "DupeZ-GPU.exe",
+          "executable_sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+          "exit_code": 0,
+          "launched_from_admin": false,
+          "map_result": "Map: dashboard view active with manual approved URL",
+          "network_validation_mode": "production-safety-dry-run",
+          "process_names_observed": [
+            "DupeZ-GPU.exe"
+          ],
+          "profile": "forced-low-resource",
+          "source_fingerprint": "53d52a51d8191b6340291cb3bd27a7c5a4591caf878e6aea07fce65000592966",
+          "source_state": "clean",
+          "started_at_utc": "2026-11-29T21:44:34Z",
+          "startup_duration_ms": 26335,
+          "validation_session_id": "d53dc4dd-dd52-4a15-bdc0-f8b35792260b",
+          "variant": "GPU",
+          "webengine_helper_observed": false,
+          "working_set_bytes": 139116544
+        }
+      ],
+      "schema": "dupez.frozen-runtime-validation.v4",
+      "source_fingerprint": "53d52a51d8191b6340291cb3bd27a7c5a4591caf878e6aea07fce65000592966",
+      "source_state": "clean",
+      "validation_host": {
+        "administrator": false,
+        "python": "3.13.17"
+      },
+      "validation_session_id": "d53dc4dd-dd52-4a15-bdc0-f8b35792260b",
+      "variant": "GPU"
+    },
+    "lifecycle_report": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/frozen-runtime-evidence-gpu.json",
+      "sha256": "339f21139ca1267576939b41a34d07bc7e36847afec113b342e5a773af21c567",
+      "size": 2713
+    },
+    "maintenance": {
+      "artifact": {
+        "name": "DupeZ-GPU.exe",
+        "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+        "size": 57287945
+      },
+      "checks": [
+        {
+          "check": "runtime-imports",
+          "exit_code": 0,
+          "observed_processes": 2,
+          "observed_processes_exited": true,
+          "report": {
+            "check": "runtime-imports",
+            "ok": true
+          },
+          "report_sha256": "5c76cb9b688a6a008bda6c1ef2196e7cbd81f651d7563567802f516b78a88179"
+        },
+        {
+          "check": "native-tls",
+          "exit_code": 0,
+          "observed_processes": 2,
+          "observed_processes_exited": true,
+          "report": {
+            "backend": "python-ssl",
+            "check": "native-tls",
+            "check_hostname": true,
+            "ok": true,
+            "qt_network": "excluded",
+            "verify_mode": "CERT_REQUIRED"
+          },
+          "report_sha256": "6581b72cfc1cd84f88d3c0b7bc20327a10f115372d8bccdfd53056ca9efedd4d"
+        }
+      ],
+      "dashboard_tested": false,
+      "network_tested": false,
+      "qt_build_profile": "frozen-raster-no-qtnetwork",
+      "release_approval": false,
+      "runner_is_admin": false,
+      "schema": "dupez.local-frozen-maintenance.v1",
+      "scope": "maintenance imports and local TLS backend only",
+      "variant": "GPU"
+    },
+    "maintenance_report": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/gpu-maintenance/maintenance-observation.json",
+      "sha256": "b0bbba582e7515e23b66a4985480ae08dcb11707f04333542a1a9408db951cb4",
+      "size": 1267
+    },
+    "raw_reports": [
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/gpu-maintenance/runtime-imports.json",
+        "sha256": "5c76cb9b688a6a008bda6c1ef2196e7cbd81f651d7563567802f516b78a88179",
+        "size": 41
+      },
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/gpu-maintenance/native-tls.json",
+        "sha256": "6581b72cfc1cd84f88d3c0b7bc20327a10f115372d8bccdfd53056ca9efedd4d",
+        "size": 143
+      }
+    ],
+    "source_preflight": {
+      "path": "build/qt-native-followup-20261129/source-preflight.log",
+      "sha256": "7bcbd4819eb2cf08659d6280442b36af83fd714b5a4a1183b6e028b3d89b6187",
+      "size": 488
+    },
+    "source_preflight_warning_count": 6
+  },
+  "installed_engineering_profile": {
+    "installation": {
+      "build_venv": "build-venv",
+      "installed_wheel_payload": "verified",
+      "log_sha256": "88e21c38258db0f53db118738e33dc8f261439ebb7a301912b3205ac5edb7673",
+      "notice_payload": "verified",
+      "pip_check": "passed"
+    },
+    "installation_receipt": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/installation-receipt.json",
+      "sha256": "f2abfa60afa195256ddf68382e9284417d3c0605386379364b32e2d9172a93d2",
+      "size": 215
+    },
+    "notice_payload": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/notices/license-payload.json",
+      "sha256": "ead43b76a17d873cfaaa6f8cd664bc8de52fd1173ec2745132ebcb161649f73e",
+      "size": 259140
+    },
+    "profile": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/engineering-profile.json",
+      "sha256": "703f81357804cd738da5c734c1b7c340c77921429e49761838316f1ff1322d46",
+      "size": 106312
+    },
+    "python_source_inputs": {
+      "binding-source": {
+        "filename": "pyqt6-6.12.1.tar.gz",
+        "id": "binding-source",
+        "path": "source-inputs/pyqt6-6.12.1.tar.gz",
+        "role": "source",
+        "sha256": "17bb18b3ae953ab54b23026291ecea2579b028597b56c281a752c8ed66dd1a58",
+        "size": 1108330,
+        "url": "https://files.pythonhosted.org/packages/61/5f/39d2cf3eabc36006a5c87df6e1ed34928025b4a1768d752859bf404ec341/pyqt6-6.12.1.tar.gz"
+      },
+      "sip-source": {
+        "filename": "pyqt6_sip-13.13.1.tar.gz",
+        "id": "sip-source",
+        "path": "source-inputs/pyqt6_sip-13.13.1.tar.gz",
+        "role": "source",
+        "sha256": "83c3c9cb93b6c631af7048084fb0f234b610a01edbf9b2b44c4ee4bda4197efe",
+        "size": 95283,
+        "url": "https://files.pythonhosted.org/packages/03/da/164fe6759acbd04c4523a9471c4d11f4b3c744182cb7bbd87faf249ce172/pyqt6_sip-13.13.1.tar.gz"
+      }
+    },
+    "runtime_distributions": 24,
+    "sbom": {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/engineering.sbom.json",
+      "sha256": "70cd6b57ecc418998eaf8e455bc90ed1e135cf3c1823957090f0182366d11d1c",
+      "size": 102969
+    },
+    "sip_runtime_input": {
+      "filename": "pyqt6_sip-13.13.1-cp313-cp313-win_amd64.whl",
+      "id": "pyqt6-sip",
+      "package": "PyQt6-sip",
+      "role": "runtime-wheel",
+      "sha256": "f3c7709d928b40aec5aad21edfed16996d180d4471e386dd2356dec76a4b1bd8",
+      "size": 53787,
+      "url": "https://files.pythonhosted.org/packages/e8/c1/1b029a92a7da8b84fedf3a0d4949389dc247da9cfd97ed07ca2bb75b08b5/pyqt6_sip-13.13.1-cp313-cp313-win_amd64.whl",
+      "version": "13.13.1"
+    },
+    "source_notice_count": 307,
+    "wheelhouse_count": 31
+  },
+  "limitations": [
+    "Private stage bytes close ambient System32 collection for these two builds; signatures do not establish redistribution entitlement.",
+    "Separately recorded Qt/IUP source and catalog evidence does not prove complete native compiler/DLL reproduction or public source delivery.",
+    "This adopts the upstream Qt6.12.1 release while continuing to exclude Qt Network; targeted advisory research is not comprehensive native security clearance.",
+    "GPU validation used safety dry-runs; Compat runtime testing remains pending and no fresh UAC prompt was requested.",
+    "Retained CPython 3.13.17 has unresolved upstream 3.13.18 security fixes; these engineering builds do not clear interpreter security.",
+    "Hosted CI/billing and public release gates remain separate; no public binary release or license approval is asserted."
+  ],
+  "managed_inventory_update": {
+    "after": {
+      "declared_license": "LGPL-3.0-only OR GPL-2.0-only",
+      "homepage": "https://github.com/basil00/WinDivert/releases/tag/v2.2.2",
+      "id": "windivert",
+      "name": "WinDivert",
+      "source": {
+        "paths": [
+          "packaging/licenses/WinDivert-LICENSE.txt",
+          "packaging/licenses/WinDivert-xxHash-NOTICE.txt"
+        ],
+        "type": "repository-files"
+      },
+      "supplemental_files": [],
+      "version": "2.2.2"
+    },
+    "before": {
+      "declared_license": "LGPL-3.0-only OR GPL-2.0-only",
+      "homepage": "https://github.com/basil00/WinDivert/releases/tag/v2.2.0",
+      "id": "windivert",
+      "name": "WinDivert",
+      "source": {
+        "paths": [
+          "app/firewall/clumsy_src/external/WinDivert-2.2.0-A/LICENSE"
+        ],
+        "type": "repository-files"
+      },
+      "supplemental_files": [],
+      "version": "2.2"
+    },
+    "current_inventory": {
+      "path": "packaging/third-party-components.json",
+      "sha256": "f3a4067ac4a53553e7b35b45c717f267f516fa821bc7410ce36ccd4f5d2c4218",
+      "size": 9918
+    },
+    "driver_loaded": false,
+    "historical_version_label_scope": "The prior inventory used the label 2.2; separate immutable-byte evidence identifies its managed files as official 2.2.0.",
+    "live_effect_compatibility_proven": false,
+    "managed_payload_upgrade": "Official WinDivert 2.2.2 DLL and signed driver; separate adoption evidence",
+    "only_changed_component": "windivert",
+    "previous_inventory": {
+      "path": "build/native-source-release-20261124/runtime-checkout/packaging/third-party-components.json",
+      "sha256": "b4af6a502f08fbb7685c25121684a2a69f173f2f8d8392f4e579e4797327a71d",
+      "size": 9874
+    }
+  },
+  "msvc_package_and_stage": {
+    "binaries": [
+      {
+        "cabinet_member": "msvcp140.dll_amd64",
+        "name": "MSVCP140.dll",
+        "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+        "size": 643512
+      },
+      {
+        "cabinet_member": "msvcp140_1.dll_amd64",
+        "name": "MSVCP140_1.dll",
+        "sha256": "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+        "size": 35768
+      },
+      {
+        "cabinet_member": "msvcp140_2.dll_amd64",
+        "name": "MSVCP140_2.dll",
+        "sha256": "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+        "size": 274872
+      }
+    ],
+    "consumed_artifacts": [
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/ux.cab",
+        "sha256": "25eec5c5812800d93950b5fa6768072d978127b42254a13f702be081f975805e",
+        "size": 140070
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/attached.cab",
+        "sha256": "8b1595b5d0001e0747371ecfc2dccb604dc836fba0a778566e97a6bdb0816bb8",
+        "size": 18091661
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/ux/0",
+        "sha256": "e82e62b82a1b09568e74a224c454bdcd41240b9f24cfc42fb2c5e0783345af7f",
+        "size": 9259
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/ux/u17",
+        "sha256": "0af0673e1f3ca87701e3c00d5ff004fccb00e2a983df1d72671c429cfef7f3c5",
+        "size": 7694
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/minimum-runtime/a1",
+        "sha256": "bab5d0257e6a18a4a008e683442e3077b38172dd61af3cb1c588b46724a714e2",
+        "size": 212992
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/minimum-runtime/a4",
+        "sha256": "6e8ee73933678c55973e83366e48e948b394c7a36743a36b7224c95de979b13f",
+        "size": 1065893
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/dlls/msvcp140.dll_amd64",
+        "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+        "size": 643512
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/dlls/msvcp140_1.dll_amd64",
+        "sha256": "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+        "size": 35768
+      },
+      {
+        "path": "build/msvc-private-stage-20261124/verified-package/dlls/msvcp140_2.dll_amd64",
+        "sha256": "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+        "size": 274872
+      }
+    ],
+    "distribution_approved": false,
+    "elevation_requested": false,
+    "extraction_tool_observation": {
+      "name": "expand.exe",
+      "sha256": "e5cd2d9536b0729ce90368dce9d923dccfa6f75f2996e31bb349e6a75a2aa897",
+      "size": 73728
+    },
+    "global_installation_performed": false,
+    "installer_executed": false,
+    "license_document": {
+      "path": "build/msvc-redist-provenance-20261109/Visual-C-V14-License-Redistributable_and_Runtime_ENU.docx",
+      "sha256": "08651651a7602fc7c0e2763de0fde1ff9f868df2780597cd1775ee9d6441c783",
+      "size": 39553
+    },
+    "license_reference": {
+      "document_sha256": "08651651a7602fc7c0e2763de0fde1ff9f868df2780597cd1775ee9d6441c783",
+      "document_size": 39553,
+      "document_title": "Microsoft Visual C++ V14 Redistributable and Runtime",
+      "document_updated": "2025-10-01",
+      "document_url": "https://visualstudio.microsoft.com/wp-content/uploads/2025/10/Visual-C-V14-License-Redistributable_and_Runtime_ENU.docx",
+      "eula_id": "Cpp_v14_ENU.1033",
+      "package_license_url": "https://aka.ms/VCRedistLicense",
+      "redistribution_list": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution",
+      "resolved_page": "https://visualstudio.microsoft.com/license-terms/vs2026-ga-visualcpp-v14-redist-runtime/",
+      "scope": "The package-linked runtime terms govern installation/use and restrict redistribution. The separate Visual Studio redistribution list is conditional on a valid Visual Studio license and its terms; no owner entitlement or redistribution determination is asserted."
+    },
+    "log": {
+      "path": "build/msvc-private-stage-20261124/package-verification.log",
+      "sha256": "034d7523dd464574302c8f7e1b6a28c25e180b24a0e8a566f75cdebb5a6bf8f3",
+      "size": 100
+    },
+    "package": {
+      "filename": "VC_redist.x64.exe",
+      "sha256": "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+      "signer_thumbprint": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1",
+      "size": 18731856,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/ebdab8e5-1d7b-4d9f-a11b-cbb1720c3b12/843068991DAAA1F73AD9F6239BCE4D0F6A07A51F18C37EA2A867E9BECA71295C/VC_redist.x64.exe",
+      "version": "14.51.36247.0",
+      "versioned_url": "https://aka.ms/vs/18/release/14.51.36247/VC_redist.x64.exe"
+    },
+    "receipt": {
+      "path": "build/msvc-private-stage-20261124/verified-package/receipt.json",
+      "sha256": "30217a7920995ff47e78edcc67972a15c07323892aba771874541de5717ec584",
+      "size": 10049
+    },
+    "signature_observations": [
+      {
+        "file_version": "14.51.36247.0",
+        "name": "package",
+        "product_version": "14.51.36247.0",
+        "status": "Valid",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1"
+      },
+      {
+        "file_version": "5.00 (WinBuild.160101.0800)",
+        "name": "expand.exe",
+        "product_version": "5.00",
+        "status": "Valid",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "DC91E564D5BC1E3A8E02D6A8508682ABEA8A2443"
+      },
+      {
+        "file_version": null,
+        "name": "minimum-runtime.msi",
+        "product_version": null,
+        "status": "Valid",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1"
+      },
+      {
+        "file_version": null,
+        "name": "minimum-runtime.cab",
+        "product_version": null,
+        "status": "Valid",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1"
+      },
+      {
+        "file_version": "14.51.36247.0",
+        "name": "MSVCP140.dll",
+        "product_version": "14.51.36247.0",
+        "status": "Valid",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "667BBA1E1F478221AA65DE4F75187A751B03A453"
+      },
+      {
+        "file_version": "14.51.36247.0",
+        "name": "MSVCP140_1.dll",
+        "product_version": "14.51.36247.0",
+        "status": "Valid",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "2650247AC56048BC7928663C02733D25898A1D6E"
+      },
+      {
+        "file_version": "14.51.36247.0",
+        "name": "MSVCP140_2.dll",
+        "product_version": "14.51.36247.0",
+        "status": "Valid",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "thumbprint": "2650247AC56048BC7928663C02733D25898A1D6E"
+      }
+    ],
+    "stage": {
+      "manifest_sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+      "package_sha256": "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+      "stage_receipt_sha256": "16b99fabc31042036b04deb3f3e9347e15dfd446417756a7e6f51a7f1ff22c42",
+      "upstream_receipt_sha256": "30217a7920995ff47e78edcc67972a15c07323892aba771874541de5717ec584"
+    },
+    "stage_files": [
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/msvc-runtime/MSVCP140.dll",
+        "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+        "size": 643512
+      },
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/msvc-runtime/MSVCP140_1.dll",
+        "sha256": "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+        "size": 35768
+      },
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/msvc-runtime/MSVCP140_2.dll",
+        "sha256": "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+        "size": 274872
+      },
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/msvc-runtime/stage-receipt.json",
+        "sha256": "16b99fabc31042036b04deb3f3e9347e15dfd446417756a7e6f51a7f1ff22c42",
+        "size": 1614
+      },
+      {
+        "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/msvc-runtime/upstream-receipt.json",
+        "sha256": "30217a7920995ff47e78edcc67972a15c07323892aba771874541de5717ec584",
+        "size": 10049
+      }
+    ],
+    "system_observation_compared": false,
+    "verification_reused_from": "2026-11-24-private-stage-package-verification"
+  },
+  "native_source_rebuild_proven": false,
+  "observed_on": "2026-11-29",
+  "python_package_advisories": {
+    "review": {
+      "active_vulnerabilities": [],
+      "active_vulnerability_count": 0,
+      "dependencies": [
+        {
+          "advisories": [],
+          "name": "certifi",
+          "purl": "pkg:pypi/certifi@2026.10.23",
+          "version": "2026.10.23"
+        },
+        {
+          "advisories": [],
+          "name": "cffi",
+          "purl": "pkg:pypi/cffi@2.0.0",
+          "version": "2.0.0"
+        },
+        {
+          "advisories": [],
+          "name": "charset-normalizer",
+          "purl": "pkg:pypi/charset-normalizer@3.4.7",
+          "version": "3.4.7"
+        },
+        {
+          "advisories": [],
+          "name": "colorama",
+          "purl": "pkg:pypi/colorama@0.4.6",
+          "version": "0.4.6"
+        },
+        {
+          "advisories": [],
+          "name": "cryptography",
+          "purl": "pkg:pypi/cryptography@50.0.2",
+          "version": "50.0.2"
+        },
+        {
+          "advisories": [],
+          "name": "et-xmlfile",
+          "purl": "pkg:pypi/et-xmlfile@2.0.0",
+          "version": "2.0.0"
+        },
+        {
+          "advisories": [],
+          "name": "idna",
+          "purl": "pkg:pypi/idna@3.18",
+          "version": "3.18"
+        },
+        {
+          "advisories": [],
+          "name": "ifaddr",
+          "purl": "pkg:pypi/ifaddr@0.2.0",
+          "version": "0.2.0"
+        },
+        {
+          "advisories": [],
+          "name": "keyboard",
+          "purl": "pkg:pypi/keyboard@0.13.5",
+          "version": "0.13.5"
+        },
+        {
+          "advisories": [],
+          "name": "numpy",
+          "purl": "pkg:pypi/numpy@2.4.6",
+          "version": "2.4.6"
+        },
+        {
+          "advisories": [],
+          "name": "openpyxl",
+          "purl": "pkg:pypi/openpyxl@3.1.5",
+          "version": "3.1.5"
+        },
+        {
+          "advisories": [],
+          "name": "pillow",
+          "purl": "pkg:pypi/pillow@13.0.0",
+          "version": "13.0.0"
+        },
+        {
+          "advisories": [],
+          "name": "psutil",
+          "purl": "pkg:pypi/psutil@7.2.2",
+          "version": "7.2.2"
+        },
+        {
+          "advisories": [],
+          "name": "pycparser",
+          "purl": "pkg:pypi/pycparser@3.0",
+          "version": "3.0"
+        },
+        {
+          "advisories": [],
+          "name": "pyqt6",
+          "purl": "pkg:pypi/pyqt6@6.12.1",
+          "version": "6.12.1"
+        },
+        {
+          "advisories": [],
+          "name": "pyqt6-sip",
+          "purl": "pkg:pypi/pyqt6-sip@13.13.1",
+          "version": "13.13.1"
+        },
+        {
+          "advisories": [],
+          "name": "pyqtgraph",
+          "purl": "pkg:pypi/pyqtgraph@0.14.0",
+          "version": "0.14.0"
+        },
+        {
+          "advisories": [],
+          "name": "pyserial",
+          "purl": "pkg:pypi/pyserial@3.5",
+          "version": "3.5"
+        },
+        {
+          "advisories": [],
+          "marker": "sys_platform == \"win32\"",
+          "name": "pywin32",
+          "purl": "pkg:pypi/pywin32@312",
+          "version": "312"
+        },
+        {
+          "advisories": [],
+          "name": "pyyaml",
+          "purl": "pkg:pypi/pyyaml@6.0.3",
+          "version": "6.0.3"
+        },
+        {
+          "advisories": [],
+          "name": "requests",
+          "purl": "pkg:pypi/requests@2.34.2",
+          "version": "2.34.2"
+        },
+        {
+          "advisories": [],
+          "name": "sounddevice",
+          "purl": "pkg:pypi/sounddevice@0.5.5",
+          "version": "0.5.5"
+        },
+        {
+          "advisories": [],
+          "name": "urllib3",
+          "purl": "pkg:pypi/urllib3@2.8.0",
+          "version": "2.8.0"
+        },
+        {
+          "advisories": [],
+          "name": "zeroconf",
+          "purl": "pkg:pypi/zeroconf@0.150.0",
+          "version": "0.150.0"
+        }
+      ],
+      "dependency_count": 24,
+      "generated_at_utc": "2026-11-29T21:00:46Z",
+      "lock_file": "requirements-locked.txt",
+      "lock_sha256": "6418f8b9cc5691021a581ce6e7ce88f01d43dcab238e72d9b51e0a02384a48dc",
+      "release_target": {
+        "id": "windows-cpython-3.13.17-x64",
+        "pep508_environment": {
+          "extra": "",
+          "implementation_name": "cpython",
+          "implementation_version": "3.13.17",
+          "os_name": "nt",
+          "platform_machine": "AMD64",
+          "platform_python_implementation": "CPython",
+          "platform_system": "Windows",
+          "python_full_version": "3.13.17",
+          "python_version": "3.13",
+          "sys_platform": "win32"
+        }
+      },
+      "schema": "dupez.python-vulnerability-review.v1",
+      "source": "PyPI version-specific JSON API",
+      "source_template": "https://pypi.org/pypi/{name}/{version}/json"
+    },
+    "summary": {
+      "active_vulnerability_count": 0,
+      "dependency_count": 24,
+      "evidence": {
+        "capture": {
+          "path": "build/qt-native-followup-20261129/package-review/request-capture.json",
+          "sha256": "c079062c9780c002c5e12b8344dd1a534feb41e2bce8df37fd0035ff68b98ffa",
+          "size": 24114
+        },
+        "fresh_profile_lock": {
+          "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/requirements-locked.txt",
+          "sha256": "6418f8b9cc5691021a581ce6e7ce88f01d43dcab238e72d9b51e0a02384a48dc",
+          "size": 50841
+        },
+        "responses": [
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-001.json",
+            "sha256": "be1e083008f8ce0b59d02e21921dc84cbf1d879ab879aade6ed79b337134c43e",
+            "size": 4631
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-002.json",
+            "sha256": "176060f17977cb6a9df47b3ee7f97ee40d688832f30593649b465e8d064f4530",
+            "size": 75565
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-003.json",
+            "sha256": "2934e9963ae1ac1eac3fcacb32e9d436a7c7876869dc5396b972a57a79c8ae10",
+            "size": 157623
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-004.json",
+            "sha256": "43fb351344384a44c2b7d7fff1c63496b89ac830aea714301525c1f3718addd1",
+            "size": 19759
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-005.json",
+            "sha256": "7423990cc0948676ef47a71ea62a476ece4c76245e6bebd1c3a71f03c4ffc0f4",
+            "size": 57201
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-006.json",
+            "sha256": "807b439c620d04dc8b1680d18d462233b4c4711d11a32a2e6d74b47949af9bf0",
+            "size": 4816
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-007.json",
+            "sha256": "419b11e68bbc25e19d37eba0d65acdf93f6278f8768c542fa4e261f063e9e1b0",
+            "size": 8146
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-008.json",
+            "sha256": "6a63188e14d577d1842fe69486851ed2c32612b3d3a9f5311dfd2b73722eb985",
+            "size": 7260
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-009.json",
+            "sha256": "e77469c0583f562825ba5dfaafc1872e244af42377fac5c6126d001e27f39de5",
+            "size": 6162
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-010.json",
+            "sha256": "005f08b1584f7e57ac26864ce19b89f3f7661449782600a91a98a4affbb43e74",
+            "size": 68419
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-011.json",
+            "sha256": "6a922b57aebf0a54ec276b48bab917fa6684a5822e2d40a465972098d46be12e",
+            "size": 4748
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-012.json",
+            "sha256": "183d4151cbc909acf39d4d5d48469d6bc66d5516e7f506854241839d0611b69e",
+            "size": 80892
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-013.json",
+            "sha256": "84f9d2597c3c15fe19d1ce069bfdbf25951dc423dc51d67c3979468c029b6415",
+            "size": 40819
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-014.json",
+            "sha256": "13939b01403db93c94e8f9c5b0e3441c9cdccb4304e43ec6820031f7da71a793",
+            "size": 10557
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-015.json",
+            "sha256": "76fcf53ca6d117756747b8d5eeeee38c46dd0436701b66c1edb0b2cd392c9550",
+            "size": 7739
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-016.json",
+            "sha256": "c9a7292463dab9c8772b4fd26202f56582acd1a39c011860d19c54624b177a42",
+            "size": 27188
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-017.json",
+            "sha256": "992130a461b41b28b557a7e834d21ae73812b5fcdb4fa808de35800486a512c0",
+            "size": 2920
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-018.json",
+            "sha256": "7d1d5b73084f2fcfc980728ef6375177f6da3f553a815977890a82b24684d8ab",
+            "size": 3704
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-019.json",
+            "sha256": "f142c39d2740c13a932c795fb7f47af150185dbf6713cefa93ee5bd1e030d31f",
+            "size": 29292
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-020.json",
+            "sha256": "ed1ceae926c2f66777da8f1d2643a97f5e589c0a40f0f1fc8c58d160b65dbc3d",
+            "size": 66402
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-021.json",
+            "sha256": "8622e50ffd295ed759ec793f2a009172a4ed0204bbc5e948de23111bc3d2aeae",
+            "size": 6811
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-022.json",
+            "sha256": "8fe386d0e6f8e97785c2196452dbcbb494fb4539fa766f7233ef95b1e91dee2d",
+            "size": 6999
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-023.json",
+            "sha256": "5315e7401db3cacccd0c2ce5daf81f752a9cc3614b18c37f2b79930b7159ce2f",
+            "size": 9510
+          },
+          {
+            "path": "build/qt-native-followup-20261129/package-review/response-024.json",
+            "sha256": "b5d5c6f490862a6ab23fbfe7c1fd880c5d362776048d9c07e4faf202e739c3df",
+            "size": 67279
+          }
+        ],
+        "review": {
+          "path": "build/qt-native-followup-20261129/package-review/vulnerability-review.json",
+          "sha256": "314aae74e296c2792e9f0d089fe08c8df838fc31d11c16c8498890d21081f840",
+          "size": 4061
+        },
+        "scanner_inputs": [
+          {
+            "path": "build/qt-native-followup-20261129/package-review/collect_review.py",
+            "sha256": "8fd6adb213ea809f28a1a87c11272463934a16022055d5d24ff4148b813bcb3d",
+            "size": 5171
+          },
+          {
+            "path": "build/native-source-release-20261124/runtime-checkout/build/qt-profile/requirements-locked.txt",
+            "sha256": "6418f8b9cc5691021a581ce6e7ce88f01d43dcab238e72d9b51e0a02384a48dc",
+            "size": 50841
+          },
+          {
+            "path": "scripts/vulnerability_review.py",
+            "sha256": "385b7230c16251c101744fac14681a73d4cab5dd461ede4aa2002b6db9479b28",
+            "size": 9740
+          },
+          {
+            "path": "scripts/sbom.py",
+            "sha256": "40397a56c7c12f50d783c3d13208fb17047723faf1a93ee3035b0661a94b49c8",
+            "size": 7266
+          },
+          {
+            "path": "scripts/verify_requirements_lock.py",
+            "sha256": "c71e7d9518269388c16e62276f88e4a6506b686c1586757bfcc01743b01fdc4e",
+            "size": 14264
+          }
+        ],
+        "verifier": {
+          "path": "build/qt-native-followup-20261129/package-review/verify_for_build.py",
+          "sha256": "321e4e27012e942df4d180f50ac323937574c523e988704340c6ad51304b2af6",
+          "size": 10807
+        }
+      },
+      "limitations": [
+        "This reuses the recorded scan time; it is not a new advisory lookup.",
+        "It does not clear CPython, Qt, Chromium, other native libraries, or release gates.",
+        "Lock equality does not independently attest build execution or installed binary identity."
+      ],
+      "lock_sha256": "6418f8b9cc5691021a581ce6e7ce88f01d43dcab238e72d9b51e0a02384a48dc",
+      "native_or_cpython_clearance_claimed": false,
+      "new_network_requests": false,
+      "offline_replay_identical": true,
+      "release_target": {
+        "id": "windows-cpython-3.13.17-x64",
+        "pep508_environment": {
+          "extra": "",
+          "implementation_name": "cpython",
+          "implementation_version": "3.13.17",
+          "os_name": "nt",
+          "platform_machine": "AMD64",
+          "platform_python_implementation": "CPython",
+          "platform_system": "Windows",
+          "python_full_version": "3.13.17",
+          "python_version": "3.13",
+          "sys_platform": "win32"
+        }
+      },
+      "same_lock": true,
+      "scan_completed_at_utc": "2026-11-29T21:00:46Z",
+      "scan_generated_at_utc": "2026-11-29T21:00:46Z",
+      "scan_started_at_utc": "2026-11-29T21:00:38Z",
+      "schema": "dupez.same-lock-package-advisory-verification.v1",
+      "scope": "PyPI version-specific package advisories for the identical engineering dependency lock",
+      "verified_at_utc": "2026-11-29T21:50:17Z",
+      "verified_input_pin_count": 5,
+      "verified_response_count": 24
+    }
+  },
+  "recipe_inputs": [
+    {
+      "path": "packaging/qt-candidate-inputs.json",
+      "sha256": "1b4b7c0c772293ef35d46abaa0bcfe9eb0eb6b17b06a1b8329aadb95c9ce3a23",
+      "size": 9760
+    },
+    {
+      "path": "packaging/qt-raster-inputs.json",
+      "sha256": "af97a4de1b3dd2f630687c8594c8c27f763fca7c0e33d1103bcca69f18bfdc2f",
+      "size": 9959
+    },
+    {
+      "path": "packaging/qt-raster-no-network-inputs.json",
+      "sha256": "5371b077d07336086513a7563a074d0fc505df027bd1f7699f764cca2ca41ff1",
+      "size": 10732
+    },
+    {
+      "path": "packaging/msvc-redist-inputs.json",
+      "sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+      "size": 3466
+    },
+    {
+      "path": "packaging/native_runtime_policy.py",
+      "sha256": "1c7c6ad26b6580f5b1c7f1f8436838dd313dcd54a28d5d25d5aca0af55fe2608",
+      "size": 22171
+    },
+    {
+      "path": "packaging/build_common.py",
+      "sha256": "6894ad4736b84a1744d0cdf7b1c6ec53c494b1ec966a8c4a48f6984e652165aa",
+      "size": 17502
+    },
+    {
+      "path": "packaging/release_data.py",
+      "sha256": "33e0665aea033fcf3a0a0937c663f26de8efcf1ed366b6b3feb408919d97ceae",
+      "size": 52808
+    },
+    {
+      "path": "packaging/binary-provenance.json",
+      "sha256": "577b464f4b92ab4f3867fc956e827d17a95ff3cea4cb1d3ce881d59be292e390",
+      "size": 2128
+    },
+    {
+      "path": "packaging/release-data.json",
+      "sha256": "f4ea4b72ad43484b94a7a005bcb61abfcaffd693f0292dc188e02293c67d9271",
+      "size": 1010
+    },
+    {
+      "path": "packaging/dupez_gpu.spec",
+      "sha256": "f1e6a03213ad4f57fed35082581f5b58ec25e860f61b5873f6cc030ba13d36fd",
+      "size": 812
+    },
+    {
+      "path": "packaging/dupez_compat.spec",
+      "sha256": "a97e769164b53c36e4a5d9f84c7291fa26af628561a42c759786f641b65f6ab9",
+      "size": 1014
+    },
+    {
+      "path": "packaging/hooks/hook-PyQt6.QtNetwork.py",
+      "sha256": "cc5f1aaa60c20ba9d9e03bba57c5c219dd26394fea6d89472758afefce4340c1",
+      "size": 482
+    },
+    {
+      "path": "requirements-locked.txt",
+      "sha256": "65306f4fed33ea9b01f640d7dd0420db54d4f7705561f730ee1cd1cd423ad4f2",
+      "size": 59844
+    },
+    {
+      "path": "requirements-test-locked.txt",
+      "sha256": "e034946067c34621e1199336de87c071ea3c1bc04d381cf9b5aec677d51dd740",
+      "size": 13127
+    },
+    {
+      "path": "packaging/requirements-build-locked.txt",
+      "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc",
+      "size": 2733
+    },
+    {
+      "path": "packaging/third-party-components.json",
+      "sha256": "f3a4067ac4a53553e7b35b45c717f267f516fa821bc7410ce36ccd4f5d2c4218",
+      "size": 9918
+    },
+    {
+      "path": "LICENSE.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "size": 35149
+    },
+    {
+      "path": "scripts/prepare_qt_candidate.py",
+      "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+      "size": 38588
+    },
+    {
+      "path": "scripts/prepare_qt_adoption.py",
+      "sha256": "1428652ceed866e792db91e7ecc3f9ff926f754f4376cd52f593aecfd02bc80b",
+      "size": 31214
+    },
+    {
+      "path": "scripts/license_payload.py",
+      "sha256": "a54a088a5475811e9369bd78f4c705bc2d15fdfe9a3471eacd1d827cf2cf792d",
+      "size": 32828
+    },
+    {
+      "path": "scripts/sbom.py",
+      "sha256": "40397a56c7c12f50d783c3d13208fb17047723faf1a93ee3035b0661a94b49c8",
+      "size": 7266
+    },
+    {
+      "path": "scripts/verify_requirements_lock.py",
+      "sha256": "c71e7d9518269388c16e62276f88e4a6506b686c1586757bfcc01743b01fdc4e",
+      "size": 14264
+    },
+    {
+      "path": "scripts/native_build_evidence.py",
+      "sha256": "bfb532794003c67ff4aa8be48d5441b87cdc2c255ae843f725ef67b1010c4164",
+      "size": 19208
+    },
+    {
+      "path": "scripts/release_preflight.py",
+      "sha256": "db54b2e925665a4752831e882d44e68236b3e908dc0a6aeacebb29f5a45951da",
+      "size": 122169
+    },
+    {
+      "path": "scripts/vulnerability_review.py",
+      "sha256": "385b7230c16251c101744fac14681a73d4cab5dd461ede4aa2002b6db9479b28",
+      "size": 9740
+    },
+    {
+      "path": "scripts/verify_msvc_redist.py",
+      "sha256": "142e6fde9e273368a5a094629741159d4a190637f14bdf9ad66c747969c601a4",
+      "size": 24150
+    },
+    {
+      "path": "scripts/msvc_runtime_stage.py",
+      "sha256": "f30e92e936cc08fcfe3ad27be1a99a5238006d9cb73d8561c9577773aef99540",
+      "size": 10997
+    },
+    {
+      "path": "scripts/verify_iup_source_revision.py",
+      "sha256": "7c861f108007d68949c4b92048db7da196938a49a3ca2144d332849045372aab",
+      "size": 9202
+    },
+    {
+      "path": "scripts/verify_frozen_maintenance.py",
+      "sha256": "9c0fa9267f24b62c99ef941071d36c3af36513cfd29aa22ad510e4f819c119c6",
+      "size": 8552
+    },
+    {
+      "path": "scripts/probe_python_tls.py",
+      "sha256": "c37f7a354d5cecb1eb7d63d601772d5ad9240e54602811d46a784cba5f032e0c",
+      "size": 11848
+    },
+    {
+      "path": "scripts/validate_frozen_runtime.py",
+      "sha256": "44d1d4aaead0d01e3b4e16cb71c9bab1cfde96a3853e1e1543a0e11456d3c471",
+      "size": 85139
+    },
+    {
+      "path": "scripts/validate_frozen_runtime.ps1",
+      "sha256": "92f25bb40db2adad6d7f89899a550c0c1563543a170233d2cfab9f211c0b65b0",
+      "size": 2216
+    },
+    {
+      "path": "scripts/frozen_runtime_evidence_contract.ps1",
+      "sha256": "184d9c95ce40d06b06b528c306c17e21008d065b994e5d1c1ba149f0bff744a3",
+      "size": 10264
+    },
+    {
+      "path": "app/core/qt_startup.py",
+      "sha256": "945697b482624ccb3a33d4fabaccd6114d6231d0beaa1df9d1720681ab44cd2a",
+      "size": 4190
+    },
+    {
+      "path": "app/gui/map_host/launcher.py",
+      "sha256": "9cca103e284ae070508eea9722dd0157a4d01a69c8be0e5043895d23e5f5e5b4",
+      "size": 69522
+    },
+    {
+      "path": "app/gui/map_host/renderer_tier.py",
+      "sha256": "5e20584edfa6b2247045182d0efe22c38b3fb99c645651dbf2870193b98de093",
+      "size": 6396
+    },
+    {
+      "path": "dupez.py",
+      "sha256": "7ce5d03436f65a417f6726f4e2fee1d69608025158638d876db21f21d9bfcee4",
+      "size": 19713
+    },
+    {
+      "path": "app/main.py",
+      "sha256": "64cdbb93c31cd8c0ee9fe9d99b3cffffa8ff12ae70645eee3ae25476f482d90a",
+      "size": 29841
+    },
+    {
+      "path": "tests/test_no_qtnetwork_build_policy.py",
+      "sha256": "b6abf44a2e7479c1fe23aef6c7e1b234637529cfae5224bec0b9dfdf376a58fa",
+      "size": 14627
+    },
+    {
+      "path": "tests/test_no_qtnetwork_runtime.py",
+      "sha256": "a12187a4fb8df6abfcbdc6a7cdebd54b72639e974f7476678ac26aa833eb56ea",
+      "size": 2743
+    },
+    {
+      "path": "tests/test_native_build_evidence.py",
+      "sha256": "732c7c16e2cb9f68a64cf4520e503e86a44c722692df0e886ce2b1aa54c560d3",
+      "size": 18346
+    },
+    {
+      "path": "tests/test_prepare_qt_candidate.py",
+      "sha256": "0d059c39c19536218b6b22b604a6ca265af74aac6a200b381f024646d43f2251",
+      "size": 36023
+    },
+    {
+      "path": "tests/test_prepare_qt_adoption.py",
+      "sha256": "8d36b7ca8c9732482e9a76a30da0e8a56efca53b3b947eedaba92ed14592adf7",
+      "size": 29935
+    },
+    {
+      "path": "tests/test_msvc_runtime_stage.py",
+      "sha256": "7469c49133717865bb9fa606a0f1a0b37ec0768c6be52daea01d892e9429ddff",
+      "size": 9746
+    },
+    {
+      "path": "tests/test_verify_msvc_redist.py",
+      "sha256": "4868989b20a4f74be52c8e8c4e08099e41b496cad62381bb385445788242ed05",
+      "size": 12860
+    },
+    {
+      "path": "tests/test_verify_iup_source_revision.py",
+      "sha256": "4265ffbb54d9bc4e365b02cabb7b66f54823894d985b05d1c3c109342f2e187b",
+      "size": 6686
+    },
+    {
+      "path": "scripts/verify_qt_source_correspondence.py",
+      "sha256": "5969002ec9e9929502f1db20fda6cb6d21aa4d5db0ea39f3c63f3422445144f1",
+      "size": 12320
+    },
+    {
+      "path": "tests/test_verify_qt_source_correspondence.py",
+      "sha256": "ac19b4afe3c599cc6d291d723061349b6a858a9e57f36c142e952db4edc6bd0d",
+      "size": 7243
+    },
+    {
+      "path": "scripts/verify_iup_source_archive.py",
+      "sha256": "d5f68769f0dc080e6a73f950b158b8e94706a76c3eaa15b8cb00912d3f118a46",
+      "size": 18589
+    },
+    {
+      "path": "tests/test_verify_iup_source_archive.py",
+      "sha256": "6ea85e44bbd839f4f03cc35b9bef295be95330a931b9e840da660594f04ba227",
+      "size": 10862
+    },
+    {
+      "path": "scripts/verify_qt6121_translation_sources.py",
+      "sha256": "68281bc222605c47ce9d05d49b28db96273328a103f5ee75c17e317385c399bf",
+      "size": 17963
+    },
+    {
+      "path": "tests/test_verify_qt6121_translation_sources.py",
+      "sha256": "e5788c4f82350ddb646f93ed937dd43ca369af9e6d29557d15fd8095f3e034c3",
+      "size": 7449
+    },
+    {
+      "path": "scripts/engineering_source_bundle.py",
+      "sha256": "7a264ac945ccff11cf13b8bd6c42c4bfb7d59b72948a9f97e97519d252b07cd4",
+      "size": 35361
+    },
+    {
+      "path": "packaging/engineering-source-inputs.json",
+      "sha256": "a7b450e7a85c9aed52a7a1c238b6e4dcdf2a360bdb8ffb510953c664802dfe63",
+      "size": 37604
+    },
+    {
+      "path": "tests/test_engineering_source_bundle.py",
+      "sha256": "69f2aed9fd4815f9dfd6b64b0164e2bb16804c425116ced4bae1d38ad6bc5c97",
+      "size": 19034
+    },
+    {
+      "path": "docs/legal/ENGINEERING_SOURCE_REBUILD_2026-11-24.md",
+      "sha256": "64fb1f26849568c279140ccf744cd747309d0b64e7cac6f52ece37b7053a555a",
+      "size": 14069
+    },
+    {
+      "path": "scripts/native_rebuild/__init__.py",
+      "sha256": "dfa4762318ebf9851ca3dc1a7ba03253c1eee9d4849f42080ad93def4f9c46ed",
+      "size": 71
+    },
+    {
+      "path": "scripts/native_rebuild/common.py",
+      "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af",
+      "size": 8387
+    },
+    {
+      "path": "scripts/native_rebuild/process.py",
+      "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+      "size": 11526
+    },
+    {
+      "path": "scripts/native_rebuild/acquire_toolchain.py",
+      "sha256": "96ed6c66f8794f85ea393c6b28db6be2b80c79e9de5a9422f3cea165cb437872",
+      "size": 8230
+    },
+    {
+      "path": "scripts/native_rebuild/build_iup.py",
+      "sha256": "c5644331787912978847f7e59a6241bf4e4da1011512c55f65625b9eb883db5b",
+      "size": 13209
+    },
+    {
+      "path": "scripts/native_rebuild/build_clumsy.py",
+      "sha256": "12861637e1841b54e9d5c2e32c8368155de9d457d08cc34d16a14eeeda4629af",
+      "size": 12006
+    },
+    {
+      "path": "packaging/native-patches/iup-3.30-win32-dib-pointer.patch",
+      "sha256": "498a45796bf6cfb390a718df7a322d0b87670babf6d2696693428bb5ff33a6ae",
+      "size": 501
+    },
+    {
+      "path": "tests/test_native_rebuild_inputs.py",
+      "sha256": "46153d4c0736c67a3703f731bd5008c78cba1aea769a39e4490e27610ba89b2f",
+      "size": 9534
+    },
+    {
+      "path": "tests/test_native_rebuild_process.py",
+      "sha256": "144fce28621657e82d2b7f0c131a947a12e8f4cc48ef63f75158b4b5c43fc378",
+      "size": 5791
+    },
+    {
+      "path": "tests/test_rebuild_clumsy_native.py",
+      "sha256": "2c51f157fc8207e41783c68240155ba5f9801353f75f4f35af0afb2d18591504",
+      "size": 3740
+    },
+    {
+      "path": "scripts/verify_cpython_native_sources.py",
+      "sha256": "9d82d022557a595e0c90d20b8b59b537638d62923c22d71bd114ec46ad127df8",
+      "size": 17709
+    },
+    {
+      "path": "tests/test_verify_cpython_native_sources.py",
+      "sha256": "8f8cf1a35fb601b3c69cea98ad6373fadebc25a5cdbf6667f0eafef8061b54c8",
+      "size": 10650
+    },
+    {
+      "path": "packaging/native-transitive-source-inputs.json",
+      "sha256": "5ff585c48ec48de09cfe2cb533eac894fe1a0b7b1309c30b9d7cb7131f261d12",
+      "size": 7235
+    },
+    {
+      "path": "scripts/native_rebuild/build_windivert.py",
+      "sha256": "968675e8b7e71065b6ce0b54622d40d268dc18e7c8991f09f7dee228a6e24757",
+      "size": 9934
+    },
+    {
+      "path": "tests/test_rebuild_windivert_native.py",
+      "sha256": "2a0c1d1a345a8dba9fb6bd8f6bd94266d798a617e65b092d941f0064d13f9a0c",
+      "size": 10608
+    },
+    {
+      "path": "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+      "sha256": "9e9cbbb57a4040a765ba0f6d5ca7a1ae6b00a6e5a34a8d676c8a15a44aeeba60",
+      "size": 1800
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_tools.py",
+      "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba",
+      "size": 9449
+    },
+    {
+      "path": "tests/test_native_qt_rebuild.py",
+      "sha256": "953032f410027396dad406b2e8e48cfb2a0dfea4041eafda8a043f0885332b31",
+      "size": 9184
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_core.py",
+      "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded",
+      "size": 17748
+    },
+    {
+      "path": "packaging/licenses/WinDivert-LICENSE.txt",
+      "sha256": "c00a04bf0dcca8f775da2825a52ab3bd8a5f815f8087078daebe0d751f542812",
+      "size": 61348
+    },
+    {
+      "path": "packaging/source-inputs.json",
+      "sha256": "e21c607a27d103280a70258f4f6d19a3e940669934f61ca9f7eada0ff7db941f",
+      "size": 22576
+    },
+    {
+      "path": "app/firewall/native_divert_engine.py",
+      "sha256": "a2832e3e9d3e44e685b7642c9735463a473d527c1d891a19c7b0b5740f804fdb",
+      "size": 94085
+    },
+    {
+      "path": "app/firewall/native_runtime_guard.py",
+      "sha256": "99da387d23c175c9028d185b7e0aa14694b88017b10a0a47fd34f632940b44ad",
+      "size": 8177
+    },
+    {
+      "path": "tests/test_native_runtime_guard.py",
+      "sha256": "d4b8e3dc6691e427cef697c5431077b5af89108b45cbbd3983ce5ed73b1186e0",
+      "size": 7213
+    },
+    {
+      "path": "tests/test_native_runtime_loading.py",
+      "sha256": "1278efdd77b8b50519466238ad42f63ce97f7ae796c6da9412bf937c10025696",
+      "size": 6698
+    },
+    {
+      "path": "app/core/diagnostics.py",
+      "sha256": "c0c06d69fb775aaf82eb7a266adbd146a244c5d8035ad003a4e94097a4f49b83",
+      "size": 27192
+    },
+    {
+      "path": "app/gui/dashboard.py",
+      "sha256": "155d59ac23d19594f1e23dafd028433b5dd115f80f981095a997411e192afcdc",
+      "size": 101052
+    },
+    {
+      "path": "app/gui/diagnostics_dialog.py",
+      "sha256": "a2ad4a30c1e2a89f180c43de63e50125bfbbe4d1e9524807ed9c9afac51ebc2c",
+      "size": 14209
+    },
+    {
+      "path": "tests/test_diagnostics.py",
+      "sha256": "8e7e6ec7f26cf28690343337850d0eca4bd8f47265411d55b667059c12af7df7",
+      "size": 9321
+    },
+    {
+      "path": "tests/test_diagnostics_dialog.py",
+      "sha256": "2aab309c107d40724ea8526a96a7ddf7305941575eb99727b4153421e95ed66c",
+      "size": 8413
+    },
+    {
+      "path": "tests/test_diagnostics_async.py",
+      "sha256": "b1f8c067979f590c8fe7660223e900d93e9c2ea61e1eb09347dfceb302a8e5de",
+      "size": 7851
+    },
+    {
+      "path": "app/firewall/packet_headers.py",
+      "sha256": "6322fd1a019601d592c02a37cc668c38c563c8d596730c04f4e3c7f99f2aa142",
+      "size": 1982
+    },
+    {
+      "path": "app/firewall/packet_classifier.py",
+      "sha256": "e89caa4a2be2e34a0467a6c30c4af7ddfed58ab09f79c70161b4e2fabc718049",
+      "size": 21217
+    },
+    {
+      "path": "app/firewall/modules/_packet_utils.py",
+      "sha256": "aea4b0625979f4e97962444ad15e59592d77e0d549622a1f6dea39e926a67bcd",
+      "size": 9658
+    },
+    {
+      "path": "app/firewall/extensions/godmode/classifier.py",
+      "sha256": "5da5aa310015d192f256a7bb7010e9b383a07cb73ec362912180d31bc8996da0",
+      "size": 1773
+    },
+    {
+      "path": "tests/test_packet_classifier_bounds.py",
+      "sha256": "a765edbec3d1ecb6db9fbe69ba4a2b387731b4ce3f6702b5b20013f41a07479a",
+      "size": 4049
+    },
+    {
+      "path": "tests/test_godmode_extension.py",
+      "sha256": "83fab22b26d114979266f74767e5092098f1b814a3ba9a35da1bb13bb05605ab",
+      "size": 4745
+    },
+    {
+      "path": "scripts/native_security_review.py",
+      "sha256": "146ef39c9cb4b98bd227681ab5bc7c9c50e01df5fccf3983cc6883f16727ed07",
+      "size": 1086
+    },
+    {
+      "path": "scripts/release_readiness.py",
+      "sha256": "a1f9e45eca8eef1557fbafa759e95b7e5385a4fb4428eab220d8e414b40400a2",
+      "size": 10342
+    },
+    {
+      "path": "tests/test_native_security_review.py",
+      "sha256": "05a0ee2439b7c08e3d1383d0a3aac792a4d7166ec972155e50e82c59c161df09",
+      "size": 1875
+    },
+    {
+      "path": "tests/test_release_readiness.py",
+      "sha256": "186b484a7e806467911cd8e9ca77d19903c60aa61d7c32fe97374d368331ff9c",
+      "size": 6645
+    },
+    {
+      "path": "tests/test_release_source_archive.py",
+      "sha256": "8171fb00f2aae6cd6a166c6e437acb070cea13b259cd0090266fe93de906268c",
+      "size": 9886
+    },
+    {
+      "path": "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
+      "sha256": "05d83542e4d29377377e875c2c9011713947d9e94ad87f37a21df31283978edd",
+      "size": 2748
+    }
+  ],
+  "release_approved": false,
+  "research_records": [
+    {
+      "record": {
+        "path": "packaging/license-evidence/cpython-native-source-mapping-2026-11-24.json",
+        "sha256": "211bac54348c1610ebbb2e666841eb3d09b76acdfc6cecc024e7bf2f37084fc2",
+        "size": 152845
+      },
+      "schema": "dupez.cpython-native-source-mapping.v1",
+      "scope": "Separately verified source/research observation; this build collector does not promote it to native rebuild proof."
+    },
+    {
+      "record": {
+        "path": "packaging/license-evidence/windivert-native-compilation-2026-11-24.json",
+        "sha256": "b610043ffaa016aea459cb5d5d2a1acf748a725f3d767f9bea3264801015f6b4",
+        "size": 30745
+      },
+      "schema": "dupez.windivert-native-compilation-review.v1",
+      "scope": "Separately verified source/research observation; this build collector does not promote it to native rebuild proof."
+    },
+    {
+      "record": {
+        "path": "packaging/license-evidence/windivert-source-review-2026-11-24.json",
+        "sha256": "6c33f1eea6519689d1573798a54ee9543fd8cef709de68b71a3e158b28874bff",
+        "size": 31491
+      },
+      "schema": "dupez.windivert-source-review.v1",
+      "scope": "Separately verified source/research observation; this build collector does not promote it to native rebuild proof."
+    },
+    {
+      "record": {
+        "path": "packaging/license-evidence/windivert-222-adoption-2026-11-24.json",
+        "sha256": "eb0eed6653a89d56759e4cee4095ee186fa8f8300d00f902a448addd235417f4",
+        "size": 63061
+      },
+      "schema": "dupez.windivert-222-adoption.v1",
+      "scope": "Separately verified source/research observation; this build collector does not promote it to native rebuild proof."
+    },
+    {
+      "record": {
+        "path": "packaging/license-evidence/numpy-msvc-source-mapping-2026-11-29.json",
+        "sha256": "1f8697ad8eb5629c2db04bdb78c125b4f33f0644ddae54b4679694d6eeb9bfa5",
+        "size": 2642
+      },
+      "schema": "dupez.numpy-msvc-source-mapping.v1",
+      "scope": "Separately verified source/research observation; this build collector does not promote it to native rebuild proof."
+    }
+  ],
+  "runner_recipes": [
+    {
+      "path": "build/qt-native-followup-20261129/build_checkpoint.py",
+      "sha256": "5a3c5dbeb561623955635647b038c59af36c573f51754125b9d9691f1b63f3c2",
+      "size": 4180
+    },
+    {
+      "path": "build/qt-native-followup-20261129/verify_archives.py",
+      "sha256": "b810478625666ec908b602b88a514fb773a5716d0931943a5e9c3664b1403da8",
+      "size": 2321
+    },
+    {
+      "path": "build/qt-native-followup-20261129/verify_gpu_runtime.py",
+      "sha256": "6f08bde3690ec17ca80f220ce3da9a1c8bc039c48d8bf9a516f4192d67467611",
+      "size": 2831
+    },
+    {
+      "path": "build/qt-native-followup-20261129/run_full_tests_clean.py",
+      "sha256": "731d2f0b0e036d5e0b482edf318f0a869f7cbbc4f6dd9ef29c72e1a9b805214d",
+      "size": 8488
+    },
+    {
+      "path": "build/qt-native-followup-20261129/run_lint_ast.py",
+      "sha256": "5ab69e6b1cedab12ae5048596026a96d1d39c48954bf6d1bf148604e2a6638a7",
+      "size": 6800
+    },
+    {
+      "path": "build/qt-native-followup-20261129/run_profile_ui.py",
+      "sha256": "e7f5deab0f9c85fe54ea9d759f3484b2e4b39e9e72f3f67d4b21006e31062435",
+      "size": 12111
+    },
+    {
+      "path": "build/qt-native-followup-20261129/check-gpu-evidence.ps1",
+      "sha256": "d16f26286c2ac9444705a36728edc3985715474738eac7363ef865882187d75a",
+      "size": 939
+    }
+  ],
+  "schema": "dupez.qt6121-adoption-verification.v1",
+  "source_archive": {
+    "path": "build/qt-native-followup-20261129/DupeZ-v5.8.0-source.zip",
+    "sha256": "81363cba90fe5bb078a6a18c8019ced7d92ccda816308a503420cabe0efa5a63",
+    "size": 25673998
+  },
+  "source_checkout_clean": true,
+  "source_lint_and_ast": {
+    "ast_failures": [],
+    "log": {
+      "path": "build/qt-native-followup-20261129/lint-ast.log",
+      "sha256": "9ab14e371900dc68f51c6ab7e5c83becb37a0865ea0ea2c490c0906b2f4f888b",
+      "size": 409
+    },
+    "receipt": {
+      "path": "build/qt-native-followup-20261129/lint-ast-receipt.json",
+      "sha256": "5d66b6fe1149a47d05015280e08e226ec1236f0332c318127cf419608d2f3c98",
+      "size": 84718
+    },
+    "recipe": {
+      "path": "build/qt-native-followup-20261129/run_lint_ast.py",
+      "sha256": "5ab69e6b1cedab12ae5048596026a96d1d39c48954bf6d1bf148604e2a6638a7",
+      "size": 6800
+    },
+    "ruff_passed": true,
+    "ruff_version": "0.7.4",
+    "source_unchanged": true,
+    "tracked_python_files": 501
+  },
+  "status": "verified-qt6121-engineering-builds-compat-runtime-pending",
+  "windivert_license_notice_normalization": {
+    "collector": {
+      "path": "build/qt-native-followup-20261129/verify_license_normalization.py",
+      "sha256": "d6991a201d1895bf16394342d09e3e2232134ec8e7baa4e6d7960d406ad4a7fa",
+      "size": 4633
+    },
+    "current_notice": {
+      "path": "packaging/licenses/WinDivert-LICENSE.txt",
+      "sha256": "c00a04bf0dcca8f775da2825a52ab3bd8a5f815f8087078daebe0d751f542812",
+      "size": 61348
+    },
+    "historical_adoption_record": {
+      "path": "packaging/license-evidence/windivert-222-adoption-2026-11-24.json",
+      "sha256": "eb0eed6653a89d56759e4cee4095ee186fa8f8300d00f902a448addd235417f4",
+      "size": 63061
+    },
+    "historical_license_document_reference": {
+      "recorded_path": "packaging/licenses/WinDivert-LICENSE.txt",
+      "recorded_sha256": "14a0cb5214d536e4fdae6aa3f5696f981eeda106cd026e9794bba489ee79d628",
+      "recorded_size": 61349
+    },
+    "historical_record_modified": false,
+    "licensing_approval_inferred": false,
+    "limits": [
+      "Byte equivalence only; this does not attest the process that performed normalization.",
+      "This observation preserves the historical November 24 notice pin and does not approve distribution."
+    ],
+    "normalization": "Removed exactly one extra terminal LF byte; the current notice retains one final LF.",
+    "observed_at_utc": "2026-11-29T21:50:17Z",
+    "observed_on": "2026-11-29",
+    "original_equals_current_plus_one_lf": true,
+    "other_notice_bytes_changed": false,
+    "retained_original_notice": {
+      "path": "build/windivert-native-rebuild-20261124/adoption-review-3/snapshots/packaging/licenses/WinDivert-LICENSE.txt",
+      "sha256": "14a0cb5214d536e4fdae6aa3f5696f981eeda106cd026e9794bba489ee79d628",
+      "size": 61349
+    },
+    "schema": "dupez.license-terminal-newline-normalization.v1"
+  }
+}

@@ -14,6 +14,11 @@ from enum import Enum, auto
 from typing import Tuple
 
 from app.firewall.native_divert_engine import WINDIVERT_ADDRESS
+from app.firewall.packet_headers import (
+    ipv4_transport_bounds,
+    tcp_header_length,
+    udp_payload_length,
+)
 
 __all__ = [
     "PktClass",
@@ -150,39 +155,35 @@ def classify_packet(
 ) -> Tuple[PktClass, int, int, int]:
     """Classify an IPv4 packet by protocol and payload size.
 
-    When ``is_target`` is True, ALL UDP traffic is treated as game
-    traffic (classified by payload size). This is correct for ICS/hotspot
-    setups where the console's only traffic is DayZ.
+    When ``is_target`` is True, all valid UDP traffic uses the size buckets
+    regardless of port. These categories are heuristics, not evidence of
+    application-level meaning; a selected device may carry other traffic.
 
     Returns (classification, protocol, src_port, dst_port).
     """
-    if len(packet_data) < 20:
+    bounds = ipv4_transport_bounds(packet_data)
+    if bounds is None:
         return (PktClass.OTHER, 0, 0, 0)
 
-    version = (packet_data[0] >> 4) & 0xF
-    if version != 4:
-        return (PktClass.OTHER, 0, 0, 0)
-
-    ihl = (packet_data[0] & 0xF) * 4
+    ihl, total_len = bounds
     protocol = packet_data[9]
-    total_len = len(packet_data)
 
     # TCP → CONTROL (BattlEye, Steam auth, session management)
     if protocol == PROTO_TCP:
-        src_port = dst_port = 0
-        if total_len >= ihl + 4:
-            src_port = (packet_data[ihl] << 8) | packet_data[ihl + 1]
-            dst_port = (packet_data[ihl + 2] << 8) | packet_data[ihl + 3]
+        if tcp_header_length(packet_data, ihl, total_len) is None:
+            return (PktClass.OTHER, protocol, 0, 0)
+        src_port = (packet_data[ihl] << 8) | packet_data[ihl + 1]
+        dst_port = (packet_data[ihl + 2] << 8) | packet_data[ihl + 3]
         return (PktClass.CONTROL, protocol, src_port, dst_port)
 
     # UDP → classify by payload size
     if protocol == PROTO_UDP:
-        if total_len < ihl + 8:
+        udp_payload = udp_payload_length(packet_data, ihl, total_len)
+        if udp_payload is None:
             return (PktClass.OTHER, protocol, 0, 0)
 
         src_port = (packet_data[ihl] << 8) | packet_data[ihl + 1]
         dst_port = (packet_data[ihl + 2] << 8) | packet_data[ihl + 3]
-        udp_payload = total_len - ihl - 8
 
         if is_target:
             if udp_payload <= KEEPALIVE_PAYLOAD_MAX:

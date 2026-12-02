@@ -32,14 +32,15 @@ jobs:
       DUPEZ_SIGN_CERT: ''
       DUPEZ_SIGN_PASS: ''
       DUPEZ_SIGN_PRIVKEY: ''
+      DUPEZ_PORTABLE_ONLY: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup canonical release Python 3.11.9
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - name: Setup canonical release Python 3.13.17
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11.9'
+          python-version: '3.13.17'
           architecture: x64
 
       - name: Create repository bootstrap venv
@@ -47,7 +48,10 @@ jobs:
         run: |
           python -m venv .venv
           .\.venv\Scripts\python.exe -I -S -c `
-            "import struct, sys; assert sys.version_info[:3] == (3, 11, 9); assert struct.calcsize('P') == 8"
+            "import struct,sys; raise SystemExit(0 if sys.version_info[:3]==(3,13,17) and struct.calcsize('P')==8 else 1)"
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Canonical Python 3.13.17 x64 verification failed.'
+          }
 
       - name: Build canonical unsigned variants
         shell: cmd
@@ -60,7 +64,7 @@ jobs:
             'dist\DupeZ-GPU.exe',
             'dist\DupeZ-Compat.exe',
             'dist\DupeZ.sbom.json',
-            'dist\DupeZ.vex.json',
+            'dist\DupeZ.vulnerability-review.json',
             'dist\binary-provenance.json'
           )
           foreach ($artifact in $artifacts) {
@@ -98,13 +102,13 @@ jobs:
 
       - name: Upload compact build diagnostics on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frozen-build-diagnostics-${{ github.run_id }}
           path: |
             build\**\warn-*.txt
             build\**\xref-*.html
             dist\DupeZ.sbom.json
-            dist\DupeZ.vex.json
+            dist\DupeZ.vulnerability-review.json
           if-no-files-found: warn
           retention-days: 7

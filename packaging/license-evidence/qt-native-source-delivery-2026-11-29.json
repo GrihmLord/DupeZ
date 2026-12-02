@@ -1,0 +1,1228 @@
+{
+  "adoption_evidence": {
+    "path": "packaging/license-evidence/qt-native-followup-builds-2026-11-29.json",
+    "sha256": "f2bc4592761b9344f7a71f648ac41404892bf4456ed8a2abd744b6591e9e2f7e",
+    "size": 151541
+  },
+  "all_file_bytes_verified": true,
+  "all_recipe_files_match_application_checkpoint": true,
+  "application_checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+  "application_source_archive": {
+    "path": "build/qt-native-followup-20261129/DupeZ-v5.8.0-source.zip",
+    "sha256": "81363cba90fe5bb078a6a18c8019ced7d92ccda816308a503420cabe0efa5a63",
+    "size": 25673998
+  },
+  "collector": {
+    "path": "build/qt-native-source-delivery-20261129/collect_delivery.py",
+    "sha256": "0a5c8397c6910b6d16c099c5d2c2f26fe68f819a46ce2f2e55ec16d8fc9ba721",
+    "size": 19208
+  },
+  "compat_runtime_tested": false,
+  "complete_corresponding_source": false,
+  "creation_scope": "Offline source and metadata collection, exact Git archive/recipe checks and data-only frozen inventory inspection; no bundled source, payload, driver, installer, build backend or Compat runtime executed.",
+  "delivery_gaps": [
+    "Engineering frozen-raster-no-qtnetwork profile only. These retained source inputs and recipes do not establish complete corresponding source, native reproducibility, public delivery, licensing or release approval.",
+    "Source and binary package inventories distinguish retained runtime payloads from candidate-only Qt modules and build tools. Excluded WebEngine and software-OpenGL helper source archives are not supplied.",
+    "Transitive static/native dependency mappings, exact build toolchains, recipient native replacement tests, public retention and owner distribution terms remain unresolved. Existing source notices are conservative and may cover files not linked into retained binaries.",
+    "The exact application source checkpoint, observed frozen native inventories, profile lock, effective component inventory, source records and recipient recipes are bound by the engineering bundle receipt.",
+    "bundle-packaging: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "bundle-pyqt-builder: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "bundle-setuptools: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "bundle-sip: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "cffi: Bundled libffi and generated compiler inputs require exact source/build mapping beyond the CFFI source archive.",
+    "charset-normalizer: Compiled mypyc extensions and bundled runtime helpers require exact mypy/mypyc toolchain and source mapping.",
+    "clumsy: The release tag resolves to the pinned source commit, and its external IUP dependency matches the official IUP DLL. Two recorded alternative-toolchain builds compile the unchanged upstream C and produce identical outputs. Historical shipped-binary reconstruction, local vendored functional changes and runtime replacement/compatibility remain unproven.",
+    "cpython-runtime: The supplemental native-transitive-source-inputs.json retains the six versions selected by the pinned PCbuild metadata; Expat remains vendored in this interpreter archive. Original compiler/configuration correspondence and native rebuild/replacement remain unproven. OS-loaded DLLs are not supplied as source inputs; applicable source exclusions require separate assessment.",
+    "cryptography: The native Rust extension embeds OpenSSL and Rust crates; exact vendor sources, lockfile/toolchain correspondence, patches and rebuild proof remain unresolved.",
+    "freeze-altgraph: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "freeze-packaging: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "freeze-pefile: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "freeze-pyinstaller-hooks-contrib: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "freeze-pywin32-ctypes: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "freeze-setuptools: Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels.",
+    "historical-windivert-clumsy: This historical source role covers the declared WinDivert 2.2.0 vendored packages in application/Clumsy source archives and the 2.2.0-A header/import-library dependency selected by the Clumsy rebuild recipe. The separately inventoried current managed DLL/driver uses WinDivert 2.2.2. Original DLL/driver/example reconstruction, historical signing/toolchain inputs and complete source correspondence remain unproven.",
+    "inno-setup: Retained as effective-inventory tooling metadata; no installer executable is included in the two frozen application artifacts.",
+    "iup: The bundled iup.dll matches the official IUP 3.30 Win64 dll16 package and pinned Clumsy dependency. All 2745 retained source files match SVN r5892 exactly or with line-ending differences. Two alternative-toolchain builds with the recorded typed-pointer patch produce identical outputs and pass a limited inert API/image test. Historical shipped-binary compiler/configuration reconstruction and full application replacement/compatibility remain unproven.",
+    "iup: SourceForge's stable archive locator redirects to an expiring signed mirror URL. The collector intentionally rejects redirects and query tokens; use a separately reviewed bounded acquisition, then verify the cached size/hash before collection.",
+    "numpy: The shipped OpenBLAS DLL and its compiled numerical/Fortran dependencies require exact source/build mapping; the separately bundled renamed MSVC runtime requires its own distribution provenance.",
+    "pillow: Native image extensions embed codec/color/compression dependencies, including AVIF/WebP/JPEG/TIFF/LittleCMS families; exact linked dependency inventory, source pins and build recipes remain unresolved.",
+    "psutil: Native extension compiler/configuration correspondence remains unproven.",
+    "pyqt6: Exact upstream source retained; native binding/runtime rebuild configuration, toolchain and reproducibility remain unproven.",
+    "pyqt6-sip: Exact upstream source retained; native binding/runtime rebuild configuration, toolchain and reproducibility remain unproven.",
+    "pywin32: Native extension and bundled Windows runtime/toolchain source correspondence remains unproven.",
+    "pyyaml: The compiled YAML extension requires exact libyaml source/build mapping beyond the Python sdist.",
+    "qtbase-native: Official-release source contents match the installer export after removing only its declared root prefix; differing container metadata is retained in the source-export evidence. Native compiler flags, tools, patches, transitive-source completeness and DLL reproduction remain unproven.",
+    "qtimageformats-native: Official-release source contents match the installer export after removing only its declared root prefix; differing container metadata is retained in the source-export evidence. Native compiler flags, tools, patches, transitive-source completeness and DLL reproduction remain unproven.",
+    "qtsvg-native: Official-release source contents match the installer export after removing only its declared root prefix; differing container metadata is retained in the source-export evidence. Native compiler flags, tools, patches, transitive-source completeness and DLL reproduction remain unproven.",
+    "qttools-translation-compiler: Source for the reviewed translation compiler is supplied; the compiler and QtCore were not independently rebuilt. Rebuilding catalogs used exact publisher binaries and private MSVC runtime inputs.",
+    "qttranslations-native: Official-release source contents match the installer export after removing only its declared root prefix; differing container metadata is retained in the source-export evidence. Native compiler flags, tools, patches, transitive-source completeness and DLL reproduction remain unproven.",
+    "runtime-msvc: Microsoft runtime source is not supplied. Exact private-stage binaries and Python-bundled VCRUNTIME pins are recorded separately; distribution entitlement and applicable licensed runtime/toolchain terms are unresolved.",
+    "runtime-msvc-numpy: NumPy 2.4.6 bundles a renamed Microsoft MSVCP140 runtime with file version 14.40.33810.0. Its exact wheel/member bytes are mapped separately from NumPy source and the newer private/base Microsoft runtime. Microsoft source is not supplied; applicable source exclusions, redistribution entitlement and notice/delivery assessment remain unresolved.",
+    "sounddevice: The shipped PortAudio DLL requires exact upstream revision, patches, toolchain and source-rebuild mapping.",
+    "windivert: The selected WinDivert 2.2.2 source is pinned to the official release commit. The managed DLL/driver upgrade is covered by separate source, byte-provenance, API and signature evidence. Kernel-driver reconstruction, actual driver-effect compatibility and applicable signing/replacement constraints remain unresolved; compile-only DLL checks do not establish those outcomes.",
+    "zeroconf: Generated C extension/toolchain correspondence remains unproven.",
+    "Supplemental sources for retained CPython native dependencies only; every component belongs to parent cpython-runtime.",
+    "This source collection does not establish complete corresponding source, original native rebuilds, applicable distribution entitlement or release approval.",
+    "Expat source and license remain in the existing exact CPython archive; excluded SQLite and Tcl/Tk payloads are not added. Official binary-dependency comparison files are evidence inputs and are not source archives.",
+    "cpython-bzip2: Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven.",
+    "cpython-libffi: Exact source-deps commit selected by CPython release defaults is retained. Original compiler/SDK flags, overrides, generated inputs and source-to-binary rebuild equivalence remain unproven.",
+    "cpython-libffi: Matching official prebuilt dependency DLL bytes, where recorded separately, proves byte provenance rather than a source rebuild.",
+    "cpython-mpdecimal: Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven.",
+    "cpython-openssl: Exact source-deps commit selected by CPython release defaults is retained. Original compiler/SDK flags, overrides, generated inputs and source-to-binary rebuild equivalence remain unproven.",
+    "cpython-openssl: Matching official prebuilt dependency DLL bytes, where recorded separately, proves byte provenance rather than a source rebuild.",
+    "cpython-xz: Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven.",
+    "cpython-zlib: Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven."
+  ],
+  "distribution_approved": false,
+  "historical_source_roles": [
+    {
+      "application_vendored_root": "app/firewall/clumsy_src/",
+      "complete_corresponding_source": false,
+      "current_managed_runtime_component": "windivert",
+      "current_managed_runtime_version": "2.2.2",
+      "declared_vendored_package_prefixes": [
+        "external/WinDivert-2.2.0-A/",
+        "external/WinDivert-2.2.0-B/",
+        "external/WinDivert-2.2.0-C/"
+      ],
+      "driver_signing_or_toolchain_complete": false,
+      "external_binary_archive_supplied_separately": false,
+      "external_recipe_input": {
+        "path": "build/native-source-mapping-20261025/archives/WinDivert-2.2.0-A.zip",
+        "sha256": "2a7630aac0914746fbc565ac862fa096e3e54233883ac52d17c83107496b7a7f",
+        "size": 394610
+      },
+      "historical_source_used_for_current_runtime_mapping": false,
+      "original_binary_reconstruction_proven": false,
+      "parent_source_component": "clumsy",
+      "recipe": "recipes/scripts/native_rebuild/build_clumsy.py",
+      "scope": "Historical vendored dependencies in the application/Clumsy source archives and the header/import-library input selected by the Clumsy rebuild recipe. Prefixes identify declared roles, not an attestation that every vendored binary is reproduced by these sources.",
+      "source_archive": {
+        "filename": "WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+        "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16",
+        "size": 203333,
+        "url": "https://codeload.github.com/basil00/WinDivert/zip/091ffb3d49094253bacaee5c7cdd227409218ad8"
+      },
+      "source_component": "historical-windivert-clumsy",
+      "version": "2.2.0"
+    }
+  ],
+  "independent_recipient_machine_rebuild_proven": false,
+  "independent_verification_processes": 2,
+  "inventory": {
+    "all_native_source_mapping_complete": false,
+    "direct_source_components": 48,
+    "observed_native_files": {
+      "compat": 114,
+      "gpu": 114
+    },
+    "outer_zip_members_including_receipt": 122,
+    "payload_file_groups": {
+      "application": 1,
+      "archives": 52,
+      "context": 6,
+      "evidence": 16,
+      "notices": 4,
+      "recipes": 38
+    },
+    "payload_files": 121,
+    "source_archive_bytes": 292219039,
+    "source_archives": 52,
+    "source_components": 54,
+    "transitive_source_components": 6,
+    "uncollected_components": [
+      "runtime-msvc",
+      "runtime-msvc-numpy"
+    ]
+  },
+  "licensing_approval_inferred": false,
+  "limitations": [
+    "Every observed native file is assigned a source component, not an attested source rebuild.",
+    "Version-matched sources do not prove all static dependencies, patches or compiler inputs.",
+    "Candidate-only modules and build tools remain separately inventoried; full source archives can contain unused code.",
+    "Existing recipe and notice files are reproduced as evidence, not licensing or release approval.",
+    "Separately dated native records demonstrate bounded alternative-toolchain compilation; they do not prove complete historical binary reconstruction or full application compatibility.",
+    "The local bundle has not been uploaded or delivered to a recipient, and its large source archives remain outside the tracked evidence JSON.",
+    "Two Microsoft runtime source families are uncollected; technical provenance does not decide distribution entitlement. Six CPython transitive sources are supplied, while other transitive sources and original compiler/build configurations remain incomplete."
+  ],
+  "native_application_executed_during_collection": false,
+  "native_rebuild_proven": false,
+  "observed_on": "2026-11-29",
+  "packet_or_driver_effects_activated": false,
+  "process_input_pins": [
+    {
+      "path": "build/qt-native-source-delivery-20261129/run_bundles.py",
+      "sha256": "56077144a1a6964a57458baca08225b405c3d7847a41c6ce9148b38f5da22a6f",
+      "size": 11031
+    },
+    {
+      "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/preservation.json",
+      "sha256": "bcffef397c15d73ddcf1b9d41c05328673134a0601ddd8a0edccf003a34c1322",
+      "size": 1546
+    },
+    {
+      "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/run_bundles.py",
+      "sha256": "d1fab42007322c4280c4b1f637df314b8d3a53ddadb4bc97c449bfc1bee6e47d",
+      "size": 9575
+    },
+    {
+      "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/process-receipt.json",
+      "sha256": "c8d72dd1da4a72c7ecaa5a6bdb679c5e4ad33b26d42a7e83fb706bbf4478934c",
+      "size": 25750
+    },
+    {
+      "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/create-final-a.log",
+      "sha256": "0f589f30ddc90c6ef62031b216969c691c3676dc0a9b71553186feaa7472dde8",
+      "size": 90
+    },
+    {
+      "path": "scripts/engineering_source_bundle.py",
+      "sha256": "7a264ac945ccff11cf13b8bd6c42c4bfb7d59b72948a9f97e97519d252b07cd4",
+      "size": 35361
+    },
+    {
+      "path": "scripts/corresponding_source.py",
+      "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e",
+      "size": 34309
+    },
+    {
+      "path": "scripts/prepare_qt_candidate.py",
+      "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+      "size": 38588
+    },
+    {
+      "path": "scripts/prepare_qt_adoption.py",
+      "sha256": "1428652ceed866e792db91e7ecc3f9ff926f754f4376cd52f593aecfd02bc80b",
+      "size": 31214
+    },
+    {
+      "path": "scripts/verify_qt_source_correspondence.py",
+      "sha256": "5969002ec9e9929502f1db20fda6cb6d21aa4d5db0ea39f3c63f3422445144f1",
+      "size": 12320
+    },
+    {
+      "path": "scripts/verify_qt6121_translation_sources.py",
+      "sha256": "68281bc222605c47ce9d05d49b28db96273328a103f5ee75c17e317385c399bf",
+      "size": 17963
+    },
+    {
+      "path": "scripts/verify_qt_translation_sources.py",
+      "sha256": "bafb3fbc008de815f67c67ab08afa996d8679a673b85b98e7e044e3be47c7a6e",
+      "size": 13658
+    },
+    {
+      "path": "scripts/validate_frozen_runtime.py",
+      "sha256": "44d1d4aaead0d01e3b4e16cb71c9bab1cfde96a3853e1e1543a0e11456d3c471",
+      "size": 85139
+    },
+    {
+      "path": "scripts/msvc_runtime_stage.py",
+      "sha256": "f30e92e936cc08fcfe3ad27be1a99a5238006d9cb73d8561c9577773aef99540",
+      "size": 10997
+    },
+    {
+      "path": "scripts/native_build_evidence.py",
+      "sha256": "bfb532794003c67ff4aa8be48d5441b87cdc2c255ae843f725ef67b1010c4164",
+      "size": 19208
+    },
+    {
+      "path": "scripts/license_payload.py",
+      "sha256": "a54a088a5475811e9369bd78f4c705bc2d15fdfe9a3471eacd1d827cf2cf792d",
+      "size": 32828
+    },
+    {
+      "path": "scripts/release_preflight.py",
+      "sha256": "db54b2e925665a4752831e882d44e68236b3e908dc0a6aeacebb29f5a45951da",
+      "size": 122169
+    },
+    {
+      "path": "scripts/sbom.py",
+      "sha256": "40397a56c7c12f50d783c3d13208fb17047723faf1a93ee3035b0661a94b49c8",
+      "size": 7266
+    },
+    {
+      "path": "scripts/native_security_review.py",
+      "sha256": "146ef39c9cb4b98bd227681ab5bc7c9c50e01df5fccf3983cc6883f16727ed07",
+      "size": 1086
+    },
+    {
+      "path": "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
+      "sha256": "05d83542e4d29377377e875c2c9011713947d9e94ad87f37a21df31283978edd",
+      "size": 2748
+    },
+    {
+      "path": "scripts/verify_requirements_lock.py",
+      "sha256": "c71e7d9518269388c16e62276f88e4a6506b686c1586757bfcc01743b01fdc4e",
+      "size": 14264
+    },
+    {
+      "path": "packaging/build_common.py",
+      "sha256": "6894ad4736b84a1744d0cdf7b1c6ec53c494b1ec966a8c4a48f6984e652165aa",
+      "size": 17502
+    },
+    {
+      "path": "scripts/native_rebuild/__init__.py",
+      "sha256": "dfa4762318ebf9851ca3dc1a7ba03253c1eee9d4849f42080ad93def4f9c46ed",
+      "size": 71
+    },
+    {
+      "path": "scripts/native_rebuild/common.py",
+      "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af",
+      "size": 8387
+    },
+    {
+      "path": "scripts/native_rebuild/process.py",
+      "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+      "size": 11526
+    },
+    {
+      "path": "scripts/native_rebuild/acquire_toolchain.py",
+      "sha256": "96ed6c66f8794f85ea393c6b28db6be2b80c79e9de5a9422f3cea165cb437872",
+      "size": 8230
+    },
+    {
+      "path": "scripts/native_rebuild/build_iup.py",
+      "sha256": "c5644331787912978847f7e59a6241bf4e4da1011512c55f65625b9eb883db5b",
+      "size": 13209
+    },
+    {
+      "path": "scripts/native_rebuild/build_clumsy.py",
+      "sha256": "12861637e1841b54e9d5c2e32c8368155de9d457d08cc34d16a14eeeda4629af",
+      "size": 12006
+    },
+    {
+      "path": "scripts/native_rebuild/build_windivert.py",
+      "sha256": "968675e8b7e71065b6ce0b54622d40d268dc18e7c8991f09f7dee228a6e24757",
+      "size": 9934
+    },
+    {
+      "path": "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+      "sha256": "9e9cbbb57a4040a765ba0f6d5ca7a1ae6b00a6e5a34a8d676c8a15a44aeeba60",
+      "size": 1800
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_tools.py",
+      "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba",
+      "size": 9449
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_core.py",
+      "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded",
+      "size": 17748
+    },
+    {
+      "path": "scripts/verify_cpython_native_sources.py",
+      "sha256": "9d82d022557a595e0c90d20b8b59b537638d62923c22d71bd114ec46ad127df8",
+      "size": 17709
+    },
+    {
+      "path": "packaging/native-transitive-source-inputs.json",
+      "sha256": "5ff585c48ec48de09cfe2cb533eac894fe1a0b7b1309c30b9d7cb7131f261d12",
+      "size": 7235
+    },
+    {
+      "path": "packaging/native-patches/iup-3.30-win32-dib-pointer.patch",
+      "sha256": "498a45796bf6cfb390a718df7a322d0b87670babf6d2696693428bb5ff33a6ae",
+      "size": 501
+    },
+    {
+      "path": "docs/legal/ENGINEERING_SOURCE_REBUILD_2026-11-24.md",
+      "sha256": "64fb1f26849568c279140ccf744cd747309d0b64e7cac6f52ece37b7053a555a",
+      "size": 14069
+    },
+    {
+      "path": "packaging/native_runtime_policy.py",
+      "sha256": "1c7c6ad26b6580f5b1c7f1f8436838dd313dcd54a28d5d25d5aca0af55fe2608",
+      "size": 22171
+    },
+    {
+      "path": "packaging/msvc-redist-inputs.json",
+      "sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+      "size": 3466
+    },
+    {
+      "path": "packaging/qt-raster-no-network-inputs.json",
+      "sha256": "5371b077d07336086513a7563a074d0fc505df027bd1f7699f764cca2ca41ff1",
+      "size": 10732
+    },
+    {
+      "path": "packaging/requirements-build-locked.txt",
+      "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc",
+      "size": 2733
+    },
+    {
+      "path": "packaging/dupez_gpu.spec",
+      "sha256": "f1e6a03213ad4f57fed35082581f5b58ec25e860f61b5873f6cc030ba13d36fd",
+      "size": 812
+    },
+    {
+      "path": "packaging/dupez_compat.spec",
+      "sha256": "a97e769164b53c36e4a5d9f84c7291fa26af628561a42c759786f641b65f6ab9",
+      "size": 1014
+    },
+    {
+      "path": "scripts/verify_iup_source_archive.py",
+      "sha256": "d5f68769f0dc080e6a73f950b158b8e94706a76c3eaa15b8cb00912d3f118a46",
+      "size": 18589
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-input-review-2026-11-24.json",
+      "sha256": "d3adb16e9389055e8cc5c2b6a00949f58de2a542f260536e3e268d7ee5731475",
+      "size": 37260
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-source-correspondence-2026-11-24.json",
+      "sha256": "11c4a11a540e2098ac4c970f665d4cb36a594e8f6730dcc4d62318bf7e4aab30",
+      "size": 16474
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-translations-2026-11-24.json",
+      "sha256": "d0e1b4fcbeec0ccc6302527cef932d706ea51d1abc8e11b5b1793f8860518759",
+      "size": 159446
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-licensing-review-2026-11-24.json",
+      "sha256": "e231e28d497e96fd7c018cedd66ec47dd54c306b2285b5d5d16b7c9bbd901f42",
+      "size": 23459
+    },
+    {
+      "path": "packaging/license-evidence/msvc-private-stage-2026-11-24.json",
+      "sha256": "4dcca1aa66dcdd524bb6d4d97ee7ed6c5d312357095239f8f43bc172282eadc1",
+      "size": 43462
+    },
+    {
+      "path": "packaging/license-evidence/iup-source-review-2026-11-24.json",
+      "sha256": "f5b7f1c2db958a9d0a8359c04e9b1b6196aee55bb0c981070a53e43512248f14",
+      "size": 11151
+    },
+    {
+      "path": "packaging/license-evidence/iup-source-archive-review-2026-11-24.json",
+      "sha256": "a6c0ed23efe6535dba76cb11cb1afca04001872cdbdca92992092c4637c55cd1",
+      "size": 34142
+    },
+    {
+      "path": "packaging/license-evidence/clumsy-native-compilation-2026-11-24.json",
+      "sha256": "962d9fc7fcfcd35c85e22d35cf6228f40c215e25f48cca225a6a3fb2d730898c",
+      "size": 172364
+    },
+    {
+      "path": "packaging/license-evidence/iup-native-compilation-2026-11-24.json",
+      "sha256": "a0f78631d70836f0dec2d31d80ff3fc8dbf72cc8349b1f52ddaa2aa0ee06170a",
+      "size": 21439
+    },
+    {
+      "path": "packaging/license-evidence/cpython-native-source-mapping-2026-11-24.json",
+      "sha256": "211bac54348c1610ebbb2e666841eb3d09b76acdfc6cecc024e7bf2f37084fc2",
+      "size": 152845
+    },
+    {
+      "path": "packaging/license-evidence/windivert-native-compilation-2026-11-24.json",
+      "sha256": "b610043ffaa016aea459cb5d5d2a1acf748a725f3d767f9bea3264801015f6b4",
+      "size": 30745
+    },
+    {
+      "path": "packaging/license-evidence/windivert-source-review-2026-11-24.json",
+      "sha256": "6c33f1eea6519689d1573798a54ee9543fd8cef709de68b71a3e158b28874bff",
+      "size": 31491
+    },
+    {
+      "path": "packaging/license-evidence/windivert-222-adoption-2026-11-24.json",
+      "sha256": "eb0eed6653a89d56759e4cee4095ee186fa8f8300d00f902a448addd235417f4",
+      "size": 63061
+    },
+    {
+      "path": "packaging/license-evidence/numpy-msvc-source-mapping-2026-11-29.json",
+      "sha256": "1f8697ad8eb5629c2db04bdb78c125b4f33f0644ddae54b4679694d6eeb9bfa5",
+      "size": 2642
+    },
+    {
+      "path": "packaging/license-evidence/qt-core-native-compilation-2026-11-24.json",
+      "sha256": "325ec854058fbd2dc1b391f4932651a2035e9dd79efbd00d4c419eaffad8f2a9",
+      "size": 37029
+    },
+    {
+      "path": "packaging/license-evidence/qt-native-followup-builds-2026-11-29.json",
+      "sha256": "f2bc4592761b9344f7a71f648ac41404892bf4456ed8a2abd744b6591e9e2f7e",
+      "size": 151541
+    },
+    {
+      "path": "build/qt-native-followup-20261129/build-receipt.json",
+      "sha256": "1211885a22f85713180cc49734f3b52fa95c02ad17d7f852e05efbb58e84de45",
+      "size": 757
+    },
+    {
+      "path": "build/qt-native-followup-20261129/DupeZ-v5.8.0-source.zip",
+      "sha256": "81363cba90fe5bb078a6a18c8019ced7d92ccda816308a503420cabe0efa5a63",
+      "size": 25673998
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+      "sha256": "bbe6b6086a26226e13b72f1b9a4ef7f4b2539279f3053893b6fdd96ff7c094c8",
+      "size": 57287945
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/runtime/DupeZ-Compat.exe",
+      "sha256": "dc95e62191031cf917ce03000ed8570e0cd147846479f16130bc06a2551003ac",
+      "size": 57289113
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/engineering-profile.json",
+      "sha256": "703f81357804cd738da5c734c1b7c340c77921429e49761838316f1ff1322d46",
+      "size": 106312
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+      "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664",
+      "size": 255200
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/pyvenv.cfg",
+      "sha256": "1d76515efed8c21ad0990191d1028b1e596afe1c3697b6db8b86623424121908",
+      "size": 481
+    },
+    {
+      "path": "build/native-security-20261024/python-3.13.17/runtime/tools/python.exe",
+      "sha256": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+      "size": 105696
+    },
+    {
+      "path": "packaging/engineering-source-inputs.json",
+      "sha256": "a7b450e7a85c9aed52a7a1c238b6e4dcdf2a360bdb8ffb510953c664802dfe63",
+      "size": 37604
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/packaging-26.3.tar.gz",
+      "sha256": "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79",
+      "size": 313412
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/pyqt_builder-1.20.1.tar.gz",
+      "sha256": "b303cd9ec7a04100ecb66fcbcae432c409e22a98153249bf504db5900a361de3",
+      "size": 5249945
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/setuptools-84.2.1.tar.gz",
+      "sha256": "3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc",
+      "size": 1230289
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/sip-6.17.1.tar.gz",
+      "sha256": "34e2c1389e25394f5ba3c6b9d999d04373baf8d7161410536d444f48226d2f50",
+      "size": 3158278
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/certifi-2026.10.23.tar.gz",
+      "sha256": "a9895e6e2758b371e0545e321a3a8fd1fcfd9829ada8824a936dfb16aaaf36cd",
+      "size": 136225
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/cffi-2.0.0.tar.gz",
+      "sha256": "44d1b5909021139fe36001ae048dbdde8214afa20200eda0f64c068cac5d5529",
+      "size": 523588
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/charset_normalizer-3.4.7.tar.gz",
+      "sha256": "ae89db9e5f98a11a4bf50407d4363e7b09b31e55bc117b4f7d80aab97ba009e5",
+      "size": 144271
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/clumsy-0.3.4-bc87e73066168520d76122c9165e99ea703b166c.zip",
+      "sha256": "b641300d1f9c6b3be1699ea9f9222052f212b116f2c72ad18ad8f687f63337bb",
+      "size": 18533657
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/colorama-0.4.6.tar.gz",
+      "sha256": "08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44",
+      "size": 27697
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/Python-3.13.17.tar.xz",
+      "sha256": "6020bd10aff3bf4821be16f088ebb1591beb7b811dcd8fab1da8f7c22a7b27e7",
+      "size": 23233336
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/cryptography-50.0.2.tar.gz",
+      "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+      "size": 880623
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/et_xmlfile-2.0.0.tar.gz",
+      "sha256": "dab3f4764309081ce75662649be815c4c9081e88f0837825f90fd28317d4da54",
+      "size": 17234
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/altgraph-0.17.5.tar.gz",
+      "sha256": "c87b395dd12fabde9c99573a9749d67da8d29ef9de0125c7f536699b4a9bc9e7",
+      "size": 48428
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/packaging-26.2.tar.gz",
+      "sha256": "ff452ff5a3e828ce110190feff1178bb1f2ea2281fa2075aadb987c2fb221661",
+      "size": 228134
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/pefile-2024.8.26.tar.gz",
+      "sha256": "3ff6c5d8b43e8c37bb6e6dd5085658d658a7a0bdcd20b6a07b1fcfc1c4e9d632",
+      "size": 76008
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/pyinstaller_hooks_contrib-2026.6.tar.gz",
+      "sha256": "bef5002c32f4f50bd55b005da12cff64eca8783e7eaf86a06a62410164bab725",
+      "size": 173354
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/pywin32-ctypes-0.2.3.tar.gz",
+      "sha256": "d162dc04946d704503b2edc4d55f3dba5c1d539ead017afa00142c38b9885755",
+      "size": 29471
+    },
+    {
+      "path": "build/engineering-source-20261124/archives/setuptools-83.0.0.tar.gz",
+      "sha256": "025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef",
+      "size": 1154254
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+      "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16",
+      "size": 203333
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/idna-3.18.tar.gz",
+      "sha256": "ffb385a7e039654cef1ab9ef32c6fafe283c0c0467bba1d9029738ce4a14a848",
+      "size": 196711
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/ifaddr-0.2.0.tar.gz",
+      "sha256": "cc0cbfcaabf765d44595825fb96a99bb12c79716b73b44330ea38ee2b0c4aed4",
+      "size": 10485
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/inno-setup-6.7.1-cfdf48923178df4b4f040e038b423aa555a61ffc.zip",
+      "sha256": "a34e941cc11eed78258cf6ec91d3db3685789c6df286ad0d34feeddcd205ffa3",
+      "size": 5605977
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/iup-3.30_Sources.zip",
+      "sha256": "92e1b56a6c78eeaca7cce3897536d333787e27e3ec25f94487dd0ab1d8d053e6",
+      "size": 14226631
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/keyboard-0.13.5.zip",
+      "sha256": "63ed83305955939ca5c9a73755e5cc43e8242263f5ad5fd3bb7e0b032f3d308b",
+      "size": 71798
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/numpy-2.4.6.tar.gz",
+      "sha256": "f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda",
+      "size": 20735807
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/openpyxl-3.1.5.tar.gz",
+      "sha256": "cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050",
+      "size": 186464
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pillow-13.0.0.tar.gz",
+      "sha256": "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510",
+      "size": 47058631
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/psutil-7.2.2.tar.gz",
+      "sha256": "0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372",
+      "size": 493740
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pycparser-3.0.tar.gz",
+      "sha256": "600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29",
+      "size": 103492
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pyinstaller-6.22.2.tar.gz",
+      "sha256": "89b65a3ad07d9dd5832253e37bc45f31872d10d7f9d5c9fd0fdd6088a83829dd",
+      "size": 4092631
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/cache/pyqt6-6.12.1.tar.gz",
+      "sha256": "17bb18b3ae953ab54b23026291ecea2579b028597b56c281a752c8ed66dd1a58",
+      "size": 1108330
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/cache/pyqt6_sip-13.13.1.tar.gz",
+      "sha256": "83c3c9cb93b6c631af7048084fb0f234b610a01edbf9b2b44c4ee4bda4197efe",
+      "size": 95283
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pyqtgraph-0.14.0-a20028b98294b9cc8770f2015a92eb342224b788.zip",
+      "sha256": "dac660287f19e5603a3a60af5e17d21fb1aa96236052fcade777003fd0be1e83",
+      "size": 2753547
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pyserial-3.5.tar.gz",
+      "sha256": "3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb",
+      "size": 159125
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pywin32-312-2a277cb5552756c2b4d42b524dc36d25e0bb6354.zip",
+      "sha256": "1e679e6b691e153c1665e7ac2c03dd4e0e491cbedf3d01db2c61c36257c4ed39",
+      "size": 5898850
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/pyyaml-6.0.3.tar.gz",
+      "sha256": "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f",
+      "size": 130960
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/public-source/qtbase-everywhere-src-6.12.1.tar.xz",
+      "sha256": "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53",
+      "size": 51507200
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/public-source/qtimageformats-everywhere-src-6.12.1.tar.xz",
+      "sha256": "20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608",
+      "size": 1847108
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/public-source/qtsvg-everywhere-src-6.12.1.tar.xz",
+      "sha256": "6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1",
+      "size": 2342960
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/public-source/qttools-everywhere-src-6.12.1.tar.xz",
+      "sha256": "0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640",
+      "size": 10937792
+    },
+    {
+      "path": "build/qt6121-inputs-20261124/public-source/qttranslations-everywhere-src-6.12.1.tar.xz",
+      "sha256": "5d537a0b849df9a0586fb20435ce232bc3e21e95025134f6ea8f5cc19622158a",
+      "size": 1770004
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/requests-2.34.2.tar.gz",
+      "sha256": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed",
+      "size": 142856
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/sounddevice-0.5.5.tar.gz",
+      "sha256": "22487b65198cb5bf2208755105b524f78ad173e5ab6b445bdab1c989f6698df3",
+      "size": 143191
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/urllib3-2.8.0.tar.gz",
+      "sha256": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63",
+      "size": 458972
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/WinDivert-2.2.2-1789526ecfb9ff5397c94f9f54c1a3dc2fb60440.zip",
+      "sha256": "25054821d47ec0ef2227c79f3d6688a3a11d6a128d8f103710d1022e92ea1054",
+      "size": 203965
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/zeroconf-0.150.0.tar.gz",
+      "sha256": "a5fe7feab1de6ef5e541e0a3d07e534fd91629b813fc27281593584100f63164",
+      "size": 213634
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/bzip2-1.0.8-cpython-05301997b2f9590f49c672cf3dfd3d3dfa7ad521.zip",
+      "sha256": "44b15bede52b32f8673a2976621a847258b041243c003e30f4d9a05214785fe5",
+      "size": 834849
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/libffi-3.4.4-cpython-73b247f34ef3ae1859b8c2c34d321d34ebc5db15.zip",
+      "sha256": "8e9aa32f58c8cefd4bef8d4bbcea111154a84ff9213dbe16379ebd24292fa81e",
+      "size": 1752606
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/mpdecimal-4.0.0-cpython-48316ec025c1ebe500854c332be0a12c640c7301.zip",
+      "sha256": "83d632cd1eb511eba6fdbd4a2f17ad16ca34c8e04558a4ca4e4d460d56471c22",
+      "size": 413992
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/openssl-3.5.9-cpython-9781f5eb703412922b70d69b4f1e10e54e1bd303.zip",
+      "sha256": "beb9f32ccebbe4ba58a2d72d26b8a5217a75f542217746acfc6f2b10a698377e",
+      "size": 57538596
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/xz-5.2.5-cpython-c6bc0c612605622aaef101a33a751f9de2ecc193.zip",
+      "sha256": "d99882a8f9fd48be0e605e27e3c077e5eaab370f6f52ebcc8ff754480ffdf0bc",
+      "size": 2087588
+    },
+    {
+      "path": "build/native-transitives-20261124/archives/zlib-1.3.1-cpython-4dc98e1909830e2bdc2a9cc2236e3c5d5037335b.zip",
+      "sha256": "39d867c083ebc37c77cf03a442f87c0f83db006eb64343bd4a19f1c84c26f50c",
+      "size": 1733727
+    }
+  ],
+  "process_receipt": {
+    "path": "build/qt-native-source-delivery-20261129/process-receipt.json",
+    "sha256": "ff525c90d84a34d3468e51224e9d98df322637a906b4b0b065c07deedeff1a21",
+    "size": 30190
+  },
+  "process_runner": {
+    "path": "build/qt-native-source-delivery-20261129/run_bundles.py",
+    "sha256": "56077144a1a6964a57458baca08225b405c3d7847a41c6ce9148b38f5da22a6f",
+    "size": 11031
+  },
+  "profile": "frozen-raster-no-qtnetwork",
+  "public_delivery_proven": false,
+  "recipe_and_manifest_checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+  "recipe_inputs": [
+    {
+      "path": "scripts/engineering_source_bundle.py",
+      "sha256": "7a264ac945ccff11cf13b8bd6c42c4bfb7d59b72948a9f97e97519d252b07cd4",
+      "size": 35361
+    },
+    {
+      "path": "scripts/corresponding_source.py",
+      "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e",
+      "size": 34309
+    },
+    {
+      "path": "scripts/prepare_qt_candidate.py",
+      "sha256": "2a73c9465a9e5cf05305f2277041aa0dae0d3240fec5bd758ac766376aeca017",
+      "size": 38588
+    },
+    {
+      "path": "scripts/prepare_qt_adoption.py",
+      "sha256": "1428652ceed866e792db91e7ecc3f9ff926f754f4376cd52f593aecfd02bc80b",
+      "size": 31214
+    },
+    {
+      "path": "scripts/verify_qt_source_correspondence.py",
+      "sha256": "5969002ec9e9929502f1db20fda6cb6d21aa4d5db0ea39f3c63f3422445144f1",
+      "size": 12320
+    },
+    {
+      "path": "scripts/verify_qt6121_translation_sources.py",
+      "sha256": "68281bc222605c47ce9d05d49b28db96273328a103f5ee75c17e317385c399bf",
+      "size": 17963
+    },
+    {
+      "path": "scripts/verify_qt_translation_sources.py",
+      "sha256": "bafb3fbc008de815f67c67ab08afa996d8679a673b85b98e7e044e3be47c7a6e",
+      "size": 13658
+    },
+    {
+      "path": "scripts/validate_frozen_runtime.py",
+      "sha256": "44d1d4aaead0d01e3b4e16cb71c9bab1cfde96a3853e1e1543a0e11456d3c471",
+      "size": 85139
+    },
+    {
+      "path": "scripts/msvc_runtime_stage.py",
+      "sha256": "f30e92e936cc08fcfe3ad27be1a99a5238006d9cb73d8561c9577773aef99540",
+      "size": 10997
+    },
+    {
+      "path": "scripts/native_build_evidence.py",
+      "sha256": "bfb532794003c67ff4aa8be48d5441b87cdc2c255ae843f725ef67b1010c4164",
+      "size": 19208
+    },
+    {
+      "path": "scripts/license_payload.py",
+      "sha256": "a54a088a5475811e9369bd78f4c705bc2d15fdfe9a3471eacd1d827cf2cf792d",
+      "size": 32828
+    },
+    {
+      "path": "scripts/release_preflight.py",
+      "sha256": "db54b2e925665a4752831e882d44e68236b3e908dc0a6aeacebb29f5a45951da",
+      "size": 122169
+    },
+    {
+      "path": "scripts/sbom.py",
+      "sha256": "40397a56c7c12f50d783c3d13208fb17047723faf1a93ee3035b0661a94b49c8",
+      "size": 7266
+    },
+    {
+      "path": "scripts/native_security_review.py",
+      "sha256": "146ef39c9cb4b98bd227681ab5bc7c9c50e01df5fccf3983cc6883f16727ed07",
+      "size": 1086
+    },
+    {
+      "path": "docs/audits/CPYTHON_SECURITY_REVIEW_2026-11-29.md",
+      "sha256": "05d83542e4d29377377e875c2c9011713947d9e94ad87f37a21df31283978edd",
+      "size": 2748
+    },
+    {
+      "path": "scripts/verify_requirements_lock.py",
+      "sha256": "c71e7d9518269388c16e62276f88e4a6506b686c1586757bfcc01743b01fdc4e",
+      "size": 14264
+    },
+    {
+      "path": "packaging/build_common.py",
+      "sha256": "6894ad4736b84a1744d0cdf7b1c6ec53c494b1ec966a8c4a48f6984e652165aa",
+      "size": 17502
+    },
+    {
+      "path": "scripts/native_rebuild/__init__.py",
+      "sha256": "dfa4762318ebf9851ca3dc1a7ba03253c1eee9d4849f42080ad93def4f9c46ed",
+      "size": 71
+    },
+    {
+      "path": "scripts/native_rebuild/common.py",
+      "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af",
+      "size": 8387
+    },
+    {
+      "path": "scripts/native_rebuild/process.py",
+      "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15",
+      "size": 11526
+    },
+    {
+      "path": "scripts/native_rebuild/acquire_toolchain.py",
+      "sha256": "96ed6c66f8794f85ea393c6b28db6be2b80c79e9de5a9422f3cea165cb437872",
+      "size": 8230
+    },
+    {
+      "path": "scripts/native_rebuild/build_iup.py",
+      "sha256": "c5644331787912978847f7e59a6241bf4e4da1011512c55f65625b9eb883db5b",
+      "size": 13209
+    },
+    {
+      "path": "scripts/native_rebuild/build_clumsy.py",
+      "sha256": "12861637e1841b54e9d5c2e32c8368155de9d457d08cc34d16a14eeeda4629af",
+      "size": 12006
+    },
+    {
+      "path": "scripts/native_rebuild/build_windivert.py",
+      "sha256": "968675e8b7e71065b6ce0b54622d40d268dc18e7c8991f09f7dee228a6e24757",
+      "size": 9934
+    },
+    {
+      "path": "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+      "sha256": "9e9cbbb57a4040a765ba0f6d5ca7a1ae6b00a6e5a34a8d676c8a15a44aeeba60",
+      "size": 1800
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_tools.py",
+      "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba",
+      "size": 9449
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_core.py",
+      "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded",
+      "size": 17748
+    },
+    {
+      "path": "scripts/verify_cpython_native_sources.py",
+      "sha256": "9d82d022557a595e0c90d20b8b59b537638d62923c22d71bd114ec46ad127df8",
+      "size": 17709
+    },
+    {
+      "path": "packaging/native-transitive-source-inputs.json",
+      "sha256": "5ff585c48ec48de09cfe2cb533eac894fe1a0b7b1309c30b9d7cb7131f261d12",
+      "size": 7235
+    },
+    {
+      "path": "packaging/native-patches/iup-3.30-win32-dib-pointer.patch",
+      "sha256": "498a45796bf6cfb390a718df7a322d0b87670babf6d2696693428bb5ff33a6ae",
+      "size": 501
+    },
+    {
+      "path": "docs/legal/ENGINEERING_SOURCE_REBUILD_2026-11-24.md",
+      "sha256": "64fb1f26849568c279140ccf744cd747309d0b64e7cac6f52ece37b7053a555a",
+      "size": 14069
+    },
+    {
+      "path": "packaging/native_runtime_policy.py",
+      "sha256": "1c7c6ad26b6580f5b1c7f1f8436838dd313dcd54a28d5d25d5aca0af55fe2608",
+      "size": 22171
+    },
+    {
+      "path": "packaging/msvc-redist-inputs.json",
+      "sha256": "7fd79dd1151616fa0fa27c16da0cddda6b7a158d41807438fabcb22cfba6888d",
+      "size": 3466
+    },
+    {
+      "path": "packaging/qt-raster-no-network-inputs.json",
+      "sha256": "5371b077d07336086513a7563a074d0fc505df027bd1f7699f764cca2ca41ff1",
+      "size": 10732
+    },
+    {
+      "path": "packaging/requirements-build-locked.txt",
+      "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc",
+      "size": 2733
+    },
+    {
+      "path": "packaging/dupez_gpu.spec",
+      "sha256": "f1e6a03213ad4f57fed35082581f5b58ec25e860f61b5873f6cc030ba13d36fd",
+      "size": 812
+    },
+    {
+      "path": "packaging/dupez_compat.spec",
+      "sha256": "a97e769164b53c36e4a5d9f84c7291fa26af628561a42c759786f641b65f6ab9",
+      "size": 1014
+    },
+    {
+      "path": "packaging/engineering-source-inputs.json",
+      "sha256": "a7b450e7a85c9aed52a7a1c238b6e4dcdf2a360bdb8ffb510953c664802dfe63",
+      "size": 37604
+    }
+  ],
+  "release_approved": false,
+  "repeat_bundle_bytes_identical": true,
+  "repeat_receipt_bytes_identical": true,
+  "retained_failed_attempt": {
+    "compat_runtime_tested": false,
+    "correction": "Ignored process wrapper creates private AppData/Local/Temp and AppData/Roaming before launch; closed environment and frozen validator checks remain intact.",
+    "create_exit_code": 1,
+    "failure": "Windows LocalAppData known folder is unavailable",
+    "files": [
+      {
+        "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/run_bundles.py",
+        "sha256": "d1fab42007322c4280c4b1f637df314b8d3a53ddadb4bc97c449bfc1bee6e47d",
+        "size": 9575
+      },
+      {
+        "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/process-receipt.json",
+        "sha256": "c8d72dd1da4a72c7ecaa5a6bdb679c5e4ad33b26d42a7e83fb706bbf4478934c",
+        "size": 25750
+      },
+      {
+        "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/create-final-a.log",
+        "sha256": "0f589f30ddc90c6ef62031b216969c691c3676dc0a9b71553186feaa7472dde8",
+        "size": 90
+      }
+    ],
+    "finished_at": "2026-11-29T22:13:30.683922+00:00",
+    "native_payload_executed": false,
+    "preservation": {
+      "path": "build/qt-native-source-delivery-20261129/failed-knownfolder-a/preservation.json",
+      "sha256": "bcffef397c15d73ddcf1b9d41c05328673134a0601ddd8a0edccf003a34c1322",
+      "size": 1546
+    },
+    "release_approved": false,
+    "started_at": "2026-11-29T22:13:30.024357+00:00",
+    "status": "failed-before-bundle-output-creation"
+  },
+  "runs": [
+    {
+      "bundle": {
+        "path": "build/qt-native-source-delivery-20261129/final-a/engineering-source-inputs.zip",
+        "sha256": "55af4a48cae4e6c4cac1ef2d54b0deb0a022e6e40e492320e36fb5ff4476e5a7",
+        "size": 321926857
+      },
+      "creation_argv": [
+        "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+        "-I",
+        "scripts/engineering_source_bundle.py",
+        "create",
+        "--manifest",
+        "packaging/engineering-source-inputs.json",
+        "--build-root",
+        "build/qt-native-followup-20261129",
+        "--adoption-evidence",
+        "packaging/license-evidence/qt-native-followup-builds-2026-11-29.json",
+        "--python-base",
+        "build/native-security-20261024/python-3.13.17/runtime/tools",
+        "--cache",
+        "build/source-delivery-20261024/archives",
+        "--cache",
+        "build/native-source-mapping-20261025/archives",
+        "--cache",
+        "build/qt6121-inputs-20261124/public-source",
+        "--cache",
+        "build/qt6121-inputs-20261124/cache",
+        "--cache",
+        "build/engineering-source-20261124/archives",
+        "--cache",
+        "build/native-transitives-20261124/archives",
+        "--cache",
+        "build/windivert-native-rebuild-20261124/research",
+        "--output",
+        "build/qt-native-source-delivery-20261129/final-a"
+      ],
+      "creation_exit_code": 0,
+      "creation_log": {
+        "path": "build/qt-native-source-delivery-20261129/create-final-a.log",
+        "sha256": "fb4842bdd3ad3e855f7b042fcce483acfa025344f8554f53bcf70039dc16276b",
+        "size": 370
+      },
+      "creation_verification": {
+        "path": "build/qt-native-source-delivery-20261129/final-a/bundle-verification.json",
+        "sha256": "9f82696861462638b4880dbcf2c1af7ea8e56ff7708493bfa60adfe2f3e48a40",
+        "size": 397
+      },
+      "directory": "build/qt-native-source-delivery-20261129/final-a",
+      "independent_verification_log": {
+        "path": "build/qt-native-source-delivery-20261129/verify-final-a.log",
+        "sha256": "fb4842bdd3ad3e855f7b042fcce483acfa025344f8554f53bcf70039dc16276b",
+        "size": 370
+      },
+      "receipt": {
+        "path": "build/qt-native-source-delivery-20261129/final-a/bundle-receipt.json",
+        "sha256": "aa1aa2129cc7534db0a7ebd2910e91f660c67b8eb5dcf5e0967d680a502e111c",
+        "size": 35776
+      },
+      "separate_verification_argv": [
+        "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+        "-I",
+        "scripts/engineering_source_bundle.py",
+        "verify",
+        "--bundle",
+        "build/qt-native-source-delivery-20261129/final-a/engineering-source-inputs.zip",
+        "--receipt",
+        "build/qt-native-source-delivery-20261129/final-a/bundle-receipt.json"
+      ],
+      "separate_verification_exit_code": 0
+    },
+    {
+      "bundle": {
+        "path": "build/qt-native-source-delivery-20261129/final-b/engineering-source-inputs.zip",
+        "sha256": "55af4a48cae4e6c4cac1ef2d54b0deb0a022e6e40e492320e36fb5ff4476e5a7",
+        "size": 321926857
+      },
+      "creation_argv": [
+        "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+        "-I",
+        "scripts/engineering_source_bundle.py",
+        "create",
+        "--manifest",
+        "packaging/engineering-source-inputs.json",
+        "--build-root",
+        "build/qt-native-followup-20261129",
+        "--adoption-evidence",
+        "packaging/license-evidence/qt-native-followup-builds-2026-11-29.json",
+        "--python-base",
+        "build/native-security-20261024/python-3.13.17/runtime/tools",
+        "--cache",
+        "build/source-delivery-20261024/archives",
+        "--cache",
+        "build/native-source-mapping-20261025/archives",
+        "--cache",
+        "build/qt6121-inputs-20261124/public-source",
+        "--cache",
+        "build/qt6121-inputs-20261124/cache",
+        "--cache",
+        "build/engineering-source-20261124/archives",
+        "--cache",
+        "build/native-transitives-20261124/archives",
+        "--cache",
+        "build/windivert-native-rebuild-20261124/research",
+        "--output",
+        "build/qt-native-source-delivery-20261129/final-b"
+      ],
+      "creation_exit_code": 0,
+      "creation_log": {
+        "path": "build/qt-native-source-delivery-20261129/create-final-b.log",
+        "sha256": "fb4842bdd3ad3e855f7b042fcce483acfa025344f8554f53bcf70039dc16276b",
+        "size": 370
+      },
+      "creation_verification": {
+        "path": "build/qt-native-source-delivery-20261129/final-b/bundle-verification.json",
+        "sha256": "9f82696861462638b4880dbcf2c1af7ea8e56ff7708493bfa60adfe2f3e48a40",
+        "size": 397
+      },
+      "directory": "build/qt-native-source-delivery-20261129/final-b",
+      "independent_verification_log": {
+        "path": "build/qt-native-source-delivery-20261129/verify-final-b.log",
+        "sha256": "fb4842bdd3ad3e855f7b042fcce483acfa025344f8554f53bcf70039dc16276b",
+        "size": 370
+      },
+      "receipt": {
+        "path": "build/qt-native-source-delivery-20261129/final-b/bundle-receipt.json",
+        "sha256": "aa1aa2129cc7534db0a7ebd2910e91f660c67b8eb5dcf5e0967d680a502e111c",
+        "size": 35776
+      },
+      "separate_verification_argv": [
+        "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+        "-I",
+        "scripts/engineering_source_bundle.py",
+        "verify",
+        "--bundle",
+        "build/qt-native-source-delivery-20261129/final-b/engineering-source-inputs.zip",
+        "--receipt",
+        "build/qt-native-source-delivery-20261129/final-b/bundle-receipt.json"
+      ],
+      "separate_verification_exit_code": 0
+    }
+  ],
+  "same_host_repeat_only": true,
+  "schema": "dupez.engineering-source-delivery-evidence.v1",
+  "separately_dated_supporting_evidence": [
+    {
+      "path": "packaging/license-evidence/qt-6121-input-review-2026-11-24.json",
+      "sha256": "d3adb16e9389055e8cc5c2b6a00949f58de2a542f260536e3e268d7ee5731475",
+      "size": 37260
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-source-correspondence-2026-11-24.json",
+      "sha256": "11c4a11a540e2098ac4c970f665d4cb36a594e8f6730dcc4d62318bf7e4aab30",
+      "size": 16474
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-translations-2026-11-24.json",
+      "sha256": "d0e1b4fcbeec0ccc6302527cef932d706ea51d1abc8e11b5b1793f8860518759",
+      "size": 159446
+    },
+    {
+      "path": "packaging/license-evidence/qt-6121-licensing-review-2026-11-24.json",
+      "sha256": "e231e28d497e96fd7c018cedd66ec47dd54c306b2285b5d5d16b7c9bbd901f42",
+      "size": 23459
+    },
+    {
+      "path": "packaging/license-evidence/msvc-private-stage-2026-11-24.json",
+      "sha256": "4dcca1aa66dcdd524bb6d4d97ee7ed6c5d312357095239f8f43bc172282eadc1",
+      "size": 43462
+    },
+    {
+      "path": "packaging/license-evidence/iup-source-review-2026-11-24.json",
+      "sha256": "f5b7f1c2db958a9d0a8359c04e9b1b6196aee55bb0c981070a53e43512248f14",
+      "size": 11151
+    },
+    {
+      "path": "packaging/license-evidence/iup-source-archive-review-2026-11-24.json",
+      "sha256": "a6c0ed23efe6535dba76cb11cb1afca04001872cdbdca92992092c4637c55cd1",
+      "size": 34142
+    },
+    {
+      "path": "packaging/license-evidence/clumsy-native-compilation-2026-11-24.json",
+      "sha256": "962d9fc7fcfcd35c85e22d35cf6228f40c215e25f48cca225a6a3fb2d730898c",
+      "size": 172364
+    },
+    {
+      "path": "packaging/license-evidence/iup-native-compilation-2026-11-24.json",
+      "sha256": "a0f78631d70836f0dec2d31d80ff3fc8dbf72cc8349b1f52ddaa2aa0ee06170a",
+      "size": 21439
+    },
+    {
+      "path": "packaging/license-evidence/cpython-native-source-mapping-2026-11-24.json",
+      "sha256": "211bac54348c1610ebbb2e666841eb3d09b76acdfc6cecc024e7bf2f37084fc2",
+      "size": 152845
+    },
+    {
+      "path": "packaging/license-evidence/windivert-native-compilation-2026-11-24.json",
+      "sha256": "b610043ffaa016aea459cb5d5d2a1acf748a725f3d767f9bea3264801015f6b4",
+      "size": 30745
+    },
+    {
+      "path": "packaging/license-evidence/windivert-source-review-2026-11-24.json",
+      "sha256": "6c33f1eea6519689d1573798a54ee9543fd8cef709de68b71a3e158b28874bff",
+      "size": 31491
+    },
+    {
+      "path": "packaging/license-evidence/windivert-222-adoption-2026-11-24.json",
+      "sha256": "eb0eed6653a89d56759e4cee4095ee186fa8f8300d00f902a448addd235417f4",
+      "size": 63061
+    },
+    {
+      "path": "packaging/license-evidence/numpy-msvc-source-mapping-2026-11-29.json",
+      "sha256": "1f8697ad8eb5629c2db04bdb78c125b4f33f0644ddae54b4679694d6eeb9bfa5",
+      "size": 2642
+    },
+    {
+      "path": "packaging/license-evidence/qt-core-native-compilation-2026-11-24.json",
+      "sha256": "325ec854058fbd2dc1b391f4932651a2035e9dd79efbd00d4c419eaffad8f2a9",
+      "size": 37029
+    }
+  ],
+  "status": "two-local-bundles-byte-identical-and-separately-verified",
+  "supporting_evidence_scope": "Hash-bound observations supplied separately; not asserted to be files from the application checkpoint.",
+  "transitive_source_roots": {
+    "cpython-runtime": [
+      "cpython-bzip2",
+      "cpython-libffi",
+      "cpython-mpdecimal",
+      "cpython-openssl",
+      "cpython-xz",
+      "cpython-zlib"
+    ]
+  }
+}

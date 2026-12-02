@@ -132,3 +132,109 @@ class TestDefenderDiagnostic:
         assert "Protection History" in result.fix_hint
         assert "exclusions" in result.fix_hint
         assert "Users/ExampleUser" not in result.message
+
+
+class TestDiagnosticProgress:
+    def test_cancellation_discards_current_result_and_skips_remaining(self, monkeypatch):
+        from threading import Event
+
+        from app.core import diagnostics
+
+        cancelled = Event()
+        completed = CheckResult("first", CheckStatus.PASS, "ready")
+        visited = []
+
+        def cancel_during_check():
+            visited.append("second")
+            cancelled.set()
+            return CheckResult("second", CheckStatus.PASS, "must be discarded")
+
+        monkeypatch.setattr(diagnostics, "ALL_CHECKS", [
+            diagnostics.DiagnosticCheck("first", "", lambda: completed),
+            diagnostics.DiagnosticCheck("second", "", cancel_during_check),
+            diagnostics.DiagnosticCheck("third", "", lambda: visited.append("third")),
+        ])
+        progress = []
+        results = diagnostics.run_all_checks(
+            should_cancel=cancelled.is_set, on_result=progress.append
+        )
+        assert results == progress == [completed]
+        assert visited == ["second"]
+
+    def test_cancel_before_first_check_does_not_call_runner(self, monkeypatch):
+        from app.core import diagnostics
+
+        visited = []
+        monkeypatch.setattr(diagnostics, "ALL_CHECKS", [
+            diagnostics.DiagnosticCheck("first", "", lambda: visited.append("first")),
+        ])
+        assert diagnostics.run_all_checks(should_cancel=lambda: True) == []
+        assert visited == []
+
+    def test_failed_check_reports_warning_and_continues(self, monkeypatch):
+        from app.core import diagnostics
+
+        def broken():
+            raise OSError("test check failure")
+
+        completed = CheckResult("second", CheckStatus.PASS, "ready")
+        monkeypatch.setattr(diagnostics, "ALL_CHECKS", [
+            diagnostics.DiagnosticCheck("first", "", broken),
+            diagnostics.DiagnosticCheck("second", "", lambda: completed),
+        ])
+        progress = []
+        results = diagnostics.run_all_checks(on_result=progress.append)
+        assert results == progress
+        assert results[0].status == CheckStatus.WARN
+        assert results[1] == completed
+
+
+class TestManagedRuntimePresence:
+    def test_resources_are_resolved_from_package_not_working_directory(self, monkeypatch, tmp_path):
+        from app.core import diagnostics
+        from app.utils import helpers
+
+        managed = tmp_path / "installed" / "app"
+        firewall = managed / "firewall"
+        firewall.mkdir(parents=True)
+        for name in ("clumsy.exe", "WinDivert.dll", "WinDivert64.sys"):
+            (firewall / name).write_bytes(b"presence-only test fixture")
+        working = tmp_path / "unrelated"
+        working.mkdir()
+        monkeypatch.chdir(working)
+        # PyInstaller also supplies __file__ inside its managed extraction tree.
+        monkeypatch.setattr(helpers, "__file__", str(managed / "utils" / "helpers.py"))
+
+        clumsy = diagnostics._check_clumsy_fallback()
+        windivert = diagnostics._check_windivert_files()
+        assert clumsy.status == windivert.status == CheckStatus.PASS
+        assert "not exercised" in clumsy.message
+        assert "separately" in windivert.message
+        assert str(tmp_path) not in clumsy.message
+
+    def test_working_directory_decoys_cannot_satisfy_missing_resources(self, monkeypatch, tmp_path):
+        from app.core import diagnostics
+        from app.utils import helpers
+
+        decoys = tmp_path / "app" / "firewall"
+        decoys.mkdir(parents=True)
+        for name in ("clumsy.exe", "WinDivert.dll", "WinDivert64.sys"):
+            (decoys / name).write_bytes(b"decoy")
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(helpers, "__file__", str(tmp_path / "absent" / "app" / "utils" / "helpers.py"))
+
+        clumsy = diagnostics._check_clumsy_fallback()
+        assert clumsy.status == CheckStatus.FAIL
+        assert "require" in clumsy.fix_hint
+        assert diagnostics._check_windivert_files().status == CheckStatus.FAIL
+
+    def test_named_directories_are_not_runtime_files(self, monkeypatch, tmp_path):
+        from app.core import diagnostics
+        from app.utils import helpers
+
+        firewall = tmp_path / "app" / "firewall"
+        for name in ("clumsy.exe", "WinDivert.dll", "WinDivert64.sys"):
+            (firewall / name).mkdir(parents=True)
+        monkeypatch.setattr(helpers, "__file__", str(tmp_path / "app" / "utils" / "helpers.py"))
+        assert diagnostics._check_clumsy_fallback().status == CheckStatus.FAIL
+        assert diagnostics._check_windivert_files().status == CheckStatus.FAIL

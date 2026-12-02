@@ -1,0 +1,137 @@
+{
+  "schema": "dupez.installed-helper-deadline-static-summary.v1",
+  "observed_at_utc": "2026-11-29T22:41:37.282733+00:00",
+  "installed_executable": {
+    "path": "<program-files>/DupeZ/dupez.exe",
+    "size": 252184361,
+    "sha256": "531d28a0542f6e9318edabe04d9538c01bb74e0341de59e63596255d37e67292",
+    "last_write_utc": "2026-08-02T06:39:34+00:00"
+  },
+  "observed_pe_file_version": "5.7.9.0",
+  "observed_pe_product_version": "5.7.9.0",
+  "pe_version_source": "PowerShell FileVersionInfo read; data-only, not signer or source-commit authentication",
+  "pyinstaller_cookie_python_version": 311,
+  "pyz_magic_hex": "50595a00a70d0d0a",
+  "selected_module": {
+    "archive_name": "app.firewall_helper.ipc_client",
+    "raw_marshal": {
+      "path": "build/installed-startup-review-20261129/app.firewall_helper.ipc_client.marshal",
+      "size": 23042,
+      "sha256": "de4db5f85969c2d5f74411903e3768ec2028530067d253cdb74317caab6937a7"
+    },
+    "function": "DisruptionManagerProxy._ensure_helper",
+    "source_line_metadata": 108,
+    "code_bytes": {
+      "size": 1478,
+      "sha256": "74f1682b7d2c3003391f91b5a858ec6d6f617c487f92181df272f7550dce0fe7"
+    },
+    "deadline_seconds": 15.0,
+    "deadline_instructions": [
+      {
+        "offset": 826,
+        "opcode": 124,
+        "name": "LOAD_FAST",
+        "arg": 1,
+        "symbol": "_time"
+      },
+      {
+        "offset": 828,
+        "opcode": 160,
+        "name": "LOAD_METHOD",
+        "arg": 21,
+        "symbol": "monotonic"
+      },
+      {
+        "offset": 850,
+        "opcode": 166,
+        "name": "PRECALL",
+        "arg": 0
+      },
+      {
+        "offset": 854,
+        "opcode": 171,
+        "name": "CALL",
+        "arg": 0
+      },
+      {
+        "offset": 864,
+        "opcode": 100,
+        "name": "LOAD_CONST",
+        "arg": 15,
+        "literal": 15.0
+      },
+      {
+        "offset": 866,
+        "opcode": 122,
+        "name": "BINARY_OP",
+        "arg": 0
+      },
+      {
+        "offset": 870,
+        "opcode": 125,
+        "name": "STORE_FAST",
+        "arg": 7,
+        "symbol": "deadline"
+      }
+    ],
+    "timeout_error_literal": {
+      "offset": 1428,
+      "opcode": 100,
+      "name": "LOAD_CONST",
+      "arg": 20,
+      "literal": "helper did not become ready within 15s: "
+    }
+  },
+  "checkpoint_comparison": {
+    "checkpoint": "ec83052e6f5610da5c0c6bfb06ce2aaf94741131",
+    "repository_path": "app/firewall_helper/ipc_client.py",
+    "source_bytes": {
+      "size": 18715,
+      "sha256": "599ee4c564b27380d82a586544c96cf28f7ee853cb1127a2e59e3ae57ebfc2ca"
+    },
+    "helper_readiness_timeout_seconds": 90.0
+  },
+  "reader_inputs": [
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Scripts/python.exe",
+      "size": 255200,
+      "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664"
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyInstaller/archive/readers.py",
+      "size": 8413,
+      "sha256": "e5cf8a33bc68ed2c94d52da68780094b5c359f4c38cf35af004edc90016a3613"
+    },
+    {
+      "path": "build/qt-native-followup-20261129/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/PyInstaller/loader/pyimod01_archive.py",
+      "size": 5518,
+      "sha256": "38d2c8b801b6c2165d44bc40f47bc1e230110272003da67d4d4eaa59af4ff397"
+    }
+  ],
+  "decoder": {
+    "path": "build/installed-startup-review-20261129/inspect_installed.py",
+    "size": 10551,
+    "sha256": "12c4884d51e43caab963b1b552504fc41dcd8264200877e0596edbf055af7015"
+  },
+  "full_static_observation": {
+    "path": "build/installed-startup-review-20261129/installed-startup-static-review.json",
+    "size": 62169,
+    "sha256": "e1d415868f0e307ceb4bae775078645cff7569c2358a0e8776c9ed5edc425484"
+  },
+  "primary_format_sources": [
+    "https://raw.githubusercontent.com/python/cpython/v3.11.9/Python/marshal.c",
+    "https://raw.githubusercontent.com/python/cpython/v3.11.9/Lib/opcode.py"
+  ],
+  "method": "PyInstaller archive reads, restricted cross-version marshal data parsing and CPython3.11 instruction decoding; no CodeType constructed or bundled code imported/executed.",
+  "installed_program_executed": false,
+  "bundled_dll_loaded": false,
+  "uac_requested": false,
+  "packet_effects_exercised": false,
+  "startup_failure_reproduced": false,
+  "installed_source_commit_established": false,
+  "conclusion": "The installed v5.7.9 executable has a 15-second helper-readiness deadline; the verified ec83052 source has a 90-second deadline.",
+  "limits": [
+    "A source line number and PE version are metadata, not an authenticated source revision.",
+    "The parent review separately observed GUI failure before helper readiness; correlation supports a short-wait explanation but this inspection does not reproduce runtime startup or prove a new build fixes every failure."
+  ]
+}

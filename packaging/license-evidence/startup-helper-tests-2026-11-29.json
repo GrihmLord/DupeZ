@@ -1,0 +1,79 @@
+{
+  "schema": "dupez.startup-helper-regressions.v1",
+  "observed_on": "2026-11-29",
+  "status": "147-passed-on-ordinary-windows-token",
+  "test_result": {
+    "tests": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "junit": {
+    "path": "build/startup-diagnostics-20261129/startup-regressions-host-token.xml",
+    "size": 20671,
+    "sha256": "77c78bc541e4d718eae700d3934836d8daf1937bf89811d397181beab8c7fa27"
+  },
+  "changed_source_files": [
+    {
+      "path": "app/core/controller.py",
+      "size": 53549,
+      "sha256": "75fda19a392577fd531d7d3332fb21cfc422b358a7dd5bb6477054594c128e1d"
+    },
+    {
+      "path": "app/firewall_helper/ipc_client.py",
+      "size": 22218,
+      "sha256": "2f5f7ef16ad0a7b1d9230d149d4a30072b821e7bf809b9290903664fb1681e90"
+    },
+    {
+      "path": "tests/test_controller_lifecycle.py",
+      "size": 22234,
+      "sha256": "a347b5bc80fa6a600d9ebfa76dd0a36305dc06cf42505451754813ed0ceb3016"
+    },
+    {
+      "path": "tests/test_helper_transport_timeout.py",
+      "size": 12338,
+      "sha256": "eb28f54a64a5109180fdcf2bb08e1e122ac02c51d0576bb3dd83597aa2ba02b4"
+    }
+  ],
+  "interpreter": {
+    "path": "build/native-security-20261024/test-venv/Scripts/python.exe",
+    "size": 255200,
+    "sha256": "4e67d9e9a3673aa7b6219f1280d5ec3f1b6c0d5bd98ea8688c72d0cb7582d664"
+  },
+  "prior_sandbox_attempt": {
+    "junit": {
+      "path": "build/startup-diagnostics-20261129/startup-regressions.xml",
+      "size": 39178,
+      "sha256": "fb8a7a16a59547969bf6e089fd9a29fb30ae05a7769cd34a2807b224b809e6c9"
+    },
+    "test_result": {
+      "tests": 147,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failed_cases": [
+      "tests.test_helper_auth::test_token_sentinel_round_trip_consumes_file",
+      "tests.test_helper_auth::test_read_refuses_reparse_sentinel_without_following_it",
+      "tests.test_helper_auth::test_read_never_returns_token_when_cleanup_cannot_be_confirmed",
+      "tests.test_helper_auth::test_write_cleans_random_staging_file_when_replace_fails",
+      "tests.test_helper_auth::test_write_refuses_existing_reparse_sentinel",
+      "tests.test_helper_auth::test_replacing_stale_sentinel_wipes_old_file_before_install",
+      "tests.test_helper_auth::test_discard_token_sentinel_wipes_and_removes_pending_file"
+    ],
+    "failure": "Seven auth-sentinel fixtures failed their private-ACL check under the sandbox identity; the unchanged tests passed under the ordinary Windows token."
+  },
+  "installed_binary_static_review": {
+    "path": "packaging/license-evidence/installed-startup-deadline-2026-11-29.json",
+    "size": 4928,
+    "sha256": "f6ccea8daa6d6783494b4514674cf469d4d450b674b537f323be2c91b808781f"
+  },
+  "late_readiness_regression": "Mock clock: 120 seconds in authorization, then readiness 42 seconds after launch succeeds within the unchanged 90-second window with one elevation attempt.",
+  "scope": "Mocked startup/controller/transport/authorization tests and inert file-permission fixtures; no hardware or packet effects.",
+  "live_helper_tested": false,
+  "uac_requested": false,
+  "compat_runtime_tested": false,
+  "packet_or_driver_effects_activated": false,
+  "installed_program_replaced": false,
+  "release_approved": false
+}

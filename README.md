@@ -1,505 +1,308 @@
+<div align="center">
+  <img src="app/resources/dupez.png" alt="DupeZ logo" width="112" height="112">
+
 # DupeZ v5.8.0
 
-DupeZ is a Windows network-condition testing and diagnostics workspace for
-devices and local networks you own or are explicitly authorized to test. It
-combines scoped packet impairment, dry-run previews, automatic stop deadlines,
-crash-safe recovery, live diagnostics, and redacted support tooling in a PyQt6
-desktop application.
+  <p><strong>Network testing, diagnostics, and connection analysis for Windows.</strong></p>
 
-The DayZ-oriented workflow focuses on reproducible connection testing:
-latency, jitter, loss, bandwidth pressure, temporary disconnects, server
-reachability, and local adapter/firewall health. The supported product boundary
-is owned-lab diagnostics only: private servers, local devices, explicit
-authorization, short automatic deadlines, and auditable rollback.
+  <p>
+    <img src="https://img.shields.io/badge/platform-Windows_x64-0078D4?style=flat-square" alt="Platform: Windows x64">
+    <img src="https://img.shields.io/badge/interface-PyQt6-41CD52?style=flat-square" alt="Interface: PyQt6">
+    <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-green?style=flat-square" alt="Python: 3.12 or 3.13">
+    <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0--only-00B8D9?style=flat-square" alt="License: GPL-3.0-only"></a>
+    <a href="#release-status"><img src="https://img.shields.io/badge/v5.8.0-in_preparation-D99A26?style=flat-square" alt="v5.8.0: in preparation"></a>
+  </p>
 
-Installed builds keep mutable settings, histories, episodes, trained models,
-logs, captures, reports, and crash dumps under `%LOCALAPPDATA%\DupeZ` rather
-than beside binaries in `Program Files`. Upgrades perform a verified,
-copy-only migration of recognized legacy files. Existing destination files win,
-conflicts are reported, and legacy files are never deleted automatically.
-
-![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-blue) ![Python](https://img.shields.io/badge/python-3.10%2B-green) ![License](https://img.shields.io/badge/license-Proprietary-red)
+  <p>
+    <a href="#getting-started">Getting started</a> ·
+    <a href="#features">Features</a> ·
+    <a href="docs/README.md">Documentation</a> ·
+    <a href="CHANGELOG.md">Changelog</a> ·
+    <a href="https://github.com/GrihmLord/DupeZ/releases">Releases</a>
+  </p>
+</div>
 
 ---
+
+DupeZ brings packet-condition testing, live network diagnostics, and DayZ
+connection tools into one desktop workspace. Reproduce latency, jitter, loss,
+and temporary disconnects; inspect connection health; and export diagnostics
+for troubleshooting.
+
+It is designed for devices and networks you own or are explicitly authorized
+to test, including private-server and local lab environments.
+
+> [!NOTE]
+> **v5.8.0 is in preparation.** Local engineering builds and test records are
+> available, but public-release validation is incomplete. Files in `dist/`
+> are not evidence of an approved release. See [release status](#release-status).
 
 ## Features
 
-### Safe Network-Condition Engine
+| Workspace | What it provides |
+| --- | --- |
+| **Network-condition testing** | Scoped lag, loss, throttle, bandwidth limits, packet duplication, corruption, reordering, and temporary disconnect scenarios. |
+| **Live diagnostics** | Traffic monitoring, latency views, connection mapping, device discovery, and adapter, firewall, driver, and server-health checks. |
+| **DayZ connection tools** | Private-server reachability and A2S query checks, account tracking with CSV/XLSX import and export, and reviewed iZurvive map links. |
+| **Repeatable workflows** | Presets, bounded sequences, schedules, dry-run previews, configurable hotkeys, and automatic stop deadlines. |
+| **Desktop controls** | Collapsible and reorderable panels, themes, tray controls, a built-in guide, and a localhost OBS overlay. |
+| **Support and privacy** | Redacted support bundles, local artifact inventories, retention previews, recovery checks, and operation reports. |
+| **Automation and extensions** | A headless CLI with JSON output, an interactive shell, and signed bundles for trusted plugins. |
 
-DupeZ selects and verifies the packet engine automatically:
+Standard packet effects use the bundled **Clumsy compatibility path**.
+DupeZ verifies the requested controls and capture layer before accepting
+startup. Explicitly namespaced native extensions use **WinDivert**; a failed
+Clumsy launch does not silently switch engines.
 
-1. **Verified Clumsy Compatibility** — The primary path for effects that the
-   bundled Clumsy executable can represent exactly. DupeZ confirms the
-   Local/Remote capture layer, enabled modules, numeric values, and Start
-   state before hiding the Clumsy window.
-2. **Native WinDivert Extension Host** — Used only for explicitly namespaced
-   DupeZ extensions such as the bounded Connection Resilience and experimental
-   Pulse Resilience labs. A Clumsy startup failure remains failed; it never causes a
-   silent Native substitution. Mixed standard/extension requests fail before
-   launch. Native extensions expose packet and per-module counters.
+Standalone Clumsy does not expose packet counters, so verified control state
+does not establish that an effect reached its target. Live effect and hotkey
+acceptance remain part of release validation.
 
-The engine supports bounded lab scenarios such as drop, lag, throttle,
-bandwidth pressure, duplication, corruption, reordering, and temporary
-disconnect. Every controller-started active operation is checked against local
-CIDR policy and receives a hard automatic stop deadline.
+## Release status
 
-Safety and support features include:
+The current work is tracked in [draft PR #84](https://github.com/GrihmLord/DupeZ/pull/84)
+and the [v5.8.0 launch plan](docs/release-notes/LAUNCH_PLAN_5.8.0.md).
 
-- First-run owned/authorized-network acknowledgement.
-- Dry Run mode that validates and audits without loading the packet engine.
-- Local-address and operator-defined CIDR scope checks.
-- Crash-safe recovery of packet, firewall, and forwarding state.
-- Redacted diagnostics, privacy inventory, and support-bundle exports.
-- Stable CLI JSON schemas for support automation.
+| Area | Latest recorded state |
+| --- | --- |
+| **Source validation** | 4,425 tests passed with 10 expected skips at checkpoint `dd612b2`; lint and syntax checks passed across 504 Python files. |
+| **GPU engineering build** | Native-file inspection, import/TLS checks, and normal and low-resource dashboard dry-runs passed for the rebuilt artifact. |
+| **Live helper startup** | The `8ed2782` GPU artifact passed normal UAC authorization, authenticated helper startup, view navigation, and normal shutdown. The subsequent map-status rebuild has separate safety-dry-run validation. |
+| **Compat runtime** | Runtime testing remains pending. |
+| **Hosted CI** | The latest recorded checks were prevented from starting by GitHub billing. Local results do not replace hosted checks. |
+| **Public distribution** | Dependency remediation, native reconstruction, source delivery, licensing determinations, and final release gates remain open. |
 
-Statistical impairment models are available for reproducing burst loss,
-heavy-tail jitter, rate limiting, and correlated loss in controlled tests.
+See the [functionality review](docs/audits/FUNCTIONALITY_VERIFICATION_2026-11-29.md)
+and [startup audit](docs/audits/LIVE_HELPER_STARTUP_2026-11-29.md) for
+artifact-specific results and the
+[release runbook](docs/release-notes/BLOCKED_RELEASE_GATES_RUNBOOK_5.8.0.md)
+for remaining actions.
 
-### DayZ Connection Diagnostics
+The selected distribution route is **GPL-3.0-only with corresponding source**
+and **disclosed unsigned/manual installation**. Unsigned releases are not
+automatically executed by the updater.
 
-The DayZ workflow combines passive server reachability/query checks with
-latency, jitter, loss, route, adapter, firewall, and driver diagnostics. It is
-intended to help players and private-server operators reproduce and explain
-connection problems without claiming to manipulate public-server game state.
+## Getting started
 
-### Plugin API (v4.0.0+)
+### Requirements
 
-Lightweight plugin system for community-built extensions. Four plugin types: **DisruptionPlugin**, **ScannerPlugin**, **UIPanelPlugin**, **GenericPlugin**. JSON manifest + Python entry point in `plugins/`. Hot-reload via Tools menu or CLI.
+- Windows x64. The target platform is Windows 11, with Windows 10 use limited
+  to editions still receiving security updates.
+- Python 3.12 or 3.13 for source use and development.
+- Administrator approval for privileged packet operations. Read-only CLI
+  maintenance commands can run from a normal terminal.
 
-### CLI Mode (v4.0.0+)
+Native packet functionality also depends on the managed `WinDivert.dll`,
+`WinDivert64.sys`, and `clumsy.exe` payloads under `app/firewall/`.
 
-Run DupeZ headless from the terminal. Subcommands: `scan`, `disrupt`, `stop`, `status`, `devices`, `plugins`. Interactive REPL with `dupez-cli interactive`. Script disruptions with `--methods` and `--params` flags for automation pipelines.
+### Set up a source checkout
 
-### Network Tools (v3.3.0+)
-
-Network intelligence toolkit. Four core tabs — Live Traffic Monitor, Latency Overlay (floating transparent widget), Port Scanner, and Connection Mapper with gaming port detection and hostname resolution — plus AI / Smart Ops, GPC / Cronus Zen, and LAN Cut tabs that appear when their subsystems are available.
-
-### iZurvive Map
-
-Ad-free embedded iZurvive with two-layer ad blocking. Supports Chernarus+ (Satellite/Topographic), Livonia, Namalsk, Sakhal, Deer Isle, Esseker, and Takistan.
-
-### Account Tracker (v5.4.0)
-
-Multi-account DayZ manager with full CRUD, XLSX/CSV import and export, and per-account status tracking. Features include: notes field per account, multi-select with right-click context menu (edit, duplicate, set status, delete), quick-filter status chips, duplicate account with auto-increment, row numbering, editable dropdown fields, last-modified timestamps, scoped bulk operations (all/selected/filtered), and filtered subset export.
-
-### Getting Started Guide (v5.2.0)
-
-Built-in interactive guide with 10+ collapsible sections covering every feature: Clumsy Control, iZurvive Map, Account Tracker, Network Tools, Settings & Themes, Voice Control, GPC/Cronus, Troubleshooting, and Keyboard Shortcuts. Accessible from the sidebar rocket icon (🚀).
-
-### Collapsible & Reorderable Sections (v5.2.0)
-
-The Clumsy Control sections — Preset, Direction, Modules, and Live Stats — are wrapped in collapsible cards with ▶/▼ toggle headers and ▲/▼ reorder buttons. Engine and capture-layer selection are backend-owned: DupeZ resolves them from the requested effects and selected target. The scheduler/macro controls sit inline beneath the disrupt buttons; Smart Mode, Voice, and GPC/Cronus live in the Network Tools view.
-
-### Local Forwarding + A2S Health Verification (v5.6.0)
-
-Closed-loop lab verification for owned same-network devices and private DayZ
-servers. The verifier samples Source-query reachability during a bounded
-operation, records whether the private endpoint stayed healthy, degraded, or
-temporarily disconnected, and writes that summarized state to the local
-operation journal. The learning loop consumes only aggregate health outcomes so
-operators can compare lab presets without storing raw targets or packet
-payloads.
-
-Vendor column now resolves against the full IEEE OUI database (~35k entries via scapy MANUFDB) instead of the 60-entry curated table — Ring, HUMAX, Murata, Texas Instruments, Chamberlain, HP, Samsung, Apple, and every other registered manufacturer populate correctly.
-
-### WiFi Lab Path Reliability (v5.7.2)
-
-Same-network lab workflows now fail visibly instead of presenting a successful
-operation when client isolation or adapter policy prevents observation. v5.7.2
-keeps the isolation watchdog, raises the grace window to avoid false positives,
-and falls back to clearly announced self-diagnostics when the owned peer path is
-not available. `params["_force_self_disrupt"]` remains an explicit opt-in for
-operators who are intentionally testing only their own traffic.
-
-### Tools-Menu Surfaces (v5.7.4)
-
-Six feature backends that shipped backend-only in v5.7.0/v5.7.1 are now reachable from the UI:
-
-- **Risk Score** — `Tools → Risk Score…` shows the live 0-100 score with the six-factor breakdown (active cuts, audit volume, kill-switch state, episode rate, server-integrity signal, network changes).
-- **Diagnostics** — `Tools → Diagnostics…` (F2) runs all 8 self-checks (Npcap, WinDivert handle, IP forwarding, ARP table, audit log, episode store, signing key, update channel) with pass/warn/fail and per-check remediation hints.
-- **Kill Switch — Panic Stop** — `Tools → Kill Switch` (Ctrl+Alt+X) immediately halts every active disruption. The manual half of the kill-switch feature; auto-triggers (server-integrity / risk threshold / packet rate) still pending a settings panel.
-- **OBS Overlay Server** — `Tools → Toggle OBS Overlay Server` starts/stops the localhost-bound HTTP endpoint and shows the browser-source URL. Auto-starts on launch when `settings.obs_overlay_enabled` is set.
-- **Audit Webhook Fan-Out** — `AuditLogger.log()` now actually emits configured Discord/generic webhook events after the canonical JSONL write. Best-effort, daemon-threaded, never raises into the audit hot path. Configure under Settings → Audit.
-- **Episode Store Rotation** — 90-day / 5000-file retention now enforced once per launch; the JSONL episode store no longer grows unbounded.
-
-### Security Hardening (v5.7.3)
-
-Five post-audit fixes to the v5.6.9–v5.7.2 modules (added after the v5.6.2 nation-state cert sweep, never security-reviewed): backup restore path allowlist (`app/data` + `app/config` only — closed an arbitrary-code-execution path from hand-crafted bundles); decompression-bomb caps on backup restore; overlay server `/state` no longer ships wildcard CORS (was leaking live disruption state to any website the operator visited); webhook URL scheme allowlist (`https://` or loopback `http://` only — `file://`/`ftp://` blocked); preset `params` underscore-key allowlist + 16 KB size cap so a shared preset can't inject engine control flags. 15 new security regression tests in `tests/test_security_v573.py`.
-
-### Windows Installer & Auto-Update (v5.2.0)
-
-Proper Inno Setup installer registers DupeZ in Add/Remove Programs with full uninstall support. Windows application manifest and VS_VERSION_INFO resource for SmartScreen trust. In-app auto-updater checks GitHub Releases and can download + silently install new versions with progress feedback.
-
----
-
-## Presets
-
-| Preset | Effect |
-|--------|--------|
-| Automatic Connection Test | One click: lag long enough to release delayed traffic, then a bounded 5-second disconnect, then release |
-| Red Disconnect | Pure stateful 100% cut with optional arm delay and duration |
-| Lag | Pure sustained packet delay — tune the delay slider after selecting (Light ~800ms · Max ~5000ms) |
-| Custom | Set your own parameters |
-
-**Automatic Connection Test** is the default one-click workflow. It runs the
-existing pure Lag and Red Disconnect presets as separate bounded stages, stops
-cleanly between them, and always releases the final stage. On the native path,
-it advances only after Lag has actually released delayed traffic and reports a
-failure if either stage affects no packets. The Clumsy path verifies its
-layer, controls, and requested values at startup, but is labeled
-`runtime-unobservable` because standalone Clumsy exposes no packet counters.
-Manual Lag, Red Disconnect, and Custom runs remain available for single-stage
-diagnostics. There is no normal-user engine or capture-layer choice.
-
-Platform-specific presets (`pc_local`, `ps5_hotspot`, `xbox_hotspot`) live in the game profile JSON and are auto-selected at disrupt time based on target subnet, MAC OUI, hostname, and device type — see `app/firewall/target_profile.py::resolve_target_profile`.
-
----
-
-## Requirements
-
-- Windows 10/11 (64-bit)
-- Python 3.10+
-- Administrator privileges (required for WinDivert kernel driver)
-
-### Build Dependencies (optional)
-
-- [Inno Setup 6+](https://jrsoftware.org/isinfo.php) — Required only to compile the installer (`iscc` must be on PATH)
-- Code signing certificate — Optional for local builds and mandatory for
-  releases. Set `DUPEZ_SIGN_CERT`, `DUPEZ_SIGN_PASS` when required, and
-  `DUPEZ_SIGN_PRIVKEY` for updater metadata. SignTool is discovered from
-  `DUPEZ_SIGNTOOL`, `PATH`, or the standard versioned Windows SDK x64
-  directory; release artifacts use SHA-256 with RFC3161 timestamping.
-
-### Firewall Binaries
-
-The following must be present in `app/firewall/`:
-
-- `WinDivert.dll` — Kernel packet interception library
-- `WinDivert64.sys` — WinDivert kernel driver
-- `clumsy.exe` — Canonical engine for standard packet effects (pinned v0.3.4)
-
----
-
-## Quick Start
+Open PowerShell and run:
 
 ```powershell
-# Clone
 git clone https://github.com/GrihmLord/DupeZ.git
 cd DupeZ
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Run GUI (auto-elevates via UAC)
-python dupez.py
-
-# Run CLI (headless)
-python -m app.cli scan
-python -m app.cli interactive
-
-# Safe maintenance commands (no Administrator required)
-python -m app.cli diagnostics
-python -m app.cli diagnostics --json
-python -m app.cli health
-python -m app.cli health --json
-python -m app.cli pktmon plan --port 2302 --protocol udp
-python -m app.cli pktmon plan --port 2302 --protocol udp --json
-python -m app.cli performance smoke
-python -m app.cli performance smoke --json
-python -m app.cli status --json
-python -m app.cli report active --output-dir .\reports
-python -m app.cli privacy scan
-python -m app.cli privacy scan --json
-python -m app.cli privacy retention
-python -m app.cli privacy retention --max-age packet-capture=3 --json
-python -m app.cli privacy scrub --apply
-python -m app.cli recovery audit-status
-python -m app.cli recovery audit-status --json
-python -m app.cli recovery secret-store-status
-python -m app.cli recovery secret-store-status --json
-python -m app.cli recovery secret-store-repair-plan
-python -m app.cli recovery secret-store-repair-plan --json
-python -m app.cli safety status
-python -m app.cli safety status --json
-python -m app.cli safety acknowledge --owned-authorized-network
-python -m app.cli storage status
-python -m app.cli storage status --json
-python -m app.cli support bundle
-python -m app.cli support bundle --json
+# Select the revision you intend to work on before installing its lock.
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-locked.txt
 ```
 
-`diagnostics` runs the same health checks exposed in the GUI, including
-secret-store access, persistence integrity key mode, audit-chain health, and a
-passive WiFi adapter route check. The safe JSON commands redact user-specific
-local filesystem roots and report classified error codes such as
-`permission_denied` so support output is useful without exposing local paths.
-`health` combines those checks with aggregate adapter readiness, default-route
-type, Pktmon/PCAPNG capability, safety-policy state, recovery status, a health
-score, and prioritized recommendations. It excludes adapter names, raw IPs,
-MACs, and packet payloads.
-`pktmon plan` previews a filter-required Windows Packet Monitor capture without
-changing system state. Actual capture requires Administrator rights plus both
-`--apply` and `--accept-sensitive-capture`. Captures are capped at 30 seconds,
-32 MB circular storage, NIC components, and 64 bytes per packet. DupeZ refuses
-to alter pre-existing global Pktmon filters and never uploads capture files.
-ETL/PCAPNG artifacts are included in `privacy scan` and quarantine workflows.
-`performance smoke` runs local no-engine benchmarks for storage status,
-retention planning, and scenario-report generation against conservative support
-budgets; add `--include-support-bundle` when you also want to measure full
-redacted support-bundle creation.
-`status --json` includes a privacy-preserving active-operation snapshot with
-masked targets and remaining automatic-stop time. `report active` writes a
-deterministic scenario report using UTC timestamps and IPPM metric terminology.
-Raw targets and parameter values are excluded; parameter sets are represented
-by stable fingerprints so repeated configurations can be compared safely.
-`privacy scan` inventories ignored local runtime artifacts such as audit logs,
-episode telemetry, support bundles, reports, managed backup archives, old
-privacy quarantines, packet captures, logs, crash reports, and device caches.
-`privacy retention` previews conservative age-based cleanup windows for local
-artifacts; add `--apply` to quarantine only expired items, or repeat
-`--max-age CATEGORY=DAYS` to override a category.
-`privacy scrub --apply` quarantines the full inventory under
-`app/data/privacy-quarantine-*`. Add `--include-account-data` only when you
-also want account tracker/profile files to participate. `recovery
-audit-status` reports whether the local tamper-evident audit chain is valid,
-sealed, or running with a degraded key. `recovery secret-store-status` checks
-whether the OS-backed key store is reachable and writable. Add `--json` to
-safe maintenance commands when another tool needs parseable output. `support
-bundle` writes a redacted JSON support artifact containing diagnostics,
-secret-store health, and privacy inventory metadata without raw logs, secrets,
-account contents, raw IPs, MACs, or user-specific local paths. It includes
-privacy category counts and retention eligibility by default; add
-`--include-file-list` only when support needs exact runtime filenames.
-`safety status` reports the versioned authorized-use acknowledgement. Active
-CLI operations require it unless `--dry-run` is used. `storage status` reports
-managed runtime roots, migration marker health, and legacy-file candidate
-counts with local paths redacted in JSON/support output.
+These commands use the repository's **canonical dependency lock**. The
+restricted Qt 6.12.1 engineering profile has separate inputs and build evidence;
+a standard source install does not reproduce that artifact. See the
+[Qt adoption record](docs/audits/QT_6121_ADOPTION_2026-11-24.md).
 
-### Build standalone exe
-
-Run from the repo root. All build scripts and PyInstaller specs live in `packaging\` but write output to repo-root `dist\`.
+Start the desktop application:
 
 ```powershell
-# Prerequisite: .venv uses 64-bit Python 3.11.9.
-# Each script recreates an isolated .release-venv and installs only
-# hash-pinned build/runtime dependencies.
-
-# Legacy single binary (requireAdministrator):
-packaging\build.bat
-# Output: dist\dupez.exe + dist\DupeZ_v5.8.0_Setup.exe (installer)
-
-# Modern dual-variant build (RECOMMENDED):
-packaging\build_variants.bat
-# Output: dist\DupeZ-GPU.exe (asInvoker, split-arch, GPU map)
-#         dist\DupeZ-Compat.exe (requireAdministrator, inproc, legacy fallback)
+.\.venv\Scripts\python.exe dupez.py
 ```
 
-Both build paths fail before signing if a PyInstaller archive contains
-unfinished Group Finder packages or optional voice/scientific dependencies
-that are outside the v5.8.0 production lock. Packaged config, icons, and
-themes must also match `packaging/release-data.json`; generated HMACs,
-bytecode caches, and untracked local files are rejected.
+Windows may request UAC approval according to the runtime architecture.
+Use **Tools → Diagnostics** to inspect startup readiness and **F1** to review
+available shortcuts and actual global-hook registration.
 
-### Install via Installer (Recommended)
+### Run diagnostics from the terminal
 
-Download `DupeZ_v5.8.0_Setup.exe` from [Releases](https://github.com/GrihmLord/DupeZ/releases) (or use the stable [`DupeZ_Setup.exe`](https://github.com/GrihmLord/DupeZ/releases/latest/download/DupeZ_Setup.exe) alias which always points at the latest release). The installer:
+These commands inspect local state without activating packet disruption:
 
-1. Installs to `Program Files\DupeZ` — trusted path, no SmartScreen warnings after signing
-2. Registers in **Add/Remove Programs** with version, publisher, and icon
-3. Creates Start Menu and Desktop shortcuts
-4. Preserves Windows trust metadata and relies on signatures/hashes instead of overriding SmartScreen or Windows Application Control
-5. Supports upgrade-in-place — re-run a newer installer without uninstalling first
-6. **In-app auto-update** — DupeZ checks GitHub Releases on launch and can download + install updates directly
-
----
-
-## Project Structure
-
-```
-dupez.py                             # Entry point (GUI mode)
-dupez_helper.py                      # Elevated helper entry point (split-arch)
-requirements.txt                     # Dependencies
-requirements-locked.txt              # Pinned dependency versions
-
-packaging/                           # All PyInstaller + Inno Setup build files
-├── dupez.spec                       # Legacy single-binary PyInstaller spec
-├── dupez_gpu.spec                   # DupeZ-GPU.exe spec (asInvoker, split)
-├── dupez_compat.spec                # DupeZ-Compat.exe spec (requireAdmin, inproc)
-├── build_common.py                  # Shared Analysis/PYZ/EXE factory
-├── dupez.manifest                   # Windows app manifest (GPU + legacy)
-├── dupez_compat.manifest            # Windows app manifest (Compat variant)
-├── version_info.py                  # VS_VERSION_INFO resource for exe metadata
-├── installer.iss                    # Inno Setup installer script
-├── build.bat                        # 4-stage legacy pipeline (single binary)
-└── build_variants.bat               # Modern dual-variant pipeline (RECOMMENDED)
-
-app/
-├── main.py                          # UAC elevation, crash handler, Qt init
-├── cli.py                           # CLI mode — headless terminal interface + REPL
-├── core/
-│   ├── controller.py                # Scan, disrupt, block — main app logic
-│   ├── state.py                     # Observable state + device model
-│   ├── data_persistence.py          # Atomic JSON persistence
-│   ├── scheduler.py                 # Disruption scheduler + macro engine
-│   ├── profiles.py                  # Named disruption profile system
-│   ├── updater.py                   # Auto-updater via GitHub Releases API
-│   ├── crypto.py                    # CNSA 2.0 cryptographic primitives
-│   ├── secrets_manager.py           # AES-256-GCM envelope encryption
-│   ├── secure_http.py               # TLS 1.3 hardened HTTP client
-│   ├── validation.py                # Strict allowlist input validation
-│   └── patch_monitor.py             # DayZ patch monitoring with HMAC integrity
-├── plugins/
-│   ├── base.py                      # Plugin base classes (4 types)
-│   └── loader.py                    # Plugin discovery + lifecycle management
-├── ai/
-│   ├── smart_engine.py              # ML-based disruption parameter optimizer
-│   ├── network_profiler.py          # Target connection profiler
-│   ├── llm_advisor.py               # Natural-language disruption tuning
-│   ├── session_tracker.py           # Session history + HMAC-verified persistence
-│   └── voice_control.py             # Push-to-talk voice commands via Whisper
-├── gpc/
-│   ├── gpc_parser.py                # CronusZEN .gpc script parser
-│   ├── gpc_generator.py             # Accessibility/diagnostic .gpc script generator
-│   └── device_bridge.py             # Cronus USB device detection
-├── firewall/
-│   ├── native_divert_engine.py      # WinDivert packet engine (ctypes, batch API)
-│   ├── clumsy_network_disruptor.py  # Dual-engine orchestrator (native + clumsy)
-│   ├── engine_base.py               # DisruptionManagerBase ABC
-│   ├── packet_classifier.py         # Real-time packet classification engine
-│   ├── tick_sync.py                 # Legacy timing helper (not public-selectable)
-│   ├── statistical_models.py        # Gilbert-Elliott, Pareto, token bucket, correlated
-│   ├── asymmetric_presets.py        # 14 named directional presets
-│   ├── blocker.py                   # netsh firewall rules (fallback)
-│   └── modules/                     # Extracted disruption modules
-│       ├── lag.py                   # Connection-preserving lag (v5.2)
-│       ├── drop.py                  # Random packet drop
-│       ├── disconnect.py            # Bounded temporary disconnect module
-│       ├── duplicate.py             # Packet flooding (N+1 copies)
-│       ├── ood.py                   # Out-of-order reordering
-│       ├── corrupt.py               # Payload bit-flip corruption
-│       ├── bandwidth.py             # Token-bucket bandwidth cap
-│       ├── throttle.py              # Time-gated packet flow
-│       └── rst.py                   # TCP RST injection
-├── gui/
-│   ├── dashboard.py                 # Sidebar rail + view stack
-│   ├── clumsy_control.py            # Device list + disruption controls
-│   ├── network_tools.py             # Traffic monitor, latency, port scanner
-│   ├── dayz_map_gui_new.py          # Ad-free iZurvive + map selector
-│   ├── dayz_account_tracker.py      # Multi-account tracker
-│   ├── hotkey.py                    # Global hotkey listener
-│   ├── settings_dialog.py           # App settings
-│   └── panels/                      # Modular UI panels
-│       ├── help_panel.py            # Getting Started guide (collapsible sections)
-│       ├── smart_mode_panel.py      # AI auto-tune panel
-│       ├── stats_panel.py           # Live packet stats
-│       ├── voice_panel.py           # Voice control panel
-│       └── gpc_panel.py             # GPC/Cronus panel
-├── network/
-│   ├── device_scan.py               # ARP/TCP device discovery
-│   └── enhanced_scanner.py          # Threaded scanner with signals
-├── themes/                          # QSS stylesheets (dark, hacker, light, rainbow)
-├── logs/                            # Rotating log files + tamper-evident audit trail
-├── utils/                           # Helpers and system utilities
-├── config/                          # JSON config + game profiles
-│   └── game_profiles/               # Per-game tuning (ports, tick rates, defaults)
-│       └── dayz.json
-└── resources/                       # App icons
-
-plugins/                             # Community plugins (each folder = one plugin)
-└── example_ping_monitor/
-tests/                               # Broad unit/integration suite with hardware-gated checks
-tools/                               # Operator CLI utilities (scan/lag smoketest, etc.)
-bench/                               # Micro-benchmarks for hot paths
-docs/
-├── adr/                             # Architecture Decision Records
-├── release-notes/                   # Per-version release notes + deploy checklists
-├── audits/                          # Deep-audit reports (WiFi disrupt, etc.)
-├── user_guides/                     # End-user how-to docs
-├── integration/                     # Integration and platform notes
-└── reports/                         # Audit and research reports (DOCX deliverables)
-logs/
-└── archive/                         # Quarantined crash dumps and stale traces
+```powershell
+.\.venv\Scripts\python.exe -m app.cli diagnostics --json
+.\.venv\Scripts\python.exe -m app.cli health --json
+.\.venv\Scripts\python.exe -m app.cli storage status --json
+.\.venv\Scripts\python.exe -m app.cli safety status --json
 ```
 
----
+Create a redacted support bundle or explore the command interface:
 
-## Architecture
+```powershell
+.\.venv\Scripts\python.exe -m app.cli support bundle
+.\.venv\Scripts\python.exe -m app.cli --help
+```
 
-DupeZ supports two runtime architectures, selectable at build time:
+<details>
+<summary><strong>More maintenance commands</strong></summary>
 
-- **Split (GPU variant)** — Medium-integrity GUI process with an elevated helper subprocess for WinDivert operations. Launches via `asInvoker` manifest; UAC prompt only for the helper. Enables GPU-accelerated map rendering.
-- **In-process (Compat variant)** — Single elevated process with `requireAdministrator` manifest. Legacy fallback for systems where split-arch IPC fails.
+Run these from the same checkout and virtual environment:
 
-The active architecture is displayed in the About dialog as the ARCH field.
+| Command after `python.exe -m app.cli` | Purpose |
+| --- | --- |
+| `privacy scan --json` | Inventory local runtime artifacts. |
+| `privacy retention --json` | Preview age-based retention decisions. |
+| `recovery audit-status --json` | Check the local audit chain. |
+| `recovery secret-store-status --json` | Inspect OS-backed secret-store health. |
+| `pktmon plan --port 2302 --protocol udp --json` | Preview a filtered capture plan without starting a capture. |
+| `performance smoke --json` | Run local benchmarks without the packet engine. |
+| `report active --output-dir .\reports` | Write a scenario report with masked target information. |
 
-### Package boundaries
+</details>
 
-- `app.gui` owns presentation and may depend on backend services.
-- `app.core` owns orchestration, persistence, diagnostics, presets, and reusable
-  platform capability probes. It must not import `app.gui`.
-- `app.firewall_helper` owns the elevated split-process boundary and must not
-  import `app.gui`.
-- Built-in preset definitions live in `app.core.builtin_presets`; the GUI
-  exposes a compatibility alias but does not own the data.
-- GPU capability detection lives in `app.core.gpu_probe`, allowing the GUI and
-  helper architecture selector to share the probe without crossing layers.
-- `AppController` owns its service lifecycle explicitly. Dependencies can be
-  injected, construction can be inert with `auto_start=False`, and startup,
-  shutdown, scheduler, plugin, engine, and scan-thread ownership are
-  idempotent.
+## Desktop workflow
 
-These rules are enforced by `tests/test_architecture_boundaries.py`.
+1. **Check readiness.** Review diagnostics, the selected target, and any saved
+   schedules before starting a session.
+2. **Preview the configuration.** Dry Run validates and audits the request
+   without loading the packet engine.
+3. **Run a bounded test.** Active operations require the authorized-use
+   acknowledgement, an allowed target scope, and an automatic stop deadline.
+4. **Review the result.** Inspect available health observations and operation
+   reports, then export a support bundle if further diagnosis is needed.
 
-## Security Architecture
+### Keyboard shortcuts
 
-DupeZ v5.0.0+ implements defense-in-depth security hardening:
+| Shortcut | Window action |
+| --- | --- |
+| `Ctrl+S` | Scan the network |
+| `Ctrl+D` | Stop all disruptions |
+| `Ctrl+Alt+X` | Panic stop |
+| `Ctrl+1` … `Ctrl+4` | Switch between Control, Map, Accounts, and Network Tools |
+| `Ctrl+,` | Open settings |
+| `F1` | Show shortcuts and global-hook status |
+| `F2` | Open diagnostics |
+| `Ctrl+Q` | Exit |
 
-- **Cryptography:** AES-256-GCM envelope encryption with machine-bound KEK, HMAC-SHA384 data integrity, SHA-384/512 hashing, PBKDF2-SHA-512 key derivation (600K iterations). CNSA 2.0 compliant. No MD5/SHA-1/RC4.
-- **Input Validation:** Strict allowlist validation at every trust boundary. WinDivert filter strings tokenized and checked against an allowlist. All parameters range-validated.
-- **Network Hardening:** TLS 1.3 minimum for all outbound HTTP. Certificate verification always enabled. URL scheme/host validation.
-- **Data Persistence:** Atomic writes (tmp → fsync → replace). HMAC companion files for integrity verification. Hash-chained JSONL audit logging (tamper-evident).
-- **Secrets Management:** Encrypted at-rest storage with machine-bound keys. No plaintext secrets in config files.
-- **IP Masking:** All target IPs masked via `mask_ip()` in every log statement. Zero raw IPs in any log output.
+**Window shortcuts and global hotkeys are separate.** Settings → Hotkeys
+provides opt-in global bindings: Start (`Ctrl+Alt+F8`), Stop All
+(`Ctrl+Alt+F9`), and Panic Stop (`Ctrl+Alt+X`). Global actions fire on key
+release. Start requires both emergency hooks; check F1 for registration
+failures and the keys currently armed.
 
----
+## Runtime architecture
 
-## Hotkeys
+| Variant | Process model | Current validation scope |
+| --- | --- | --- |
+| **GPU** | A normal-user GUI communicates with an authenticated elevated helper for privileged operations. | Live helper startup/shutdown passed on `8ed2782`; the later map-status rebuild has separate artifact and dashboard dry-run checks. |
+| **Compat** | A single elevated process provides the legacy in-process architecture. | Runtime testing remains pending. |
 
-The Help → Hotkeys dialog (F1) self-generates from the live menu bar, so it can never drift from the table below.
+The current frozen engineering profile uses Qt/PyQt 6.12.1 with **Qt Network
+and embedded WebEngine excluded**. The Map view provides reviewed URLs to open
+manually in a normal browser. The GPU filename does not imply that embedded
+map rendering is currently available.
 
-| Key | Action |
-|-----|--------|
-| Ctrl+S | Scan network |
-| Ctrl+D | Stop all disruptions |
-| Ctrl+1 / 2 / 3 / 4 | Switch views (Clumsy Control / Map / Accounts / Network Tools) |
-| Ctrl+, | Settings |
-| Ctrl+E | Export device data |
-| Ctrl+Q | Exit |
-| Ctrl+Shift+D | Toggle tray visibility |
-| Ctrl+Shift+P | Custom Preset Editor |
-| Ctrl+Alt+A | Next account (multi-account quick-switch) |
-| Ctrl+Alt+Shift+A | Previous account |
-| F1 | Help → Hotkeys dialog |
-| F2 | Diagnostics wizard (v5.7.5) |
-| Ctrl+Alt+X | Kill Switch — Panic Stop (v5.7.5) |
+The GUI, core services, and elevated helper have separate package boundaries.
+See the [architecture decisions](docs/adr/ADR-0002-key-architectural-decisions.md)
+and [split-elevation design](docs/adr/ADR-0001-split-elevation-for-gpu-map.md).
 
----
+## Data and privacy
 
-## Version History
+Installed builds keep mutable data under `%LOCALAPPDATA%\DupeZ`, including
+settings, histories, logs, reports, and crash dumps. Diagnostic logs are in
+`%LOCALAPPDATA%\DupeZ\logs`.
 
-See [CHANGELOG.md](CHANGELOG.md) for full details and [ROADMAP.md](ROADMAP.md) for what's coming next.
+Legacy-data migration copies recognized files, preserves existing destination
+files, and reports conflicts. It does not automatically delete the original
+files.
 
----
+Support bundles contain redacted diagnostics and inventory metadata. Raw
+captures, account exports, and historical archives may contain sensitive
+information; review those separately before sharing. See the
+[privacy guide](docs/user_guides/PRIVACY_FEATURES.md) and
+[webhook credential-storage notes](docs/WEBHOOK_SECRET_STORAGE.md).
 
-## Acknowledgments
+## Development
 
-- **[Clumsy](https://github.com/jagt/clumsy)** by [jagt (Chen Tao)](https://github.com/jagt) — The original network condition simulator for Windows using WinDivert.
-- **[Clumsy Keybind Edition](https://github.com/kalirenegade-dev/clumsy)** (v0.3.4) by [Kalirenegade](https://github.com/kalirenegade-dev) — Fork with keybind support, timer, and disconnect modules.
+Install the pinned test tools into the source environment, then run the
+non-hardware suite:
 
-## License
+```powershell
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-test-locked.txt
+.\.venv\Scripts\python.exe -m pytest tests/ -m "not hardware"
+```
 
-Proprietary. All rights reserved.
+Hardware tests require a separately prepared Windows environment and explicit
+local-target configuration. Unit tests and dry-runs do not establish live
+packet behavior.
 
----
+### Repository layout
 
-**Built by [GrihmLord](https://github.com/GrihmLord)**
+```text
+DupeZ/
+├── dupez.py             # Desktop entry point
+├── dupez_helper.py      # Elevated helper entry point
+├── app/
+│   ├── core/           # Orchestration, diagnostics, persistence, updates
+│   ├── gui/            # Desktop views and controls
+│   ├── firewall/       # Packet engines and managed native inputs
+│   ├── firewall_helper/ # Authenticated helper boundary
+│   ├── network/        # Discovery and connection analysis
+│   └── themes/         # Application styles
+├── tests/              # Unit, integration, and hardware-gated checks
+├── packaging/          # Build specifications, policies, and source evidence
+├── scripts/            # Build, validation, and support tooling
+└── docs/               # Guides, architecture, audits, and release plans
+```
+
+### Builds and release preparation
+
+Inspect release readiness without running application binaries:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/release_readiness.py --version 5.8.0
+```
+
+| Entry point | Purpose |
+| --- | --- |
+| `packaging/build.bat` | Local legacy portable build; not a public-release entry point. |
+| `packaging/build_variants.bat` | GPU/Compat packaging pipeline with distribution checks. |
+| `scripts/release.ps1` | Protected release workflow; defaults to read-only status. |
+
+Build output alone does not satisfy distribution policy. Follow the
+[release runbook](docs/release-notes/BLOCKED_RELEASE_GATES_RUNBOOK_5.8.0.md),
+[source/rebuild recipe](docs/legal/ENGINEERING_SOURCE_REBUILD_2026-11-24.md),
+and [tooling guide](scripts/README.md) for the required inputs and evidence.
+
+## Documentation and support
+
+| Resource | Start here for |
+| --- | --- |
+| [Documentation index](docs/README.md) | Guides and supporting references |
+| [Changelog](CHANGELOG.md) | Version history |
+| [Roadmap](ROADMAP.md) | Planned work and acceptance criteria |
+| [Launch plan](docs/release-notes/LAUNCH_PLAN_5.8.0.md) | Release progress and outstanding gates |
+| [Source and relinking](docs/legal/SOURCE_AND_RELINK_V5.8.0.md) | Corresponding-source and rebuild obligations |
+| [Security policy](SECURITY.md) | Private vulnerability reporting |
+
+For bugs and feature requests, use
+[GitHub Issues](https://github.com/GrihmLord/DupeZ/issues). Include the
+application version, Windows version, reproduction steps, and a redacted
+support bundle when relevant. Follow the security policy for sensitive reports.
+
+## License and acknowledgments
+
+Original DupeZ code is **GPL-3.0-only**. See [LICENSE.txt](LICENSE.txt) and the
+[project license selection](packaging/license-evidence/project-distribution-terms-2026-10-24.txt).
+Third-party components retain their own licenses. Outstanding distribution
+determinations are tracked in
+[the license policy](packaging/license-policy.json).
+
+DupeZ builds on the work of:
+
+- **[Clumsy](https://github.com/jagt/clumsy)** by
+  [jagt / Chen Tao](https://github.com/jagt).
+- **[Clumsy Keybind Edition](https://github.com/kalirenegade-dev/clumsy)**
+  by [Kalirenegade](https://github.com/kalirenegade-dev).
+- **[WinDivert](https://github.com/basil00/WinDivert)**, the Windows packet
+  diversion library.
+
+Maintained by **[GrihmLord](https://github.com/GrihmLord)**.

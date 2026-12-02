@@ -1,0 +1,899 @@
+{
+  "schema": "dupez.windivert-source-review.v1",
+  "observed_on": "2026-11-24",
+  "scope": "Source and embedded-notice review plus data-only PE/Authenticode observations of official release files. No DLL, driver, sample or Clumsy execution.",
+  "managed_version": "2.2.0",
+  "managed_originals": {
+    "clumsy": {
+      "path": "app/firewall/clumsy.exe",
+      "size": 439808,
+      "sha256": "a9ea677795e6c92d1ca945d8b7b2ef1d264eeb7dc956feae368c7cf8b99ef37d"
+    },
+    "dll": {
+      "path": "app/firewall/WinDivert.dll",
+      "size": 47104,
+      "sha256": "6110bfa44667405179c3e15e12af1b62037e447ed59b054b19042032995e6c7e"
+    },
+    "driver": {
+      "path": "app/firewall/WinDivert64.sys",
+      "size": 90288,
+      "sha256": "5c3e7bbb06ebb134bed7b1231fdf3139a2052cbe5e8c8418e54237933b51bb4e"
+    }
+  },
+  "historical_source": {
+    "commit": "091ffb3d49094253bacaee5c7cdd227409218ad8",
+    "archive": {
+      "path": "build/source-delivery-20261024/archives/WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+      "size": 203333,
+      "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16"
+    },
+    "dll_translation_unit": "dll/windivert.c",
+    "included_hash_source": {
+      "size": 7234,
+      "sha256": "1267eb87a414a10bed5506e5d4cd72e2d6e09898a4b26bdf6621b3ef902e1abd"
+    }
+  },
+  "notice_delivery": {
+    "embedded_component": "xxHash",
+    "declared_embedded_license": "BSD-2-Clause",
+    "embedded_comment": {
+      "size": 1452,
+      "sha256": "f14e7e2cb0a4e07a7b24ae780e7f4519bd3c4099d9b5222acd9971c689ed5282"
+    },
+    "normalized_notice": {
+      "size": 1374,
+      "sha256": "0d480a18f3168491939f0122cf4922ae66d099197cd8765534ebd7988cc2a7e3"
+    },
+    "normalization": "Remove C comment prefix and trailing whitespace only.",
+    "reproduced_text_matches": true,
+    "notice": {
+      "path": "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+      "size": 1800,
+      "sha256": "9e9cbbb57a4040a765ba0f6d5ca7a1ae6b00a6e5a34a8d676c8a15a44aeeba60"
+    },
+    "inventory": {
+      "path": "packaging/third-party-components.json",
+      "size": 9934,
+      "sha256": "5c06a41fae1c736598963838c5b6135c1a16b8d9a4590c030df9149aac1fda83"
+    },
+    "component_id": "windivert",
+    "inventory_field": "source.paths",
+    "existing_payloads_rebuilt_by_this_review": false,
+    "owner_policy_approvals_granted": false
+  },
+  "upstream_status": {
+    "faq_url": "https://reqrypt.org/windivert-faq.html",
+    "faq_capture": {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/windivert-faq.html",
+      "size": 12221,
+      "sha256": "0baa4abe575f26db121b830607ceaf571022e1ae1dc348db1e913c0ca10d4aab"
+    },
+    "finding": "The official FAQ deprecates every version before 2.2.2 and asks users to update.",
+    "compiler_scope": "The FAQ describes Linux MinGW as the supported runtime build route; the private Windows LLVM-MinGW experiment is an alternative route.",
+    "shipped_driver_remediated": false
+  },
+  "release_2_2_2": {
+    "release_url": "https://github.com/basil00/WinDivert/releases/tag/v2.2.2",
+    "release_id": 77710403,
+    "published_at": "2022-09-21T00:09:43Z",
+    "release_record": {
+      "path": "build/windivert-native-rebuild-20261124/research/release222.json",
+      "size": 4370,
+      "sha256": "fff54328b15aed191f50bf7b6a9f5a1d30c0fec935f849a27baaf5ef63ad1de4"
+    },
+    "tag_commit": "1789526ecfb9ff5397c94f9f54c1a3dc2fb60440",
+    "tag_record": {
+      "path": "build/windivert-native-rebuild-20261124/research/tag222.json",
+      "size": 660,
+      "sha256": "5fbdb4b856104005956bbacde5e06e6d82489df392b77d48dcb124fe146ade3a"
+    },
+    "binary_asset_id": 78510020,
+    "publisher_api_digest": null,
+    "source_archive": {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/source-2.2.2.zip",
+      "size": 203965,
+      "sha256": "25054821d47ec0ef2227c79f3d6688a3a11d6a128d8f103710d1022e92ea1054"
+    },
+    "binary_archive": {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/WinDivert-2.2.2-A.zip",
+      "size": 405137,
+      "sha256": "63cb41763bb4b20f600b6de04e991a9c2be73279e317d4d82f237b150c5f3f15"
+    },
+    "acquisition": {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/receipt.json",
+      "size": 1883,
+      "sha256": "d4318467924b3f29b87db83094cdc607a3d49691b9cd16c6df58f1e4dee4b07c"
+    },
+    "digest_basis": "Locally measured official HTTPS downloads, not publisher-supplied digests."
+  },
+  "source_changes_since_2_2_0": {
+    "compare_url": "https://github.com/basil00/WinDivert/compare/v2.2.0...v2.2.2",
+    "compare_record": {
+      "path": "build/windivert-native-rebuild-20261124/research/compare222.json",
+      "size": 103433,
+      "sha256": "4c5237919583360aa75d0112ffbc62224c829964ee10b61f4f2db4aa00a16570"
+    },
+    "commits": 13,
+    "changed_files": [
+      "CHANGELOG",
+      "README",
+      "VERSION",
+      "dll/windivert_helper.c",
+      "doc/windivert.html",
+      "inf/windivert32.inf",
+      "inf/windivert64.inf",
+      "sys/windivert.c",
+      "sys/windivert.rc",
+      "test/test.c"
+    ],
+    "same_file_set": true,
+    "dll_def_and_public_header_unchanged": true,
+    "xxhash_and_mingw_recipe_unchanged": true,
+    "file_pins": [
+      {
+        "path": "CHANGELOG",
+        "old": {
+          "size": 16852,
+          "sha256": "b6221cb9660cbf985f72d21cc19bf4d6a97092baca9b0222c1da627d4660682b"
+        },
+        "new": {
+          "size": 17118,
+          "sha256": "b114e78a47dc723de8ae578224b02b264481ab44012d5ef9dfb3e52c96891edd"
+        }
+      },
+      {
+        "path": "LICENSE",
+        "old": {
+          "size": 61349,
+          "sha256": "14a0cb5214d536e4fdae6aa3f5696f981eeda106cd026e9794bba489ee79d628"
+        },
+        "new": {
+          "size": 61349,
+          "sha256": "14a0cb5214d536e4fdae6aa3f5696f981eeda106cd026e9794bba489ee79d628"
+        }
+      },
+      {
+        "path": "README",
+        "old": {
+          "size": 3353,
+          "sha256": "db5b2641aab246a0ac95d0ff0103b54c2bd78a210a7814db99ec0bd1e8e49578"
+        },
+        "new": {
+          "size": 3360,
+          "sha256": "6a208efac504974e1bdfe075584fa1dc49db0a4d18ca1ceaa2d45e65934a02e4"
+        }
+      },
+      {
+        "path": "VERSION",
+        "old": {
+          "size": 6,
+          "sha256": "c4a2383a03bdb6739d16a0e24058e4b9c7da4e63d203e0be2f448868cc03c530"
+        },
+        "new": {
+          "size": 6,
+          "sha256": "91930425f31d5132e78e0ad7195620e435121a2fdf87cf655f8323aa45ae0468"
+        }
+      },
+      {
+        "path": "dirs",
+        "old": {
+          "size": 17,
+          "sha256": "a4d731fc8f4f177160c4dca9c4457b9210e6439ed65bb1f896675c9a750fc46a"
+        },
+        "new": {
+          "size": 17,
+          "sha256": "a4d731fc8f4f177160c4dca9c4457b9210e6439ed65bb1f896675c9a750fc46a"
+        }
+      },
+      {
+        "path": "dll/windivert.c",
+        "old": {
+          "size": 26142,
+          "sha256": "069100de151e07873fa6aa903cac5acb27d07696c48f42d567bc7838db81fef7"
+        },
+        "new": {
+          "size": 26142,
+          "sha256": "069100de151e07873fa6aa903cac5acb27d07696c48f42d567bc7838db81fef7"
+        }
+      },
+      {
+        "path": "dll/windivert.def",
+        "old": {
+          "size": 896,
+          "sha256": "19360851454639e6f9ce3d8f526717be9cf09c38197634fcec5bf541b5920b89"
+        },
+        "new": {
+          "size": 896,
+          "sha256": "19360851454639e6f9ce3d8f526717be9cf09c38197634fcec5bf541b5920b89"
+        }
+      },
+      {
+        "path": "dll/windivert.vcxproj",
+        "old": {
+          "size": 3762,
+          "sha256": "6ac482602c71a472f9d420d8d32df9455868981d177d0369ca432da398c8d503"
+        },
+        "new": {
+          "size": 3762,
+          "sha256": "6ac482602c71a472f9d420d8d32df9455868981d177d0369ca432da398c8d503"
+        }
+      },
+      {
+        "path": "dll/windivert_hash.c",
+        "old": {
+          "size": 7234,
+          "sha256": "1267eb87a414a10bed5506e5d4cd72e2d6e09898a4b26bdf6621b3ef902e1abd"
+        },
+        "new": {
+          "size": 7234,
+          "sha256": "1267eb87a414a10bed5506e5d4cd72e2d6e09898a4b26bdf6621b3ef902e1abd"
+        }
+      },
+      {
+        "path": "dll/windivert_helper.c",
+        "old": {
+          "size": 129539,
+          "sha256": "63cad53e62851e43a1e906db5c2098d909fe58b2248eb8d95f34e6d010dd190c"
+        },
+        "new": {
+          "size": 131775,
+          "sha256": "a2ebddb98e267fc89317c457081de957e0c763fe7df580fcdb6bb099dd84dc0b"
+        }
+      },
+      {
+        "path": "dll/windivert_shared.c",
+        "old": {
+          "size": 65949,
+          "sha256": "df1013ece7e0ce1a71ef2edcd0a14ca24337cdd5b709b53378d8d325e138fcdf"
+        },
+        "new": {
+          "size": 65949,
+          "sha256": "df1013ece7e0ce1a71ef2edcd0a14ca24337cdd5b709b53378d8d325e138fcdf"
+        }
+      },
+      {
+        "path": "doc/windivert.html",
+        "old": {
+          "size": 107529,
+          "sha256": "320c6be4f748c9854caa3a251907a4408dcbd74b54536794a14f875c99a6c212"
+        },
+        "new": {
+          "size": 107537,
+          "sha256": "96023d4730459b9dc10d42ff4c2cda29cf3afd9d6085bcdc24e3d9790f066066"
+        }
+      },
+      {
+        "path": "examples/flowtrack/flowtrack.c",
+        "old": {
+          "size": 10441,
+          "sha256": "e19cbb1292889be98406c8a12fc41f207b47744f4318f7ed8cf6f238cbea1d93"
+        },
+        "new": {
+          "size": 10441,
+          "sha256": "e19cbb1292889be98406c8a12fc41f207b47744f4318f7ed8cf6f238cbea1d93"
+        }
+      },
+      {
+        "path": "examples/flowtrack/flowtrack.vcxproj",
+        "old": {
+          "size": 3254,
+          "sha256": "fd6d4c9553db8686fa5db1095c157c0c4a92c84238cf6368cace2d0c4e00b969"
+        },
+        "new": {
+          "size": 3254,
+          "sha256": "fd6d4c9553db8686fa5db1095c157c0c4a92c84238cf6368cace2d0c4e00b969"
+        }
+      },
+      {
+        "path": "examples/netdump/netdump.c",
+        "old": {
+          "size": 10721,
+          "sha256": "07eb18297f2fe0e1cb48a4bf4ab05b879d09ffd90b0862cb9b537d375c271886"
+        },
+        "new": {
+          "size": 10721,
+          "sha256": "07eb18297f2fe0e1cb48a4bf4ab05b879d09ffd90b0862cb9b537d375c271886"
+        }
+      },
+      {
+        "path": "examples/netdump/netdump.vcxproj",
+        "old": {
+          "size": 3222,
+          "sha256": "fafc625dbfaa1593c8eaeff37e75a1df352c6f25d4e3db3fe9dcfc026a76678f"
+        },
+        "new": {
+          "size": 3222,
+          "sha256": "fafc625dbfaa1593c8eaeff37e75a1df352c6f25d4e3db3fe9dcfc026a76678f"
+        }
+      },
+      {
+        "path": "examples/netfilter/netfilter.c",
+        "old": {
+          "size": 15148,
+          "sha256": "9b2094f49826ad5bdb7729f3182b25af8601db5a5bdc109ca1c1148cba948c16"
+        },
+        "new": {
+          "size": 15148,
+          "sha256": "9b2094f49826ad5bdb7729f3182b25af8601db5a5bdc109ca1c1148cba948c16"
+        }
+      },
+      {
+        "path": "examples/netfilter/netfilter.vcxproj",
+        "old": {
+          "size": 3230,
+          "sha256": "53eda85d69a2272b7621b52ba6969695e7c8a9761de23681b263ba89de1f5e5c"
+        },
+        "new": {
+          "size": 3230,
+          "sha256": "53eda85d69a2272b7621b52ba6969695e7c8a9761de23681b263ba89de1f5e5c"
+        }
+      },
+      {
+        "path": "examples/passthru/passthru.c",
+        "old": {
+          "size": 5432,
+          "sha256": "a275a62d4484b89038c5fcfaba13669fd7e80d9f4daa77441a09a3183bce8b0c"
+        },
+        "new": {
+          "size": 5432,
+          "sha256": "a275a62d4484b89038c5fcfaba13669fd7e80d9f4daa77441a09a3183bce8b0c"
+        }
+      },
+      {
+        "path": "examples/passthru/passthru.vcxproj",
+        "old": {
+          "size": 3226,
+          "sha256": "420c87e36882993a12eb70d570a2359d10c8875166b4f050c184cf85caf04ae2"
+        },
+        "new": {
+          "size": 3226,
+          "sha256": "420c87e36882993a12eb70d570a2359d10c8875166b4f050c184cf85caf04ae2"
+        }
+      },
+      {
+        "path": "examples/socketdump/socketdump.c",
+        "old": {
+          "size": 8232,
+          "sha256": "5f561abc4751dd4d42cdd788b8df5756891064ea48c8f238eb37182c63184ae2"
+        },
+        "new": {
+          "size": 8232,
+          "sha256": "5f561abc4751dd4d42cdd788b8df5756891064ea48c8f238eb37182c63184ae2"
+        }
+      },
+      {
+        "path": "examples/socketdump/socketdump.vcxproj",
+        "old": {
+          "size": 3258,
+          "sha256": "144b10de82fb783840d387d7493abd290f7843dacc14f29ecaa3b66662e0b2d1"
+        },
+        "new": {
+          "size": 3258,
+          "sha256": "144b10de82fb783840d387d7493abd290f7843dacc14f29ecaa3b66662e0b2d1"
+        }
+      },
+      {
+        "path": "examples/streamdump/streamdump.c",
+        "old": {
+          "size": 13153,
+          "sha256": "0a01713804c76ba412667c88276e1b6c154dd577ef049ef8f61b995a1a630daf"
+        },
+        "new": {
+          "size": 13153,
+          "sha256": "0a01713804c76ba412667c88276e1b6c154dd577ef049ef8f61b995a1a630daf"
+        }
+      },
+      {
+        "path": "examples/streamdump/streamdump.vcxproj",
+        "old": {
+          "size": 3256,
+          "sha256": "8b59895f61fdc42d87812e1534724cf331ebfc6f90a9dc25b6b5e96c38450e3d"
+        },
+        "new": {
+          "size": 3256,
+          "sha256": "8b59895f61fdc42d87812e1534724cf331ebfc6f90a9dc25b6b5e96c38450e3d"
+        }
+      },
+      {
+        "path": "examples/webfilter/webfilter.c",
+        "old": {
+          "size": 16966,
+          "sha256": "ffd9a64585efcbfa483ca5e5ef7d245e45e6c3ef38a983f052e35abc5979592f"
+        },
+        "new": {
+          "size": 16966,
+          "sha256": "ffd9a64585efcbfa483ca5e5ef7d245e45e6c3ef38a983f052e35abc5979592f"
+        }
+      },
+      {
+        "path": "examples/webfilter/webfilter.vcxproj",
+        "old": {
+          "size": 3230,
+          "sha256": "dad98ac5ef5874e8f05bb3649d4106ac954ac83d62668a1749b79112ca5649bf"
+        },
+        "new": {
+          "size": 3230,
+          "sha256": "dad98ac5ef5874e8f05bb3649d4106ac954ac83d62668a1749b79112ca5649bf"
+        }
+      },
+      {
+        "path": "examples/windivertctl/windivertctl.c",
+        "old": {
+          "size": 12719,
+          "sha256": "f34bb0895e2f5894d090c2b868e00756547d471ac20eb63f666048dd393dd487"
+        },
+        "new": {
+          "size": 12719,
+          "sha256": "f34bb0895e2f5894d090c2b868e00756547d471ac20eb63f666048dd393dd487"
+        }
+      },
+      {
+        "path": "examples/windivertctl/windivertctl.vcxproj",
+        "old": {
+          "size": 3242,
+          "sha256": "44c1c1866d6b4f53bea29b42b76220e350d9fa9032a2b8808c144de99926f9da"
+        },
+        "new": {
+          "size": 3242,
+          "sha256": "44c1c1866d6b4f53bea29b42b76220e350d9fa9032a2b8808c144de99926f9da"
+        }
+      },
+      {
+        "path": "include/windivert.h",
+        "old": {
+          "size": 20041,
+          "sha256": "5017a1768c1592fd664c0c2d3d2d30f81fad4ab98d322b1914c6f0a33fcacdf9"
+        },
+        "new": {
+          "size": 20041,
+          "sha256": "5017a1768c1592fd664c0c2d3d2d30f81fad4ab98d322b1914c6f0a33fcacdf9"
+        }
+      },
+      {
+        "path": "include/windivert_device.h",
+        "old": {
+          "size": 14344,
+          "sha256": "62ae8e6d655c3d31095d0193ae62fe03f9e93e8db97c3fb78ffe95aade263fc1"
+        },
+        "new": {
+          "size": 14344,
+          "sha256": "62ae8e6d655c3d31095d0193ae62fe03f9e93e8db97c3fb78ffe95aade263fc1"
+        }
+      },
+      {
+        "path": "inf/windivert32.inf",
+        "old": {
+          "size": 1078,
+          "sha256": "9e39f14c87bdb283e40a3b2696bc03609841361f4a1362ba0125024fdf9f665e"
+        },
+        "new": {
+          "size": 1078,
+          "sha256": "433e63dff86dc2f488c1401703c62fc00f0d384c278c438b762098c7fe3ca715"
+        }
+      },
+      {
+        "path": "inf/windivert64.inf",
+        "old": {
+          "size": 1078,
+          "sha256": "08fb31c2ff90885d17163fde0418e5e0d641d5ba35184d234116a927ed06857f"
+        },
+        "new": {
+          "size": 1078,
+          "sha256": "f2126fcd96a8b3392a57f1b59cbcc9e8abfade930fe926bfc50241806d07c249"
+        }
+      },
+      {
+        "path": "mingw-build.sh",
+        "old": {
+          "size": 5241,
+          "sha256": "419714edf46265449d7b620489511ae128a182c003f87e7bac81815492a2b558"
+        },
+        "new": {
+          "size": 5241,
+          "sha256": "419714edf46265449d7b620489511ae128a182c003f87e7bac81815492a2b558"
+        }
+      },
+      {
+        "path": "msvc-build.bat",
+        "old": {
+          "size": 4693,
+          "sha256": "c1a89a9730ee1c6e35cb85e2fbdfb6dcfa1a33378b007806bfe44b8dcffce524"
+        },
+        "new": {
+          "size": 4693,
+          "sha256": "c1a89a9730ee1c6e35cb85e2fbdfb6dcfa1a33378b007806bfe44b8dcffce524"
+        }
+      },
+      {
+        "path": "release-build.sh",
+        "old": {
+          "size": 5773,
+          "sha256": "9c38d2b9b00a1696d6093da8be0ed55911db6c89fdef9c7bc7f702ff348d1876"
+        },
+        "new": {
+          "size": 5773,
+          "sha256": "9c38d2b9b00a1696d6093da8be0ed55911db6c89fdef9c7bc7f702ff348d1876"
+        }
+      },
+      {
+        "path": "sys/Makefile",
+        "old": {
+          "size": 36,
+          "sha256": "272431810da48231039ac4fcfa245628b6b6c3dc39054b908c26c97d313ccf97"
+        },
+        "new": {
+          "size": 36,
+          "sha256": "272431810da48231039ac4fcfa245628b6b6c3dc39054b908c26c97d313ccf97"
+        }
+      },
+      {
+        "path": "sys/Makefile.inc",
+        "old": {
+          "size": 264,
+          "sha256": "c0305539cd98a07bc2e9743b31fe119034b3d229ae756b80b166461076adc5db"
+        },
+        "new": {
+          "size": 264,
+          "sha256": "c0305539cd98a07bc2e9743b31fe119034b3d229ae756b80b166461076adc5db"
+        }
+      },
+      {
+        "path": "sys/sources",
+        "old": {
+          "size": 522,
+          "sha256": "94cf8370368b1336bf593b4784fab021883ada2df4e5ddb301eff8a8d96d13c9"
+        },
+        "new": {
+          "size": 522,
+          "sha256": "94cf8370368b1336bf593b4784fab021883ada2df4e5ddb301eff8a8d96d13c9"
+        }
+      },
+      {
+        "path": "sys/windivert.c",
+        "old": {
+          "size": 226899,
+          "sha256": "409b1df6e46365d76eb9ee80acc62834a95a05549ba1663bff54832f62f6118c"
+        },
+        "new": {
+          "size": 228309,
+          "sha256": "9a60247278651cfad743a33b5cf055a6f6fbf6e9aedd4c36c0164dd794eb7439"
+        }
+      },
+      {
+        "path": "sys/windivert.rc",
+        "old": {
+          "size": 2411,
+          "sha256": "4cda304c72e9aa1a8aa5af5c03f8ad79fa5e5339320622e5d4323bcbf00c54e4"
+        },
+        "new": {
+          "size": 2411,
+          "sha256": "3a33f3f11d81024ec8342d958ebb38371b45e24c20616a5e3498815b81717759"
+        }
+      },
+      {
+        "path": "sys/windivert.vcxproj",
+        "old": {
+          "size": 4380,
+          "sha256": "b473d8c5f1213a97a253836cb74a1ea0e71b532646cea13c0edc40c51d3097c3"
+        },
+        "new": {
+          "size": 4380,
+          "sha256": "b473d8c5f1213a97a253836cb74a1ea0e71b532646cea13c0edc40c51d3097c3"
+        }
+      },
+      {
+        "path": "sys/windivert_log.mc",
+        "old": {
+          "size": 2111,
+          "sha256": "b95d9edf8200c258955d68ffb57f86df3625635dcd0ed768ae2a698aa768349a"
+        },
+        "new": {
+          "size": 2111,
+          "sha256": "b95d9edf8200c258955d68ffb57f86df3625635dcd0ed768ae2a698aa768349a"
+        }
+      },
+      {
+        "path": "test/build.sh",
+        "old": {
+          "size": 1847,
+          "sha256": "d020c27717741a835b9be230947230286fa4aca5e60f87a471eb1b7065b7f9a2"
+        },
+        "new": {
+          "size": 1847,
+          "sha256": "d020c27717741a835b9be230947230286fa4aca5e60f87a471eb1b7065b7f9a2"
+        }
+      },
+      {
+        "path": "test/test.c",
+        "old": {
+          "size": 72602,
+          "sha256": "576cffa948146dc316a7802ac3accf932980ead854c055eae179085c3357797f"
+        },
+        "new": {
+          "size": 72752,
+          "sha256": "15ec96dfe9f537f3389e017be6e7c351ccc476d4f100582e384b76b38ce0fb8f"
+        }
+      },
+      {
+        "path": "test/test.vcxproj",
+        "old": {
+          "size": 3201,
+          "sha256": "c29d83e135e83c6c3242bd2ab97e018611ab53649da5e18fb4406e201225f73a"
+        },
+        "new": {
+          "size": 3201,
+          "sha256": "c29d83e135e83c6c3242bd2ab97e018611ab53649da5e18fb4406e201225f73a"
+        }
+      },
+      {
+        "path": "test/test_data.c",
+        "old": {
+          "size": 10013,
+          "sha256": "a6d5069ac6e7639da9bb9ed837ce47380d16e275df7f726b355f4e425d38a5e4"
+        },
+        "new": {
+          "size": 10013,
+          "sha256": "a6d5069ac6e7639da9bb9ed837ce47380d16e275df7f726b355f4e425d38a5e4"
+        }
+      },
+      {
+        "path": "wddk-build.bat",
+        "old": {
+          "size": 1676,
+          "sha256": "57d5b276e9065f2f40e9b25bc207dcce33de01416e67ac9a5d713265e48601f6"
+        },
+        "new": {
+          "size": 1676,
+          "sha256": "57d5b276e9065f2f40e9b25bc207dcce33de01416e67ac9a5d713265e48601f6"
+        }
+      }
+    ]
+  },
+  "driver_fix_context": {
+    "commit_url": "https://github.com/basil00/WinDivert/commit/3402f8b2f1a787e67b11e3212f1cffee3aa07b5e",
+    "commit_record": {
+      "path": "build/windivert-native-rebuild-20261124/research/commit315.json",
+      "size": 10366,
+      "sha256": "acef7be9de2fa2aa3b5d55858e24d89eb873cb51f0c48b5ef1c25445ea4a46d7"
+    },
+    "issue_url": "https://github.com/basil00/WinDivert/issues/315",
+    "issue_record": {
+      "path": "build/windivert-native-rebuild-20261124/research/issue315.json",
+      "size": 12820,
+      "sha256": "899d939faa1c948e2bbb1d8fee38381ab2dde251a901e1ebaf8d1b0872dbbef8"
+    },
+    "finding": "Upstream commit Fix #315 changes driver flow lifecycle and cleanup. Its linked report describes kernel heap corruption while tracking flow events in 2.2.0.",
+    "release_changelog_scope": "2.2.2 describes a potential WinDivertClose BSOD for FLOW-layer handles; 2.2.1 describes a potential driver deadlock when a user program crashes, a filter-simplification bug and incorrect flow endpoint data.",
+    "limits": "No exploitability, assigned CVE, affected DupeZ execution path, or safety of 2.2.2 is established by this source comparison."
+  },
+  "binary_observations": {
+    "candidate_files": {
+      "dll": {
+        "path": "build/windivert-native-rebuild-20261124/source-review-3/candidate-binary/WinDivert.dll",
+        "size": 47616,
+        "sha256": "c1e060ee19444a259b2162f8af0f3fe8c4428a1c6f694dce20de194ac8d7d9a2"
+      },
+      "driver": {
+        "path": "build/windivert-native-rebuild-20261124/source-review-3/candidate-binary/WinDivert64.sys",
+        "size": 94144,
+        "sha256": "8da085332782708d8767bcace5327a6ec7283c17cfb85e40b03cd2323a90ddc2"
+      }
+    },
+    "comparison": {
+      "export_names_equal": true,
+      "named_exports": 30,
+      "export_ordinals_equal": true,
+      "clumsy_required_named_imports": [
+        "WinDivertClose",
+        "WinDivertHelperCalcChecksums",
+        "WinDivertHelperParsePacket",
+        "WinDivertOpen",
+        "WinDivertRecv",
+        "WinDivertSend",
+        "WinDivertSetParam"
+      ],
+      "all_seven_clumsy_imports_present": true,
+      "import_tables_equal": true,
+      "note": "PE table comparison only; no function signatures or runtime/driver compatibility established."
+    },
+    "details": {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/pe-observation.json",
+      "size": 38213,
+      "sha256": "8f52acec1a3c457506cde70879706ba31bb71eb001b2f1a349381798cc2fdc75"
+    },
+    "signatures": [
+      {
+        "name": "original-dll",
+        "status": "NotSigned",
+        "signature_type": "None",
+        "signer_subject": null,
+        "signer_thumbprint": null,
+        "timestamp_subject": null
+      },
+      {
+        "name": "original-driver",
+        "status": "Valid",
+        "signature_type": "Authenticode",
+        "signer_subject": "CN=Cloudveil Technology Inc., O=Cloudveil Technology Inc., STREET=100 Ave C, L=Moundridge, S=Kansas, PostalCode=67107, C=US, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.2=Kansas, OID.1.3.6.1.4.1.311.60.2.1.3=US, SERIALNUMBER=8313827",
+        "signer_thumbprint": "CCB01F0924E5250FE5E7E11857E1C51F97254D56",
+        "timestamp_subject": "CN=\"Sectigo RSA Time Stamping Signer #1\", O=Sectigo Limited, L=Salford, S=Greater Manchester, C=GB"
+      },
+      {
+        "name": "candidate-dll",
+        "status": "NotSigned",
+        "signature_type": "None",
+        "signer_subject": null,
+        "signer_thumbprint": null,
+        "timestamp_subject": null
+      },
+      {
+        "name": "candidate-driver",
+        "status": "Valid",
+        "signature_type": "Authenticode",
+        "signer_subject": "CN=\u6210\u90fd\u5bc6\u601d\u542c\u79d1\u6280\u6709\u9650\u516c\u53f8, O=\u6210\u90fd\u5bc6\u601d\u542c\u79d1\u6280\u6709\u9650\u516c\u53f8, S=\u56db\u5ddd\u7701, C=CN, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=CN, SERIALNUMBER=91510107MA7E8Y2876",
+        "signer_thumbprint": "043589F75FCE2795E7F2CC3E526D46784D5DDAB3",
+        "timestamp_subject": "CN=\"Sectigo RSA Time Stamping Signer #3\", O=Sectigo Limited, S=Manchester, C=GB"
+      }
+    ],
+    "signature_receipt": {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/signatures.json",
+      "size": 1613,
+      "sha256": "dfd5d3f0e12e313e48af53f564597beb501dcfc944f8e9cd30f7b9b659e26854"
+    },
+    "signature_scope": "Local Windows Get-AuthenticodeSignature status only; not a driver-load, current Windows policy-eligibility or security verdict."
+  },
+  "dll_loaded": false,
+  "driver_loaded": false,
+  "compat_runtime_tested": false,
+  "canonical_runtime_replaced": false,
+  "complete_corresponding_source": false,
+  "release_approved": false,
+  "native_vulnerabilities_cleared": false,
+  "input_pins": [
+    {
+      "path": "app/firewall/WinDivert.dll",
+      "size": 47104,
+      "sha256": "6110bfa44667405179c3e15e12af1b62037e447ed59b054b19042032995e6c7e"
+    },
+    {
+      "path": "app/firewall/WinDivert64.sys",
+      "size": 90288,
+      "sha256": "5c3e7bbb06ebb134bed7b1231fdf3139a2052cbe5e8c8418e54237933b51bb4e"
+    },
+    {
+      "path": "app/firewall/clumsy.exe",
+      "size": 439808,
+      "sha256": "a9ea677795e6c92d1ca945d8b7b2ef1d264eeb7dc956feae368c7cf8b99ef37d"
+    },
+    {
+      "path": "build/qt-nonetwork-tests-20261109/wheelhouse/pefile-2024.8.26-py3-none-any.whl",
+      "size": 74766,
+      "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f"
+    },
+    {
+      "path": "build/source-delivery-20261024/archives/WinDivert-2.2.0-091ffb3d49094253bacaee5c7cdd227409218ad8.zip",
+      "size": 203333,
+      "sha256": "ffcf5d57a4c461d632b9d615fa71436ec8055447993f440676b5965de85a9e16"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/acquire_research.py",
+      "size": 3306,
+      "sha256": "4167b7805431b547ce64f47f1bad66eef5c8c61e78ebadd8f592edc23d67deb8"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/WinDivert-2.2.2-A.zip",
+      "size": 405137,
+      "sha256": "63cb41763bb4b20f600b6de04e991a9c2be73279e317d4d82f237b150c5f3f15"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/receipt.json",
+      "size": 1883,
+      "sha256": "d4318467924b3f29b87db83094cdc607a3d49691b9cd16c6df58f1e4dee4b07c"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/source-2.2.2.zip",
+      "size": 203965,
+      "sha256": "25054821d47ec0ef2227c79f3d6688a3a11d6a128d8f103710d1022e92ea1054"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/acquisition-2/windivert-faq.html",
+      "size": 12221,
+      "sha256": "0baa4abe575f26db121b830607ceaf571022e1ae1dc348db1e913c0ca10d4aab"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/evidence_helpers.py",
+      "size": 6913,
+      "sha256": "c13bda6ba59f9db2111907b51d99f6527929eb4037c39c2e972d8c3991168c4e"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/commit315.json",
+      "size": 10366,
+      "sha256": "acef7be9de2fa2aa3b5d55858e24d89eb873cb51f0c48b5ef1c25445ea4a46d7"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/compare222.json",
+      "size": 103433,
+      "sha256": "4c5237919583360aa75d0112ffbc62224c829964ee10b61f4f2db4aa00a16570"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/issue315.json",
+      "size": 12820,
+      "sha256": "899d939faa1c948e2bbb1d8fee38381ab2dde251a901e1ebaf8d1b0872dbbef8"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/release222.json",
+      "size": 4370,
+      "sha256": "fff54328b15aed191f50bf7b6a9f5a1d30c0fec935f849a27baaf5ef63ad1de4"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/research/tag222.json",
+      "size": 660,
+      "sha256": "5fbdb4b856104005956bbacde5e06e6d82489df392b77d48dcb124fe146ade3a"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/review_sources.py",
+      "size": 13554,
+      "sha256": "c21b447c42449d9b3fc112984bd7888160d0242a9687e69a2fa47e4d3b1f694b"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/signatures.ps1",
+      "size": 896,
+      "sha256": "93287ea5f2ca347003e924bcfc9a1fdbb1dbc71ad53e2f3c2c6d01981294e7f4"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/candidate-binary/WinDivert.dll",
+      "size": 47616,
+      "sha256": "c1e060ee19444a259b2162f8af0f3fe8c4428a1c6f694dce20de194ac8d7d9a2"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/candidate-binary/WinDivert64.sys",
+      "size": 94144,
+      "sha256": "8da085332782708d8767bcace5327a6ec7283c17cfb85e40b03cd2323a90ddc2"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/pe-observation.json",
+      "size": 38213,
+      "sha256": "8f52acec1a3c457506cde70879706ba31bb71eb001b2f1a349381798cc2fdc75"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/signature-paths.json",
+      "size": 549,
+      "sha256": "cfa569229e6b9fa022bf18cc0a202b728d931220c6ecdd032199fd6a0ea870ef"
+    },
+    {
+      "path": "build/windivert-native-rebuild-20261124/source-review-3/signatures.json",
+      "size": 1613,
+      "sha256": "dfd5d3f0e12e313e48af53f564597beb501dcfc944f8e9cd30f7b9b659e26854"
+    },
+    {
+      "path": "packaging/licenses/WinDivert-xxHash-NOTICE.txt",
+      "size": 1800,
+      "sha256": "9e9cbbb57a4040a765ba0f6d5ca7a1ae6b00a6e5a34a8d676c8a15a44aeeba60"
+    },
+    {
+      "path": "packaging/third-party-components.json",
+      "size": 9934,
+      "sha256": "5c06a41fae1c736598963838c5b6135c1a16b8d9a4590c030df9149aac1fda83"
+    },
+    {
+      "path": "scripts/native_rebuild/build_clumsy.py",
+      "size": 12006,
+      "sha256": "12861637e1841b54e9d5c2e32c8368155de9d457d08cc34d16a14eeeda4629af"
+    },
+    {
+      "path": "scripts/native_rebuild/build_windivert.py",
+      "size": 9842,
+      "sha256": "b65f94f60eb3715f3af3e5bef67c27ca762476fac3b6b8e621f62a5d439de94e"
+    },
+    {
+      "path": "scripts/native_rebuild/common.py",
+      "size": 8217,
+      "sha256": "95c7c4534a635e77e160aee7a3de009296685bef04cad0a35ce54255604d12be"
+    },
+    {
+      "path": "scripts/native_rebuild/process.py",
+      "size": 11526,
+      "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15"
+    }
+  ]
+}

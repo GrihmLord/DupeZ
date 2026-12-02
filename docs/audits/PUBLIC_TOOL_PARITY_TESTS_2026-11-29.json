@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-29",
+  "scope": "Synthetic packet and mocked module/control tests; no live driver or Compat execution",
+  "python_version": "3.13.17",
+  "pytest_version": "9.0.3",
+  "python_executable": "build/native-security-20261024/test-venv/Scripts/python.exe",
+  "environment": {
+    "TEMP": "build/public-parity-temp",
+    "TMP": "build/public-parity-temp",
+    "QT_QPA_PLATFORM": "offscreen"
+  },
+  "command_arguments": [
+    "-m",
+    "pytest",
+    "tests/test_packet_classifier_bounds.py",
+    "tests/test_v5_packet_classifier.py",
+    "tests/test_godmode_extension.py",
+    "tests/test_forward_hotpath.py",
+    "tests/test_native_clumsy_pipeline.py",
+    "tests/test_native_divert_engine.py",
+    "tests/test_clumsy_engine_policy.py",
+    "tests/test_clumsy_network_disruptor.py",
+    "tests/test_clumsy_control_contract.py",
+    "tests/test_clumsy_preset_wire.py",
+    "tests/test_clumsy_gui_numeric_contract.py",
+    "tests/test_lag_module.py",
+    "tests/test_disconnect_module.py",
+    "tests/test_rst_module.py",
+    "tests/test_module_effect_counters.py",
+    "-q",
+    "--tb=short",
+    "--junitxml=build/public-parity-temp/classifier-parity-results.xml"
+  ],
+  "results": {
+    "tests": 322,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "console_elapsed_seconds": 18.92,
+  "bounds_regression_before_fix": {
+    "failed": 37,
+    "passed": 15
+  },
+  "bounds_regression_after_fix": {
+    "failed": 0,
+    "passed": 52
+  },
+  "xml_artifact": {
+    "path": "build/public-parity-temp/classifier-parity-results.xml",
+    "sha256": "0456c65501bcc182b570553ddab3db5a1847d032f327d7122885bc20ad689421",
+    "delivery": "ignored local artifact"
+  },
+  "changed_python_sha256": {
+    "app/firewall/packet_headers.py": "6322fd1a019601d592c02a37cc668c38c563c8d596730c04f4e3c7f99f2aa142",
+    "app/firewall/packet_classifier.py": "e89caa4a2be2e34a0467a6c30c4af7ddfed58ab09f79c70161b4e2fabc718049",
+    "app/firewall/modules/_packet_utils.py": "aea4b0625979f4e97962444ad15e59592d77e0d549622a1f6dea39e926a67bcd",
+    "app/firewall/extensions/godmode/classifier.py": "5da5aa310015d192f256a7bb7010e9b383a07cb73ec362912180d31bc8996da0",
+    "tests/test_packet_classifier_bounds.py": "a765edbec3d1ecb6db9fbe69ba4a2b387731b4ce3f6702b5b20013f41a07479a",
+    "tests/test_godmode_extension.py": "83fab22b26d114979266f74767e5092098f1b814a3ba9a35da1bb13bb05605ab"
+  },
+  "ruff": "passed",
+  "tracked_diff_whitespace": "passed",
+  "compat_runtime": "pending",
+  "live_packet_effects": "not exercised",
+  "laganator_current_season_effectiveness": "unverified"
+}

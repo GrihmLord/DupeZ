@@ -1,0 +1,105 @@
+{
+  "baseline_full_suite": {
+    "checkpoint": "8ec062f6ab3c70f21beed8b2385423790dcd7c9d",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "passed": 4413,
+      "skipped": 10,
+      "tests": 4423
+    },
+    "junit": {
+      "path": "build/functionality-review-20261129/full-source-tests-clean/junit.xml",
+      "sha256": "51258868498871ff62d6feb616157c59a8fbd6636c2c512028b9ff1791ae8e87",
+      "size": 634158
+    },
+    "python_version": "3.13.17",
+    "receipt": {
+      "path": "build/functionality-review-20261129/full-source-tests-clean/receipt.json",
+      "sha256": "1a3a93d15b4e41cd4407436f805949ced0ee098c15c9833f9e99f3235db7115f",
+      "size": 4006
+    },
+    "runner_is_admin": false,
+    "skip_counts": {
+      "hardware_opt_in": 6,
+      "windows_symlink_privilege": 4
+    },
+    "source_unchanged": true
+  },
+  "compat_runtime_tested": false,
+  "final_full_suite": {
+    "checkpoint": "dd612b2c91725b49dc6bce005e3e1aec50494ce4",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "passed": 4425,
+      "skipped": 10,
+      "tests": 4435
+    },
+    "junit": {
+      "path": "build/functionality-final-20261129/full-source-tests-clean/junit.xml",
+      "sha256": "63ed9dc3b26781ba982e5d996c55912df7ffcfeb35851041171f593763f6e482",
+      "size": 636043
+    },
+    "python_version": "3.13.17",
+    "receipt": {
+      "path": "build/functionality-final-20261129/full-source-tests-clean/receipt.json",
+      "sha256": "3e4e940d8826cdbeb0813afe863edae153030db362d46ae0f597f70538383b35",
+      "size": 4003
+    },
+    "runner_is_admin": false,
+    "skip_counts": {
+      "hardware_opt_in": 6,
+      "windows_symlink_privilege": 4
+    },
+    "source_unchanged": true
+  },
+  "fixed_issue": "Map status reflected configured GPU tier despite absent embedded browser; now reflects actual readiness and manual URL availability.",
+  "focused_map_tests": {
+    "junit": {
+      "path": "build/functionality-review-20261129/focused-map.xml",
+      "sha256": "fd1cafa8959f02d1c1d397781bc7437babfda25b9c1563d19d599d612c0d9dab",
+      "size": 9107
+    },
+    "passed": 60
+  },
+  "gpu_build": {
+    "path": "packaging/license-evidence/functionality-gpu-build-2026-11-29.json",
+    "sha256": "946cd24b950df5ca7c1f1603e5020e70269c0044986cd07b524b24d05699278a",
+    "size": 19674
+  },
+  "limitations": [
+    "The successful UAC/helper session belongs to the earlier 8ed2782 executable; the new dd612b2 build has separate safety-dry-run evidence.",
+    "Navigation smoke checks do not establish account CRUD/export, game outcomes or live disruption/hotkey acceptance.",
+    "GitHub billing, retained dependency advisories, native reconstruction, source delivery and licensing determinations remain open."
+  ],
+  "lint": {
+    "ast_failures": [],
+    "receipt": {
+      "path": "build/functionality-final-20261129/lint-ast-receipt.json",
+      "sha256": "42196a05d06bb2f964bad055b154ee963a03f08bf7160714083c8214c0ce193c",
+      "size": 85215
+    },
+    "ruff_passed": true,
+    "source_unchanged": true,
+    "tracked_python_files": 504
+  },
+  "live_helper_artifact_sha256": "9b2a98913795ca21be0bf20141a24317ae53ccc183483111d5d2fbbf21e53646",
+  "live_helper_on_prior_artifact": {
+    "path": "packaging/license-evidence/live-helper-startup-fixed-2026-11-29.json",
+    "sha256": "be07dd85052e54790b5fffc31e3a0c904d8c84a9f5bc6bf837c05c49bc28c6f5",
+    "size": 5818
+  },
+  "live_packet_effects_tested": false,
+  "manual_ui_scope": [
+    "Clumsy Control",
+    "Map manual URL fallback",
+    "Account Tracker starter template",
+    "Network Tools traffic monitor",
+    "F1 shortcut status"
+  ],
+  "observed_on": "2026-11-29",
+  "release_approved": false,
+  "schema": "dupez.functionality-review.v1",
+  "source_checkpoint": "dd612b2c91725b49dc6bce005e3e1aec50494ce4"
+}

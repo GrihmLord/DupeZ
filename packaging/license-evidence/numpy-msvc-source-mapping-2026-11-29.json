@@ -1,0 +1,68 @@
+{
+  "schema": "dupez.numpy-msvc-source-mapping.v1",
+  "observed_on": "2026-11-29",
+  "collector": {
+    "path": "build/qt-native-followup-20261129/collect_numpy_msvc.py",
+    "size": 4990,
+    "sha256": "97c68470f6b9b475f49b0e55f4b578247feb251d50bdfea7b28c9fc0e277f412"
+  },
+  "inputs": [
+    {
+      "path": "scripts/engineering_source_bundle.py",
+      "size": 35361,
+      "sha256": "7a264ac945ccff11cf13b8bd6c42c4bfb7d59b72948a9f97e97519d252b07cd4"
+    },
+    {
+      "path": "scripts/verify_requirements_lock.py",
+      "size": 14264,
+      "sha256": "c71e7d9518269388c16e62276f88e4a6506b686c1586757bfcc01743b01fdc4e"
+    },
+    {
+      "path": "requirements-locked.txt",
+      "size": 59844,
+      "sha256": "65306f4fed33ea9b01f640d7dd0420db54d4f7705561f730ee1cd1cd423ad4f2"
+    },
+    {
+      "path": "packaging/requirements-build-locked.txt",
+      "size": 2733,
+      "sha256": "de37464d63d1b058d57cf3445452a2f7d9519c6305d7a7164165cdb6cc782ebc"
+    }
+  ],
+  "parser": {
+    "path": "build/qt-nonetwork-tests-20261109/wheelhouse/pefile-2024.8.26-py3-none-any.whl",
+    "size": 74766,
+    "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f"
+  },
+  "numpy_wheel": {
+    "path": "build/qt-adoption-wheel-cache-20261109/numpy-2.4.6-cp313-cp313-win_amd64.whl",
+    "size": 12318598,
+    "sha256": "c4fc99836233ea196540b17ab0983aff60ed07941751930f5f4d05bc3b3b7359"
+  },
+  "wheel_matches_runtime_lock": true,
+  "wheel_member": "numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+  "wheel_record_entry": [
+    "numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+    "sha256=pMIim9wqKmMKzcCVtNhgCOXD47x3cxdDVPPaT1vrnN4",
+    "575056"
+  ],
+  "installed_dll": {
+    "path": "build/native-source-release-20261124/runtime-checkout/build/qt-profile/build-venv/Lib/site-packages/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+    "size": 575056,
+    "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde"
+  },
+  "wheel_and_installed_bytes_identical": true,
+  "file_version": "14.40.33810.0",
+  "company": "Microsoft Corporation",
+  "machine": "AMD64",
+  "source_component": "runtime-msvc-numpy",
+  "source_collected": false,
+  "native_payload_executed": false,
+  "distribution_approved": false,
+  "source_exclusion_determined": false,
+  "entitlement_inferred": false,
+  "limitations": [
+    "Wheel provenance and PE metadata do not establish Microsoft redistribution entitlement.",
+    "This DLL is distinct from the private/base 14.51.36247.0 runtime and from NumPy source.",
+    "Applicable source exclusions and distribution-channel notices remain to be assessed."
+  ]
+}

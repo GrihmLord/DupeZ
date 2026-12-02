@@ -1,0 +1,913 @@
+{
+  "schema": "dupez.qt-core-native-compilation-evidence.v1",
+  "campaign_started_on": "2026-11-24",
+  "observed_on": "2026-11-29",
+  "receipt_timestamp_basis": "Retained local filesystem last-write time; receipt bodies do not contain execution timestamps.",
+  "status": "two-guarded-qtcore-builds-completed",
+  "source_archive": {
+    "path": "build/qt6121-inputs-20261124/public-source/qtbase-everywhere-src-6.12.1.tar.xz",
+    "size": 51507200,
+    "sha256": "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53"
+  },
+  "source_files": 23625,
+  "source_expanded_bytes": 282462567,
+  "source_archive_prefix_removed": "qtbase-everywhere-src-6.12.1/",
+  "source_version": "6.12.1",
+  "literal_source_prerelease_segment": "alpha1",
+  "runtime_version_observed": false,
+  "source_patches": [],
+  "portable_tools_acquisition": {
+    "path": "build/qt-native-compilation-20261124/tool-acquisition.json",
+    "size": 8139,
+    "sha256": "1182a0445fe42f62c85f7c84a33c8d06dc3cb03f9b02104d7039cb13ab8bd910"
+  },
+  "portable_tools_inventory": {
+    "path": "build/qt-native-compilation-20261124/tool-inventory.json",
+    "size": 2171202,
+    "sha256": "a30153d1036052836ecf6357c6ad8ce3056c296f47025a4600dd488f4a1cc9ed"
+  },
+  "portable_tools_archives": [
+    {
+      "path": "build/qt-native-compilation-20261124/inputs/cmake-4.3.2-windows-x86_64.zip",
+      "size": 52961068,
+      "sha256": "83d20c23f5c5f64b3b328785e35b23c532e33057a97ed6294acaca3781b78a01"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/inputs/ninja-win.zip",
+      "size": 291570,
+      "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
+    }
+  ],
+  "portable_tool_notices": [
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmcurl/COPYING",
+      "size": 1110,
+      "sha256": "f04aca034a6a8510c03e9493c4460f1888310f7cb8eb402d6cc34000d66ce7fb"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmlibarchive/COPYING",
+      "size": 3154,
+      "sha256": "7ed079693e6fcd4d9535360a65e8c3832d6302a2cb9d936efc00bf7f9fa16909"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmliblzma/COPYING",
+      "size": 3968,
+      "sha256": "37d1b090446045d3e87418631a6c0ac08a5e49c84a666d8be089f552b0c48e49"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmlibrhash/COPYING",
+      "size": 751,
+      "sha256": "62fd8327a27a4170361e097fbbfafaf68cdacadfdcad993ca251238112947a8f"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmlibuv/LICENSE",
+      "size": 3009,
+      "sha256": "d1e1ff2c19bae35cd337d7333a5cebf7ba3ab3d0d4250c76b8bd0cf12c081b43"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmnghttp2/COPYING",
+      "size": 1179,
+      "sha256": "296913fdae167d19f8c463622b7d4ce4012781b9a13d9dcf21a2c7541a96dc39"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmsys/Copyright.txt",
+      "size": 1851,
+      "sha256": "0998690e8dc877e5d9d79d852f85630ba42b4061962baefc9651675ecf972082"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmzlib/Copyright.txt",
+      "size": 1063,
+      "sha256": "d5bbd7748a19e3fed6ea31242e8de9814e69a0125ae7758a7491057d5fe76f34"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/cmzstd/LICENSE",
+      "size": 1579,
+      "sha256": "d3baadc2e1dd7a7e0b483633e6b39743c16a16f28d696baff507fcd451f3d4ad"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/prop_tgt/SPDX_LICENSE.html",
+      "size": 6109,
+      "sha256": "a0abcf85dd8452e27f5f2238d302d873dd2df7aef472ee859a383490f40d8a60"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/variable/CMAKE_PROJECT_SPDX_LICENSE.html",
+      "size": 9884,
+      "sha256": "90e0e62767f91537102bb7b0051fbf2ec22a7c7c2bbf99a6159bcb41abd874ec"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/variable/PROJECT-NAME_SPDX_LICENSE.html",
+      "size": 6532,
+      "sha256": "c4b2fe9839bb0189adf3b762dad289ec52ebf4977ddebde83bc7c6226d76332d"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/variable/PROJECT_SPDX_LICENSE.html",
+      "size": 6629,
+      "sha256": "ca1a3c96e14f5ae63a7e8493d5a540564962aa949effcee4ed968a3b88f4ee5e"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/_sources/prop_tgt/SPDX_LICENSE.rst.txt",
+      "size": 442,
+      "sha256": "0e8bd036398865f651bff958dcc710d87f17abb7660225523d67d0fbbcc9b9cb"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/_sources/variable/CMAKE_PROJECT_SPDX_LICENSE.rst.txt",
+      "size": 1363,
+      "sha256": "1772c88dd27430e63f75d4cca92912d55379529a520f2dc201ad7457e5b2a5a0"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/_sources/variable/PROJECT-NAME_SPDX_LICENSE.rst.txt",
+      "size": 227,
+      "sha256": "9cc43a4d82d58132b7a6e036a88e74731ca816fee6457b02a3762119238ff600"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/html/_sources/variable/PROJECT_SPDX_LICENSE.rst.txt",
+      "size": 295,
+      "sha256": "938abcb1eadba72ca6ad3c9cfe5164f8880a1267fb40898cae8a8987e986fdab"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/doc/cmake/LICENSE.rst",
+      "size": 1526,
+      "sha256": "cd944d878806fee998ef3f88ca41ec060ae198bd8ba615e284f7d8d90c25593e"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Help/prop_tgt/SPDX_LICENSE.rst",
+      "size": 456,
+      "sha256": "6d0043afdba2885bae9f205dff66aa1e1db2745f16e77ba1086fb9185829ba8d"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Help/variable/CMAKE_PROJECT_SPDX_LICENSE.rst",
+      "size": 1400,
+      "sha256": "e0791a1a68aa60a558b5270206f93d3f7a109ffe818302b7a8ae010517344a0e"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Help/variable/PROJECT-NAME_SPDX_LICENSE.rst",
+      "size": 234,
+      "sha256": "c56031dd30f42bad14642c170a85df815122f3e5612d8c83ee181534ef6c5c8f"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Help/variable/PROJECT_SPDX_LICENSE.rst",
+      "size": 303,
+      "sha256": "f28976973fd6c708bba5ff4566a253644ddf957af7bcd383e54480091f5438af"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Licenses/LGPLv3.txt",
+      "size": 7816,
+      "sha256": "ea7d049c7705dc13afc202dd18e1827f3484f8212fd3fa7b82fc4a0c363432c9"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/tools/cmake/cmake-4.3.2-windows-x86_64/share/cmake-4.3/Templates/CPack.GenericLicense.txt",
+      "size": 104,
+      "sha256": "3492bd63a25464006f25e47fdbce0d660d4e8b843ddbc08f916d803d243aef17"
+    }
+  ],
+  "ninja_notice": {
+    "path": "build/qt-native-compilation-20261124/ninja-notice.json",
+    "size": 614,
+    "sha256": "aed2b8b09a4ccffde7cf99785525eb762af99da4bdb4e67184f8a27ca538225d"
+  },
+  "portable_toolchain_acquisition": {
+    "path": "build/native-compilation-20261124/toolchain-acquisition.json",
+    "size": 1236,
+    "sha256": "f73cd4acf2280e3cf5aaddfc56bf47bb31f78845e1fbada2a0affa04b6294b50"
+  },
+  "portable_toolchain_archive": {
+    "path": "build/native-compilation-20261124/inputs/llvm-mingw-20261117-ucrt-x86_64.zip",
+    "size": 191082415,
+    "sha256": "4d002e330a0f703625aa5ccbc37e96f8f824413e163bfc7336774aabd2c3a412"
+  },
+  "portable_toolchain_inventory": {
+    "path": "build/native-compilation-20261124/toolchain-inventory.json",
+    "size": 2125303,
+    "sha256": "b1fe9bc2406e7467aa6de0d0e9428663a296801cc916e26db6278ccffc945d9e"
+  },
+  "alternative_toolchain": "LLVM-MinGW 23.1.6 UCRT x64; not the retained MSVC ABI",
+  "source_license_files": [
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/AFL-2.1.txt",
+      "size": 8948,
+      "sha256": "93bb4f7417aa775bab9026cc3d0af28aeb64451fc5a8ec651876785edd8eaf9b"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Apache-2.0.txt",
+      "size": 10398,
+      "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/BSD-2-Clause.txt",
+      "size": 1276,
+      "sha256": "8fda146749ca071ac9cdce2e24d25444676ea48d1f9dccc2b7c15c054b717db8"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/BSD-3-Clause.txt",
+      "size": 1469,
+      "sha256": "9f0490f18656c6f2435bd14f603ef0c96434d1825615363dce43abb42ed1dcce"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/BSD-4-Clause.txt",
+      "size": 1672,
+      "sha256": "83faa0d205c316ce3efeafee465b6a165914fb29595968c08dc6437021b7b6fd"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/BSL-1.0.txt",
+      "size": 1340,
+      "sha256": "3abd6471b9a9a08d65ce771143f8e278bb4c1aeb10c1c2d476935a6b049653f5"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Bitstream-Vera.txt",
+      "size": 8816,
+      "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/CC0-1.0.txt",
+      "size": 7048,
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/FTL.txt",
+      "size": 6743,
+      "sha256": "08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/GFDL-1.3-no-invariants-only.txt",
+      "size": 22955,
+      "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/GPL-2.0-only.txt",
+      "size": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/GPL-2.0-or-later.txt",
+      "size": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/GPL-3.0-only.txt",
+      "size": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/HPND.txt",
+      "size": 1188,
+      "sha256": "67ac968431270291f5e9cd3ed76705e1169f57082ee102093b2543b28cef63cf"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/IJG.txt",
+      "size": 1815,
+      "sha256": "1cb448f5e2e6d3aca60943f4eee1a04675628dc0266a074a42bc1560ebc28d61"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/IPL-1.0.txt",
+      "size": 11789,
+      "sha256": "d5328e672fb1bff47ee18e890784541453380081cf3771bb7b3c06fc19c7d503"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Imlib2.txt",
+      "size": 1986,
+      "sha256": "8846f2baba1a7f4c36f7ca19a923a000d8a21afa37cf0fe006f6ce88a6058a89"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LGPL-2.1-or-later.txt",
+      "size": 25906,
+      "sha256": "1ccf09bf2f598308df4bed9cd8e9657dc5cd0973d2800318f2e241486e2edf3f"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LGPL-3.0-only.txt",
+      "size": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Libpng.txt",
+      "size": 4120,
+      "sha256": "58fe669792f9b4e0740bf75ecfe90b5326128bb2ce7e27e1c342abd9db4d8ea6"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception.txt",
+      "size": 1852,
+      "sha256": "0526625fcc746a42d3f19a0ab357d3dc8479fdbe3bfd168825498f50215c7a63"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LicenseRef-ICC-License.txt",
+      "size": 463,
+      "sha256": "9e34ff47b3a44814e183342e7e198d127a6740e29d20e8381fba7688dafc79dd"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LicenseRef-Lcs-Telegraphics.txt",
+      "size": 139,
+      "sha256": "c10225ebbd5191bfdd761b0d7752c785f2453ab665d6c454473fb12d254668aa"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LicenseRef-Qt-Commercial.txt",
+      "size": 462,
+      "sha256": "9b1f50aae6267f9d5e0ceb6775ee86450262c25ec7c0573e151fe5d3f18a4700"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/LicenseRef-SHA1-Public-Domain.txt",
+      "size": 144,
+      "sha256": "65d86b8ec6b1cd8b8f6e64fd8710274ba00d6a3c520e00dfdcd1c3d2071f3305"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Linux-syscall-note.txt",
+      "size": 624,
+      "sha256": "3f9e477523febab58de8b716ccfbcf02e6ef1c8e7728953905e8558637abe2a9"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/MIT-Khronos-old.txt",
+      "size": 1306,
+      "sha256": "3c58021633974f9ed3c3d445a374240a5244fd039628f4d7f6f3e674bc8e6694"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/MIT-open-group.txt",
+      "size": 897,
+      "sha256": "c55d2ab72d8a4f9e9cd8fbd1379268e575e8cfa16874affa5899b75a6d754514"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/MIT.txt",
+      "size": 1111,
+      "sha256": "d040359701c01996a017d5c515678929cd1b0625e64cb86db44025fbb6cdf1fc"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/MPL-2.0.txt",
+      "size": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Qt-GPL-exception-1.0.txt",
+      "size": 965,
+      "sha256": "40678d338ce53cd93f8b22b281a2ecbcaa3ee65ce60b25ffb0c462b0530846b2"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/SPL-1.0.txt",
+      "size": 23547,
+      "sha256": "f58f2f30909982445f97f1a61667261920a7caeab21ef5bea1b740f5b144d141"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Unicode-3.0.txt",
+      "size": 1995,
+      "sha256": "80bb6294022d8764adb36a9d65ebb6bd94efb1865918a71e31e6c247607d7634"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/X11.txt",
+      "size": 1338,
+      "sha256": "e2936c6509784b4f0ec27bac74182393866fad9422b29a70e085ff14aba87193"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Xerox.txt",
+      "size": 965,
+      "sha256": "b6bc52205d01e10cf43dbb7b8aec06dcaa3b21d1486e7c9c0bec329ee8244d8d"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/Zlib.txt",
+      "size": 1465,
+      "sha256": "d7e3139972874dc8abdbbfce27ec1e6f942b28279dd7d27453630a8b4610e080"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/blessing.txt",
+      "size": 244,
+      "sha256": "592db1199aab67aafe4515db9808b420db122083807c5329b2f061951e79acbe"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/LICENSES/libpng-2.0.txt",
+      "size": 5345,
+      "sha256": "7317e078e2d3b5d7ba5a6159e650945153262b44b76f6700f8e9edb261c5143e"
+    }
+  ],
+  "reviewed_upstream_configuration_files": [
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/tools/configure.cmake",
+      "size": 2896,
+      "sha256": "00b9e8e8fe8b1e8e99479fd88bea03842c0980eafea1246559a4f1fb3dc7f4e1"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/tools/CMakeLists.txt",
+      "size": 1230,
+      "sha256": "12078b8807a13bb56e7354a77dc30350d491380632e6244a55f38243943ffccb"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/tools/windeployqt/CMakeLists.txt",
+      "size": 979,
+      "sha256": "fc7599d92a107b41f293e4a40c47c53878b6efe5f32db01928ebd3264a3b1756"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/cmake/QtAutoDetectHelpers.cmake",
+      "size": 36631,
+      "sha256": "30a03e9c4d36c57fdf1221902ee33c4995c0e3f4101a7955f709e602773721a5"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/.cmake.conf",
+      "size": 3251,
+      "sha256": "96351177a602f49b7f88e60f0947cd2ae87d5e94c04ff004e0b24c4a3bf6a449"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/corelib/CMakeLists.txt",
+      "size": 66421,
+      "sha256": "b42bae29689683d3cad8f598f752f8dd22b10ee2ddd00888ba8d15c821aff0df"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/corelib/global/qt_pch.h",
+      "size": 1432,
+      "sha256": "aba92596a46589198af27aaf992811bf6533df86b62bab12bedbe141ab2180bf"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/corelib/io/qiodevice.h",
+      "size": 4173,
+      "sha256": "fe54a324aa282faa8f496031f6f99559e91aa764c44528639ecdd22294dbd08a"
+    },
+    {
+      "path": "build/qt-native-compilation-20261124/s/src/corelib/thread/qthread_win.cpp",
+      "size": 17778,
+      "sha256": "d1bd7ef6433528981dcf04228ce272a4812e09e9c2ae42bf2c11d020e1a11999"
+    }
+  ],
+  "configuration_changes": {
+    "FEATURE_network": "OFF",
+    "FEATURE_gui": "OFF",
+    "FEATURE_windeployqt": "OFF",
+    "BUILD_WITH_PCH": "ON",
+    "try_compile_platform_variables": "CMAKE_EXE_LINKER_FLAGS;CMAKE_SHARED_LINKER_FLAGS;CMAKE_MODULE_LINKER_FLAGS;CMAKE_LINKER;CMAKE_AR;CMAKE_RANLIB;CMAKE_RC_COMPILER;CMAKE_STRIP;CMAKE_OBJCOPY;CMAKE_NM;CMAKE_MAKE_PROGRAM",
+    "pch_basis": "Pinned upstream default; Core's qt_pch.h includes qiodevice.h, which includes QtCore/qspan.h. No source patch or thread-feature removal.",
+    "unused_feature_variables_removed": [
+      "FEATURE_precompile_header",
+      "FEATURE_opengl"
+    ]
+  },
+  "initial_diagnostics": [
+    {
+      "run": "core-a",
+      "attempted_on": "2026-11-24",
+      "receipt_last_write_utc": "2026-11-24T22:48:11Z",
+      "receipt": {
+        "path": "build/qt-native-compilation-20261124/core-a/receipt.json",
+        "size": 5525,
+        "sha256": "10e47722c6eb1cc258e6c97ea2b1f72a9d0a3e0488f4784d9e8ef90f2f0ee54d"
+      },
+      "plan": {
+        "path": "build/qt-native-compilation-20261124/core-a/plan.json",
+        "size": 10217,
+        "sha256": "f3f9f6e994baafa3b3e8d4e38a826aa00c7cd806bb575344b17be660eee3ee93"
+      },
+      "source_index": {
+        "path": "build/qt-native-compilation-20261124/core-a/source-index.json",
+        "size": 5216372,
+        "sha256": "be3cc0c33e5a4474fe514262853f35e13c210026b48c522e60f78231f9a00e0f"
+      },
+      "recipe_snapshots": {
+        "path": "build/qt-native-compilation-20261124/core-a/recipe-snapshots.json",
+        "size": 2064,
+        "sha256": "d58156ca96d20cde0fa36ac0d209105b752857a8d55dd8695c26fc9676d8ceff"
+      },
+      "logs": [
+        {
+          "path": "build/qt-native-compilation-20261124/core-a/stage-0.log",
+          "size": 4136,
+          "sha256": "4ed729010c31d73e3791ca0ab1411dfa3086d50fe3d9628475e812b37ef286af"
+        }
+      ],
+      "exit_codes": [
+        1
+      ],
+      "guard_error": null,
+      "source_unchanged_verified": true,
+      "reason": "Qt project-type try_compile omitted shared-linker flags and selected an incompatible linker wrapper; recipe now forwards explicit linker/tool variables."
+    },
+    {
+      "run": "core-b",
+      "attempted_on": "2026-11-24",
+      "receipt_last_write_utc": "2026-11-24T23:04:37Z",
+      "receipt": {
+        "path": "build/qt-native-compilation-20261124/core-b/receipt.json",
+        "size": 7518,
+        "sha256": "8432506c7f473473276ab1fc5ee3e977a787c01b6db5427bc5a127e0dbb52908"
+      },
+      "plan": {
+        "path": "build/qt-native-compilation-20261124/core-b/plan.json",
+        "size": 11571,
+        "sha256": "2d385d67a0aa5154358221bea65c65f86923cb5e45ff770202e2193a0e8d2682"
+      },
+      "source_index": {
+        "path": "build/qt-native-compilation-20261124/core-b/source-index.json",
+        "size": 5216372,
+        "sha256": "af62768c7efb0a6ddd02e2ce1036f6c22de801373ffd5e21aea485143cdb9d48"
+      },
+      "recipe_snapshots": {
+        "path": "build/qt-native-compilation-20261124/core-b/recipe-snapshots.json",
+        "size": 2064,
+        "sha256": "0cec3f3ba9721c7ef97d0a650b713d4544390c66dc952b97099ff685d22ed6fb"
+      },
+      "logs": [
+        {
+          "path": "build/qt-native-compilation-20261124/core-b/stage-0.log",
+          "size": 2523,
+          "sha256": "22942cb4ecd8d9312962087a6bf0af1647fbe4e92d104246680a66769738c48d"
+        }
+      ],
+      "exit_codes": [
+        1
+      ],
+      "guard_error": null,
+      "source_unchanged_verified": true,
+      "reason": "CMake generation tried to link windeployqt to disabled Qt6::Network; upstream FEATURE_windeployqt=OFF now omits only that deployment utility."
+    },
+    {
+      "run": "core-c",
+      "attempted_on": "2026-11-29",
+      "receipt_last_write_utc": "2026-11-29T21:26:18Z",
+      "receipt": {
+        "path": "build/qt-native-compilation-20261124/core-c/receipt.json",
+        "size": 9789,
+        "sha256": "8fc5c3fb55a5cb25742151123efc848ae6891540a755d3171dd7abb3dff0c26f"
+      },
+      "plan": {
+        "path": "build/qt-native-compilation-20261124/core-c/plan.json",
+        "size": 11559,
+        "sha256": "072229ecf06b0d2fd1e8fa42fff9a80365bba2f579c9bd1bb4c08474321a5e2e"
+      },
+      "source_index": {
+        "path": "build/qt-native-compilation-20261124/core-c/source-index.json",
+        "size": 5216372,
+        "sha256": "af62768c7efb0a6ddd02e2ce1036f6c22de801373ffd5e21aea485143cdb9d48"
+      },
+      "recipe_snapshots": {
+        "path": "build/qt-native-compilation-20261124/core-c/recipe-snapshots.json",
+        "size": 2064,
+        "sha256": "f8787304f7ec778d9cd362c01f736d44689807fc3071c1cd5ab9f327a32403e3"
+      },
+      "logs": [
+        {
+          "path": "build/qt-native-compilation-20261124/core-c/stage-0.log",
+          "size": 1963,
+          "sha256": "57bc856719be308ebef7dc6a5e2e8138ec650f69e36ac182a508afd7fa9d4598"
+        },
+        {
+          "path": "build/qt-native-compilation-20261124/core-c/stage-1.log",
+          "size": 1178514,
+          "sha256": "d88acbaa087b03fbbc6187864bcbcafeb7bdd6564baf08aaa2245dab7c8289d6"
+        }
+      ],
+      "exit_codes": [
+        0,
+        1
+      ],
+      "guard_error": null,
+      "source_unchanged_verified": true,
+      "reason": "Configure/generation passed, but with PCH OFF qthread_win.cpp used QSpan without its complete definition. Restoring upstream-default BUILD_WITH_PCH=ON supplies qspan.h through qt_pch.h and qiodevice.h without a source patch or disabling threads."
+    }
+  ],
+  "builds": [
+    {
+      "run": "core-d",
+      "attempted_on": "2026-11-29",
+      "receipt_last_write_utc": "2026-11-29T22:07:41Z",
+      "receipt": {
+        "path": "build/qt-native-compilation-20261124/core-d/receipt.json",
+        "size": 10185,
+        "sha256": "7bcd98d2dc0bec0ae52374aef4665c9791e6169309599a718ed1a3b4d9d865e3"
+      },
+      "plan": {
+        "path": "build/qt-native-compilation-20261124/core-d/plan.json",
+        "size": 11557,
+        "sha256": "a651312e9f226a4e96438a7c05503e5e3f6dc4e4fb7b6e1edcbc81056217baaa"
+      },
+      "source_index": {
+        "path": "build/qt-native-compilation-20261124/core-d/source-index.json",
+        "size": 5216372,
+        "sha256": "af62768c7efb0a6ddd02e2ce1036f6c22de801373ffd5e21aea485143cdb9d48"
+      },
+      "tools_index": {
+        "path": "build/qt-native-compilation-20261124/core-d/tools-index.json",
+        "size": 2171202,
+        "sha256": "a30153d1036052836ecf6357c6ad8ce3056c296f47025a4600dd488f4a1cc9ed"
+      },
+      "output_index": {
+        "path": "build/qt-native-compilation-20261124/core-d/output-index.json",
+        "size": 730249,
+        "sha256": "d7dde1af45e05ed5dd8a00cc79818da5a6312d670ae0fad4093b6d76f4c98729"
+      },
+      "output_files": 3392,
+      "source_files": 23625,
+      "held_input_files": 41291,
+      "parallel_workers": 1,
+      "source_unchanged_verified": true,
+      "guard_error": null,
+      "commands": [
+        {
+          "exit_code": 0,
+          "log": {
+            "path": "build/qt-native-compilation-20261124/core-d/stage-0.log",
+            "size": 1963,
+            "sha256": "47b10e4adb642648cbb0fa42a6baf092544f1ae66b2e1d6cc970d7e98a13cb7b"
+          },
+          "process_ownership": {
+            "launch_suspended": true,
+            "job_assigned_before_resume": true,
+            "inherited_handles": "log-only",
+            "active_processes_after_cleanup": 0
+          }
+        },
+        {
+          "exit_code": 0,
+          "log": {
+            "path": "build/qt-native-compilation-20261124/core-d/stage-1.log",
+            "size": 1485671,
+            "sha256": "d4351d40499af5b6601f7bbdf9678e22436209abff37f160edf900e06331962b"
+          },
+          "process_ownership": {
+            "launch_suspended": true,
+            "job_assigned_before_resume": true,
+            "inherited_handles": "log-only",
+            "active_processes_after_cleanup": 0
+          }
+        }
+      ],
+      "configuration_cache": {
+        "path": "build/qt-native-compilation-20261124/core-d/b/CMakeCache.txt",
+        "size": 102881,
+        "sha256": "0571232d51652d25fc1d5cdf545cbab305fb8c0d5efeccb2934db532e6ca3be0"
+      },
+      "observed_cache_settings": {
+        "BUILD_WITH_PCH:BOOL": "ON",
+        "QT_FEATURE_gui:INTERNAL": "OFF",
+        "QT_FEATURE_network:INTERNAL": "OFF",
+        "QT_FEATURE_windeployqt:INTERNAL": "OFF",
+        "QT_FEATURE_thread:INTERNAL": "ON"
+      },
+      "recipes": [
+        {
+          "path": "scripts/native_rebuild/build_qt_core.py",
+          "size": 17748,
+          "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded"
+        },
+        {
+          "path": "scripts/native_rebuild/build_qt_tools.py",
+          "size": 9449,
+          "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba"
+        },
+        {
+          "path": "scripts/native_rebuild/common.py",
+          "size": 8387,
+          "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af"
+        },
+        {
+          "path": "scripts/native_rebuild/process.py",
+          "size": 11526,
+          "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15"
+        },
+        {
+          "path": "scripts/corresponding_source.py",
+          "size": 34309,
+          "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e"
+        }
+      ],
+      "recipe_snapshots": null,
+      "artifacts": [
+        {
+          "path": "build/qt-native-compilation-20261124/core-d/b/bin/Qt6Core.dll",
+          "size": 13031424,
+          "sha256": "12df748c66f4647eca8b3f331faacbea445d1f5e61d2b7a765014b60869ca075"
+        },
+        {
+          "path": "build/qt-native-compilation-20261124/core-d/b/lib/libQt6Core.a",
+          "size": 2396722,
+          "sha256": "30aad084e739acf6c1860e7f5fd311a5dc336522f3168b5ef089c79bc842d3aa"
+        }
+      ]
+    },
+    {
+      "run": "core-e",
+      "attempted_on": "2026-11-29",
+      "receipt_last_write_utc": "2026-11-29T22:09:24Z",
+      "receipt": {
+        "path": "build/qt-native-compilation-20261124/core-e/receipt.json",
+        "size": 10185,
+        "sha256": "dd69fd40a60502eb88a509f5b1f3ae2d12b109c3c823af1545904478a5d8746a"
+      },
+      "plan": {
+        "path": "build/qt-native-compilation-20261124/core-e/plan.json",
+        "size": 11557,
+        "sha256": "f3916325f0fca4fe7214ca8c619e71fc25496cbabb58a6a3594d070fde961b6c"
+      },
+      "source_index": {
+        "path": "build/qt-native-compilation-20261124/core-e/source-index.json",
+        "size": 5216372,
+        "sha256": "af62768c7efb0a6ddd02e2ce1036f6c22de801373ffd5e21aea485143cdb9d48"
+      },
+      "tools_index": {
+        "path": "build/qt-native-compilation-20261124/core-e/tools-index.json",
+        "size": 2171202,
+        "sha256": "a30153d1036052836ecf6357c6ad8ce3056c296f47025a4600dd488f4a1cc9ed"
+      },
+      "output_index": {
+        "path": "build/qt-native-compilation-20261124/core-e/output-index.json",
+        "size": 730249,
+        "sha256": "218edeca8638fbd1dd35c5e04c6c8147327f7d6af183d11049fab6b1e308a623"
+      },
+      "output_files": 3392,
+      "source_files": 23625,
+      "held_input_files": 41291,
+      "parallel_workers": 1,
+      "source_unchanged_verified": true,
+      "guard_error": null,
+      "commands": [
+        {
+          "exit_code": 0,
+          "log": {
+            "path": "build/qt-native-compilation-20261124/core-e/stage-0.log",
+            "size": 1963,
+            "sha256": "0a4b500df7adf8b044babb74f2b58762a34d9cfd605e9d7dd89c30c3762d9aec"
+          },
+          "process_ownership": {
+            "launch_suspended": true,
+            "job_assigned_before_resume": true,
+            "inherited_handles": "log-only",
+            "active_processes_after_cleanup": 0
+          }
+        },
+        {
+          "exit_code": 0,
+          "log": {
+            "path": "build/qt-native-compilation-20261124/core-e/stage-1.log",
+            "size": 1485671,
+            "sha256": "86567e834922b12e5271f3a77a4d8f732af6571e8f77cf0f0dd8b5d9472aea0e"
+          },
+          "process_ownership": {
+            "launch_suspended": true,
+            "job_assigned_before_resume": true,
+            "inherited_handles": "log-only",
+            "active_processes_after_cleanup": 0
+          }
+        }
+      ],
+      "configuration_cache": {
+        "path": "build/qt-native-compilation-20261124/core-e/b/CMakeCache.txt",
+        "size": 102881,
+        "sha256": "a5ae7eb92e6db53d76cfa07e8d9cf8f53c2e5cc07588a91a37c45e83c2911ffa"
+      },
+      "observed_cache_settings": {
+        "BUILD_WITH_PCH:BOOL": "ON",
+        "QT_FEATURE_gui:INTERNAL": "OFF",
+        "QT_FEATURE_network:INTERNAL": "OFF",
+        "QT_FEATURE_windeployqt:INTERNAL": "OFF",
+        "QT_FEATURE_thread:INTERNAL": "ON"
+      },
+      "recipes": [
+        {
+          "path": "scripts/native_rebuild/build_qt_core.py",
+          "size": 17748,
+          "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded"
+        },
+        {
+          "path": "scripts/native_rebuild/build_qt_tools.py",
+          "size": 9449,
+          "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba"
+        },
+        {
+          "path": "scripts/native_rebuild/common.py",
+          "size": 8387,
+          "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af"
+        },
+        {
+          "path": "scripts/native_rebuild/process.py",
+          "size": 11526,
+          "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15"
+        },
+        {
+          "path": "scripts/corresponding_source.py",
+          "size": 34309,
+          "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e"
+        }
+      ],
+      "recipe_snapshots": null,
+      "artifacts": [
+        {
+          "path": "build/qt-native-compilation-20261124/core-e/b/bin/Qt6Core.dll",
+          "size": 13031424,
+          "sha256": "12df748c66f4647eca8b3f331faacbea445d1f5e61d2b7a765014b60869ca075"
+        },
+        {
+          "path": "build/qt-native-compilation-20261124/core-e/b/lib/libQt6Core.a",
+          "size": 2396722,
+          "sha256": "30aad084e739acf6c1860e7f5fd311a5dc336522f3168b5ef089c79bc842d3aa"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "path": "scripts/native_rebuild/build_qt_core.py",
+      "size": 17748,
+      "sha256": "fbaac22b95f9e4a5eb043611f9d503f987998241dd185dccf06e2ea52311bded"
+    },
+    {
+      "path": "scripts/native_rebuild/build_qt_tools.py",
+      "size": 9449,
+      "sha256": "639fd7d85824a706af93b60fdeff9992f416c8476b5a65af36c0f553212421ba"
+    },
+    {
+      "path": "scripts/native_rebuild/common.py",
+      "size": 8387,
+      "sha256": "22f4bf1ef04b6d89f2958650568e2fbc74ddbf1addea6804330ffb3926c037af"
+    },
+    {
+      "path": "scripts/native_rebuild/process.py",
+      "size": 11526,
+      "sha256": "40603e3142e02cd8d174a9ce32676a60ff3c499ce0812f5f7d9c7a1dac246e15"
+    },
+    {
+      "path": "scripts/corresponding_source.py",
+      "size": 34309,
+      "sha256": "eb3f880331a63b2b1b04d6c96af1a882d931beecd6068e0a946438779e27404e"
+    }
+  ],
+  "guard_helper_changes_between_builds": [],
+  "repeated_dll_and_import_library_bytes_equal": true,
+  "static_pe_observation": {
+    "machine": 34404,
+    "optional_magic": 523,
+    "timestamp": 0,
+    "dll": {
+      "path": "build/qt-native-compilation-20261124/core-d/b/bin/Qt6Core.dll",
+      "size": 13031424,
+      "sha256": "12df748c66f4647eca8b3f331faacbea445d1f5e61d2b7a765014b60869ca075"
+    },
+    "inspection_recipe": {
+      "path": "build/qt-native-compilation-20261124/pe_data.py",
+      "size": 2432,
+      "sha256": "16b1b9d5b49f3fc1619bac14627391e59224bc4ef95cd85d6cff00e04f4af4b4"
+    },
+    "parser": {
+      "path": "build/qt-nonetwork-tests-20261109/wheelhouse/pefile-2024.8.26-py3-none-any.whl",
+      "size": 74766,
+      "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f"
+    },
+    "imports": [
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "MPR.dll",
+      "USERENV.dll",
+      "ADVAPI32.dll",
+      "AUTHZ.dll",
+      "KERNEL32.dll",
+      "NETAPI32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "SHELL32.dll",
+      "USER32.dll",
+      "VERSION.dll",
+      "WINMM.dll",
+      "WS2_32.dll",
+      "libc++.dll",
+      "libunwind.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll"
+    ],
+    "delay_imports": [],
+    "exports": 7358,
+    "binary_loaded": false
+  },
+  "focused_guard_tests": {
+    "junit": {
+      "path": "build/qt-native-compilation-20261124/qt-recipe-tests-final-20261129.xml",
+      "size": 7855,
+      "sha256": "aadeb1db8679f47dcd7c34510119a90d9e96a26525f2f0e99af847b82218f31e"
+    },
+    "recipe": {
+      "path": "tests/test_native_qt_rebuild.py",
+      "size": 9184,
+      "sha256": "953032f410027396dad406b2e8e48cfb2a0dfea4041eafda8a043f0885332b31"
+    },
+    "passed": 60,
+    "failed": 0,
+    "skipped": 0
+  },
+  "collector": {
+    "path": "build/qt-native-compilation-20261124/collect_qt_core_evidence.py",
+    "size": 20523,
+    "sha256": "3f721c5691b595ae98bca4e029ce1ad26820293a074ff4a1c2d926447be4eafa"
+  },
+  "limits": [
+    "Both builds use the same verified local source and toolchain in separate fresh directories; guard-helper recipe changes, if any, are recorded explicitly. This is not an independent recipient-machine rebuild.",
+    "Only QtCore, compiler probes and required upstream host build tools are built; QtGui, QtWidgets, QtNetwork and PyQt bindings are not rebuilt.",
+    "LLVM-MinGW artifacts do not replace the retained MSVC Qt/PyQt ABI or reproduce the historical publisher binaries.",
+    "The source archive literally records an alpha1 prerelease segment; no interpretation of that metadata as an observed runtime version is made.",
+    "Source/tool notice capture is engineering evidence and does not approve distribution or close all corresponding-source/licensing obligations.",
+    "QtCore inert runtime testing, application runtime testing and Compat runtime testing are not included in this compilation evidence."
+  ],
+  "inert_qtcore_runtime_tested": false,
+  "application_runtime_tested": false,
+  "compat_runtime_tested": false,
+  "network_isolation_claimed": false,
+  "global_installation_performed": false,
+  "historical_binary_reproduction_proven": false,
+  "shipped_binaries_replaced": false,
+  "licensing_approval_inferred": false,
+  "release_approval": false,
+  "observed_at_utc": "2026-11-29T22:09:49Z"
+}

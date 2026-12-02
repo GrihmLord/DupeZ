@@ -1,0 +1,140 @@
+{
+  "components": [
+    {
+      "artifacts": [
+        {
+          "filename": "bzip2-1.0.8-cpython-05301997b2f9590f49c672cf3dfd3d3dfa7ad521.zip",
+          "sha256": "44b15bede52b32f8673a2976621a847258b041243c003e30f4d9a05214785fe5",
+          "size": 834849,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/05301997b2f9590f49c672cf3dfd3d3dfa7ad521"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/05301997b2f9590f49c672cf3dfd3d3dfa7ad521"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven."
+      ],
+      "id": "cpython-bzip2",
+      "source_status": "upstream-source-pinned",
+      "version": "1.0.8"
+    },
+    {
+      "artifacts": [
+        {
+          "filename": "libffi-3.4.4-cpython-73b247f34ef3ae1859b8c2c34d321d34ebc5db15.zip",
+          "sha256": "8e9aa32f58c8cefd4bef8d4bbcea111154a84ff9213dbe16379ebd24292fa81e",
+          "size": 1752606,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/73b247f34ef3ae1859b8c2c34d321d34ebc5db15"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/73b247f34ef3ae1859b8c2c34d321d34ebc5db15"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Original compiler/SDK flags, overrides, generated inputs and source-to-binary rebuild equivalence remain unproven.",
+        "Matching official prebuilt dependency DLL bytes, where recorded separately, proves byte provenance rather than a source rebuild."
+      ],
+      "id": "cpython-libffi",
+      "source_status": "upstream-source-pinned",
+      "version": "3.4.4"
+    },
+    {
+      "artifacts": [
+        {
+          "filename": "mpdecimal-4.0.0-cpython-48316ec025c1ebe500854c332be0a12c640c7301.zip",
+          "sha256": "83d632cd1eb511eba6fdbd4a2f17ad16ca34c8e04558a4ca4e4d460d56471c22",
+          "size": 413992,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/48316ec025c1ebe500854c332be0a12c640c7301"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/48316ec025c1ebe500854c332be0a12c640c7301"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven."
+      ],
+      "id": "cpython-mpdecimal",
+      "source_status": "upstream-source-pinned",
+      "version": "4.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "filename": "openssl-3.5.9-cpython-9781f5eb703412922b70d69b4f1e10e54e1bd303.zip",
+          "sha256": "beb9f32ccebbe4ba58a2d72d26b8a5217a75f542217746acfc6f2b10a698377e",
+          "size": 57538596,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/9781f5eb703412922b70d69b4f1e10e54e1bd303"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/9781f5eb703412922b70d69b4f1e10e54e1bd303"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Original compiler/SDK flags, overrides, generated inputs and source-to-binary rebuild equivalence remain unproven.",
+        "Matching official prebuilt dependency DLL bytes, where recorded separately, proves byte provenance rather than a source rebuild."
+      ],
+      "id": "cpython-openssl",
+      "source_status": "upstream-source-pinned",
+      "version": "3.5.9"
+    },
+    {
+      "artifacts": [
+        {
+          "filename": "xz-5.2.5-cpython-c6bc0c612605622aaef101a33a751f9de2ecc193.zip",
+          "sha256": "d99882a8f9fd48be0e605e27e3c077e5eaab370f6f52ebcc8ff754480ffdf0bc",
+          "size": 2087588,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/c6bc0c612605622aaef101a33a751f9de2ecc193"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/c6bc0c612605622aaef101a33a751f9de2ecc193"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven."
+      ],
+      "id": "cpython-xz",
+      "source_status": "upstream-source-pinned",
+      "version": "5.2.5"
+    },
+    {
+      "artifacts": [
+        {
+          "filename": "zlib-1.3.1-cpython-4dc98e1909830e2bdc2a9cc2236e3c5d5037335b.zip",
+          "sha256": "39d867c083ebc37c77cf03a442f87c0f83db006eb64343bd4a19f1c84c26f50c",
+          "size": 1733727,
+          "url": "https://codeload.github.com/python/cpython-source-deps/zip/4dc98e1909830e2bdc2a9cc2236e3c5d5037335b"
+        }
+      ],
+      "evidence_urls": [
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/python.props",
+        "https://github.com/python/cpython/blob/v3.13.17/PCbuild/get_externals.bat",
+        "https://github.com/python/cpython-source-deps/tree/4dc98e1909830e2bdc2a9cc2236e3c5d5037335b"
+      ],
+      "gaps": [
+        "Exact source-deps commit selected by CPython release defaults is retained. Default project source selection is recorded separately; original compiler/SDK flags, overrides and static source-to-binary rebuild equivalence remain unproven."
+      ],
+      "id": "cpython-zlib",
+      "source_status": "upstream-source-pinned",
+      "version": "1.3.1"
+    }
+  ],
+  "delivery_gaps": [
+    "Supplemental sources for retained CPython native dependencies only; every component belongs to parent cpython-runtime.",
+    "This source collection does not establish complete corresponding source, original native rebuilds, applicable distribution entitlement or release approval.",
+    "Expat source and license remain in the existing exact CPython archive; excluded SQLite and Tcl/Tk payloads are not added. Official binary-dependency comparison files are evidence inputs and are not source archives."
+  ],
+  "reviewed_on": "2026-11-24",
+  "schema": "dupez.source-inputs.v1",
+  "scope": "third-party-source-inputs"
+}

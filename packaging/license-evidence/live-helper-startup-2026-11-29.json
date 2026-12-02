@@ -1,0 +1,79 @@
+{
+  "artifact": {
+    "path": "build/startup-diagnostics-20261129/runtime-checkout/build/runtime/DupeZ-GPU.exe",
+    "sha256": "1f2161613dcb15636d701b23eaf5c2f9d5b7bbabc3546a125b5e46c8fc6627fa",
+    "size": 57290543
+  },
+  "checkpoint": "369c59d853c6a402b6fc13abe4d6b0ae346d2c10",
+  "clumsy_executed": false,
+  "compat_runtime_tested": false,
+  "compat_status": "pending by user instruction",
+  "completed_process_observation_utc": "2026-11-29T23:06:49.8753140Z",
+  "date": "2026-11-29",
+  "driver_functionality_tested": false,
+  "gui_log": {
+    "path": "build/startup-helper-live-20261129/gui-session-a.log",
+    "sha256": "232bfd4c44291bd76382ad90e7b09ddd10253efd2ec5db91da57176890b661d0",
+    "size": 9840
+  },
+  "gui_markers": [
+    "2026-11-29 17:03:50 - INFO - DupeZ - _log_with_context:395 - Renderer tier: tier1_hw | Architecture: split | Admin: False",
+    "2026-11-29 17:04:10 - INFO - DupeZ - _log_with_context:395 - Disruption engine initialized",
+    "2026-11-29 17:04:10 - INFO - DupeZ - _log_with_context:395 - [Splash] AppController initialized",
+    "2026-11-29 17:04:17 - INFO - DupeZ - _log_with_context:395 - DupeZ started successfully",
+    "2026-11-29 17:06:23 - INFO - DupeZ - _log_with_context:395 - Controller shutdown complete",
+    "2026-11-29 17:06:23 - INFO - DupeZ - _log_with_context:395 - DupeZ Shutting Down | Context: shutdown_time=2026-11-29T17:06:23.878721"
+  ],
+  "helper_log_segment": {
+    "end_byte": 650931,
+    "path": "build/startup-helper-live-20261129/helper-session-a.log",
+    "sha256": "775c7c73b0df3459712299ccb21d4449007d69d987865a8c0c32f0f3dd8ac2b7",
+    "size": 1954,
+    "start_byte": 648977
+  },
+  "helper_markers": [
+    "2026-11-29 17:04:09,577 [INFO] dupez-helper: dupez_helper starting with a validated parent binding",
+    "2026-11-29 17:04:10,177 [INFO] dupez-helper: disruption engine running in helper process (degraded=False)",
+    "2026-11-29 17:04:10,289 [INFO] app.firewall_helper.server: run_helper_server: PipeServer started, dispatcher ready",
+    "2026-11-29 17:04:10,454 [INFO] app.firewall_helper.transport: PipeServer: handshake complete, client authenticated",
+    "2026-11-29 17:06:25,061 [WARNING] parent-watcher: validated parent process gone, initiating shutdown",
+    "2026-11-29 17:06:25,869 [INFO] dupez-helper: dupez_helper exit"
+  ],
+  "installed_application_replaced": false,
+  "launch_mode": "ordinary GUI; normal runas helper elevation; no automation of authorization dialog",
+  "launch_requested_utc": "2026-11-29T23:03:46.3596815Z",
+  "limitations": [
+    "Readiness and shutdown only; no packet effects, game functionality, hotkey operation, or driver capture tested",
+    "Default automatic local network discovery and background patch checking ran",
+    "Frozen profile intentionally omits embedded WebEngine; its existing placeholder message is not a helper failure",
+    "Existing user profile was not launched because it contains an enabled overdue schedule",
+    "Original installed v5.7.9 failure was not reproduced in this session",
+    "Licensing, native/source, dependency-security, release and hosted-billing blockers remain separate"
+  ],
+  "log_timezone": "America/Chicago",
+  "normal_exit": {
+    "action": "File > Exit shortcut Ctrl+Q",
+    "controller_shutdown_logged": true,
+    "gui_exit_code_captured": false,
+    "helper_parent_exit_observed": true,
+    "remaining_gpu_or_helper_processes": 0
+  },
+  "observed_nonfatal_defects": [
+    "Theme resources resolved against working directory; first dark application could be skipped",
+    "Optional GPC device detection still required removed wmic.exe"
+  ],
+  "packet_actions_requested": false,
+  "packet_engine_activation_markers_observed": false,
+  "profile_scope": "fresh DUPEZ_USER_ROOT; existing saved schedule excluded; canonical Windows helper authentication and hardened log paths retained",
+  "safety_dry_run": false,
+  "schema": "dupez.live-helper-startup.v1",
+  "status": "authenticated-helper-and-dashboard-started-then-shut-down",
+  "ui_observations": {
+    "disruptions": 0,
+    "engine": "Ready",
+    "method": "Windows Computer Use screenshot and accessibility tree",
+    "schedule": "No scheduled disruptions",
+    "target": "NO TARGET SELECTED",
+    "title": "DupeZ v5.8.0"
+  }
+}

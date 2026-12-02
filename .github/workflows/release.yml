@@ -53,24 +53,33 @@ jobs:
 
       - name: Require main and exact release version
         shell: pwsh
+        env:
+          DUPEZ_RELEASE_GOVERNANCE_READY: ${{ vars.DUPEZ_RELEASE_GOVERNANCE_READY }}
+          DUPEZ_RELEASE_REF: ${{ github.ref }}
+          DUPEZ_RELEASE_VERSION: ${{ inputs.version }}
         run: |
-          if ('${{ github.ref_name }}' -ne 'main') {
+          if ($env:DUPEZ_RELEASE_GOVERNANCE_READY -ne 'protected-main-solo-maintainer-environment') {
+            throw 'Release governance readiness is not enabled; keep this workflow blocked.'
+          }
+          if ($env:DUPEZ_RELEASE_REF -ne 'refs/heads/main') {
             throw 'Signed release finalization must be dispatched from main.'
           }
-          if ('${{ inputs.version }}' -ne '5.8.0') {
+          if ($env:DUPEZ_RELEASE_VERSION -ne '5.8.0') {
             throw 'This workflow revision can finalize only v5.8.0.'
           }
 
       - name: Checkout exact main commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           clean: true
+          persist-credentials: false
 
-      - name: Setup canonical release Python 3.11.9
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - name: Setup canonical release Python 3.13.17
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11.9'
+          python-version: '3.13.17'
           architecture: x64
 
       - name: Create repository bootstrap venv
@@ -81,9 +90,22 @@ jobs:
           }
           python -m venv .venv
           .\.venv\Scripts\python.exe -I -S -c `
-            "import struct,sys; raise SystemExit(0 if sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8 else 1)"
+            "import struct,sys; raise SystemExit(0 if sys.version_info[:3]==(3,13,17) and struct.calcsize('P')==8 else 1)"
           if ($LASTEXITCODE -ne 0) {
-            throw 'Canonical Python 3.11.9 x64 verification failed.'
+            throw 'Canonical Python 3.13.17 x64 verification failed.'
+          }
+          .\.venv\Scripts\python.exe -I -m pip --isolated install `
+            --disable-pip-version-check `
+            --require-hashes `
+            --only-binary=:all: `
+            --no-deps `
+            -r requirements-locked.txt
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Exact hashed runtime dependency installation failed.'
+          }
+          .\.venv\Scripts\python.exe -I -m pip --isolated check
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Repository bootstrap dependency verification failed.'
           }
 
       - name: Verify protected signing-host configuration
@@ -144,9 +166,11 @@ jobs:
 
       - name: Build, sign, scan, and attest locally
         shell: pwsh
+        env:
+          DUPEZ_RELEASE_VERSION: ${{ inputs.version }}
         run: |
           .\scripts\finalize_release.ps1 `
-            -Version '${{ inputs.version }}'
+            -Version $env:DUPEZ_RELEASE_VERSION
 
       - name: Execute package-boundary verifier in both signed variants
         shell: pwsh
@@ -169,21 +193,23 @@ jobs:
 
       - name: Re-run final dist preflight after signed execution
         shell: pwsh
+        env:
+          DUPEZ_RELEASE_VERSION: ${{ inputs.version }}
         run: |
           .\.venv\Scripts\python.exe -I scripts\release_preflight.py `
-            --version '${{ inputs.version }}' `
+            --version $env:DUPEZ_RELEASE_VERSION `
             --dist
           if ($LASTEXITCODE -ne 0) {
             throw 'Final signed dist preflight failed.'
           }
 
       - name: Attest signed release build provenance
-        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: dist/SHA256SUMS.txt
 
       - name: Attest signed release SBOM
-        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             dist/DupeZ-GPU.exe
@@ -203,7 +229,7 @@ jobs:
 
       - name: Upload non-executable release evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-release-evidence-${{ inputs.version }}-${{ github.run_id }}
           path: |
@@ -211,7 +237,12 @@ jobs:
             dist/release-attestation.json
             dist/DefenderScan.txt
             dist/DupeZ.sbom.json
-            dist/DupeZ.vex.json
+            dist/DupeZ.vulnerability-review.json
             dist/binary-provenance.json
+            dist/LICENSE.txt
+            dist/SOURCE_AND_RELINK.txt
+            dist/THIRD_PARTY_NOTICES.txt
+            dist/license-payload.json
+            dist/DupeZ-v${{ inputs.version }}-source.zip
           if-no-files-found: error
           retention-days: 90
