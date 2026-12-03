@@ -60,79 +60,59 @@ __all__ = [
 # ── Shared QSS constants ────────────────────────────────────────────
 
 _NT_TITLE_QSS: str = (
-    "color: #00d9ff; font-size: 14px; font-weight: bold; letter-spacing: 1px;"
+    "font-size: 15px; font-weight: 600;"
 )
 
-_NT_GREEN_BTN: str = (
-    "QPushButton { background: #00ff88; color: #0a0e1a; font-weight: bold;"
-    " border: none; padding: 4px 16px; border-radius: 4px; }"
-    " QPushButton:hover { background: #00cc6a; }"
-)
+def _button_style(background: str, foreground: str, border: str, hover: str) -> str:
+    return (
+        f"QPushButton {{ background: {background}; color: {foreground}; font-weight: 600;"
+        f" border: 1px solid {border}; min-height: 20px; padding: 5px 12px; border-radius: 4px; }}"
+        f" QPushButton:hover {{ background: {hover}; }}"
+        " QPushButton:focus { border-color: #f4f1e5; }"
+        " QPushButton:disabled { background: #22271f; color: #929782; border-color: #414638; }"
+    )
 
-_NT_RED_BTN: str = (
-    "QPushButton { background: #ff4444; color: white; font-weight: bold;"
-    " border: none; padding: 4px 16px; border-radius: 4px; }"
-    " QPushButton:hover { background: #cc3333; }"
-)
 
-_NT_GREEN_BTN_LG: str = (
-    "QPushButton { background: #00ff88; color: #0a0e1a; font-weight: bold;"
-    " border: none; padding: 6px 18px; border-radius: 4px; }"
-    " QPushButton:hover { background: #00cc6a; }"
-)
-
-_NT_RED_BTN_LG: str = (
-    "QPushButton { background: #ff4444; color: white; font-weight: bold;"
-    " border: none; padding: 6px 18px; border-radius: 4px; }"
-    " QPushButton:hover { background: #cc3333; }"
-)
-
-_NT_CYAN_BTN: str = (
-    "QPushButton { background: #00d9ff; color: #0a0e1a; font-weight: bold;"
-    " border: none; padding: 4px 16px; border-radius: 4px; }"
-    " QPushButton:hover { background: #00b8d4; }"
-)
-
-_NT_PURPLE_BTN: str = (
-    "QPushButton { background: #a855f7; color: white; font-weight: bold;"
-    " border: none; padding: 4px 12px; border-radius: 4px; }"
-    " QPushButton:hover { background: #9333ea; }"
-)
+_NT_PRIMARY_BTN = _button_style("#cbd3a0", "#151813", "#cbd3a0", "#e0e8bd")
+_NT_STOP_BTN = _button_style("#3b2925", "#ffb5a5", "#ad7063", "#4d2c25")
+_NT_SECONDARY_BTN = _button_style("#262b22", "#f4f1e5", "#626956", "#353b2e")
 
 _NT_TABLE_QSS: str = (
-    "QTableWidget { background-color: #0f1923; color: #e0e0e0;"
-    " border: 1px solid #1a2a3a; }"
-    " QTableWidget::item:selected { background-color: rgba(0,217,255,0.2); }"
-    " QTableWidget::item:alternate { background-color: #0a1628; }"
-    " QHeaderView::section { background-color: #16213e; color: #00d9ff;"
-    " padding: 6px; border: 1px solid #1a2a3a; font-weight: bold; }"
+    "QTableWidget { background-color: #1c2019; color: #f4f1e5;"
+    " border: 1px solid #414638; }"
+    " QTableWidget::item:selected { background-color: rgba(203,211,160,0.2); }"
+    " QTableWidget::item:alternate { background-color: #1b1f19; }"
+    " QHeaderView::section { background-color: #262b22; color: #cbd3a0;"
+    " padding: 6px; border: 1px solid #414638; font-weight: bold; }"
 )
 
 _NT_INPUT_QSS: str = (
-    "QLineEdit { background: #0f1923; color: #e0e0e0;"
-    " border: 1px solid #1a2a3a; padding: 4px; }"
+    "QLineEdit { background: #1c2019; color: #f4f1e5;"
+    " border: 1px solid #626956; border-radius: 4px; padding: 5px 8px; }"
+    " QLineEdit:focus { border-color: #cbd3a0; }"
 )
 
 _NT_COMBO_QSS: str = (
-    "QComboBox { background: #0f1923; color: #e0e0e0;"
-    " border: 1px solid #1a2a3a; padding: 4px; }"
+    "QComboBox { background: #1c2019; color: #f4f1e5;"
+    " border: 1px solid #626956; border-radius: 4px; padding: 5px 8px; }"
+    " QComboBox:focus { border-color: #cbd3a0; }"
     " QComboBox::drop-down { border: none; }"
 )
 
 _NT_PROGRESS_QSS: str = (
-    "QProgressBar { background: #0f1923; border: 1px solid #1a2a3a;"
-    " height: 16px; text-align: center; color: #e0e0e0; }"
-    " QProgressBar::chunk { background: #00d9ff; }"
+    "QProgressBar { background: #1c2019; border: 1px solid #414638;"
+    " height: 16px; text-align: center; color: #f4f1e5; }"
+    " QProgressBar::chunk { background: #cbd3a0; }"
 )
 
 # ── Shared lookup tables ────────────────────────────────────────────
 
 _STATE_COLORS: Dict[str, str] = {
-    "ESTABLISHED": "#00ff88",
-    "TIME_WAIT": "#fbbf24",
-    "CLOSE_WAIT": "#fbbf24",
-    "SYN_SENT": "#a855f7",
-    "SYN_RECV": "#a855f7",
+    "ESTABLISHED": "#b9d59a",
+    "TIME_WAIT": "#f0c581",
+    "CLOSE_WAIT": "#f0c581",
+    "SYN_SENT": "#c2b8db",
+    "SYN_RECV": "#c2b8db",
 }
 
 #: Ports commonly used by game servers and gaming network services.
@@ -204,10 +184,10 @@ def _run_ping(target: str, timeout: int = 1000) -> float:
 def _color_for_latency(ms: float) -> str:
     """Return a hex colour string for the given latency value."""
     if ms < 50:
-        return "#00ff88"
+        return "#b9d59a"
     if ms < 100:
-        return "#fbbf24"
-    return "#ff4444"
+        return "#f0c581"
+    return "#f6a297"
 
 
 # ── TrafficMonitorWidget ────────────────────────────────────────────
@@ -254,10 +234,10 @@ class TrafficMonitorWidget(QWidget):
         self.bw_bar.setValue(0)
         self.bw_bar.setFormat("%v MB/s")
         self.bw_bar.setStyleSheet(
-            "QProgressBar { background: #0f1923; border: 1px solid #1a2a3a;"
-            " height: 20px; text-align: center; color: #e0e0e0; }"
+            "QProgressBar { background: #1c2019; border: 1px solid #414638;"
+            " height: 20px; text-align: center; color: #f4f1e5; }"
             " QProgressBar::chunk { background: qlineargradient("
-            "x1:0, x2:1, stop:0 #00d9ff, stop:1 #00ff88); }"
+            "x1:0, x2:1, stop:0 #cbd3a0, stop:1 #b9d59a); }"
         )
         bar_row.addWidget(self.bw_bar, 1)
         layout.addLayout(bar_row)
@@ -319,11 +299,11 @@ class TrafficMonitorWidget(QWidget):
 
                 rate_item = QTableWidgetItem(f"{rate:.1f}")
                 if rate > 500:
-                    rate_item.setForeground(QColor("#ff4444"))
+                    rate_item.setForeground(QColor("#f6a297"))
                 elif rate > 100:
-                    rate_item.setForeground(QColor("#fbbf24"))
+                    rate_item.setForeground(QColor("#f0c581"))
                 else:
-                    rate_item.setForeground(QColor("#00ff88"))
+                    rate_item.setForeground(QColor("#b9d59a"))
                 self.table.setItem(row, 4, rate_item)
 
             mb_per_sec = total_rate / 1024.0
@@ -381,14 +361,14 @@ class LatencyOverlayWidget(QWidget):
         target_row.addWidget(self.target_input, 1)
 
         self.btn_start = QPushButton("START")
-        self.btn_start.setStyleSheet(_NT_GREEN_BTN)
+        self.btn_start.setStyleSheet(_NT_PRIMARY_BTN)
         self.btn_start.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_start.clicked.connect(self._toggle_ping)
         target_row.addWidget(self.btn_start)
 
         self.btn_float = QPushButton("FLOAT")
         self.btn_float.setToolTip("Open as floating transparent overlay")
-        self.btn_float.setStyleSheet(_NT_PURPLE_BTN)
+        self.btn_float.setStyleSheet(_NT_SECONDARY_BTN)
         self.btn_float.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_float.clicked.connect(self._open_floating)
         target_row.addWidget(self.btn_float)
@@ -398,15 +378,15 @@ class LatencyOverlayWidget(QWidget):
         # Stats display
         stats = QHBoxLayout()
         self.ping_label = QLabel("Ping: — ms")
-        self.ping_label.setStyleSheet("color: #00ff88; font-size: 22px; font-weight: bold;")
+        self.ping_label.setStyleSheet("color: #b9d59a; font-size: 22px; font-weight: bold;")
         stats.addWidget(self.ping_label)
 
         self.jitter_label = QLabel("Jitter: — ms")
-        self.jitter_label.setStyleSheet("color: #fbbf24; font-size: 16px;")
+        self.jitter_label.setStyleSheet("color: #f0c581; font-size: 16px;")
         stats.addWidget(self.jitter_label)
 
         self.loss_label = QLabel("Loss: — %")
-        self.loss_label.setStyleSheet("color: #ff4444; font-size: 16px;")
+        self.loss_label.setStyleSheet("color: #f6a297; font-size: 16px;")
         stats.addWidget(self.loss_label)
         stats.addStretch()
         layout.addLayout(stats)
@@ -414,7 +394,7 @@ class LatencyOverlayWidget(QWidget):
         # Mini sparkline graph
         self.graph_label = QLabel("")
         self.graph_label.setStyleSheet(
-            "color: #64748b; font-family: monospace; font-size: 11px;"
+            "color: #a5aa96; font-family: monospace; font-size: 11px;"
         )
         self.graph_label.setWordWrap(True)
         layout.addWidget(self.graph_label)
@@ -436,7 +416,7 @@ class LatencyOverlayWidget(QWidget):
         if self._running:
             self._running = False
             self.btn_start.setText("START")
-            self.btn_start.setStyleSheet(_NT_GREEN_BTN)
+            self.btn_start.setStyleSheet(_NT_PRIMARY_BTN)
             return
 
         target = self.target_input.text().strip()
@@ -446,7 +426,7 @@ class LatencyOverlayWidget(QWidget):
         self._running = True
         self._history.clear()
         self.btn_start.setText("STOP")
-        self.btn_start.setStyleSheet(_NT_RED_BTN)
+        self.btn_start.setStyleSheet(_NT_STOP_BTN)
         self._thread = threading.Thread(target=self._ping_loop, daemon=True)
         self._thread.start()
 
@@ -496,7 +476,7 @@ class LatencyOverlayWidget(QWidget):
         if avg_ms < 0:
             self.ping_label.setText("Ping: TIMEOUT")
             self.ping_label.setStyleSheet(
-                "color: #ff4444; font-size: 22px; font-weight: bold;"
+                "color: #f6a297; font-size: 22px; font-weight: bold;"
             )
             return
 
@@ -536,9 +516,9 @@ class _FloatingLatency(QWidget):
 
     _LABEL_QSS_TEMPLATE: str = (
         "color: {color}; font-size: 16px; font-weight: bold;"
-        " background: rgba(10, 14, 26, 0.85);"
+        " background: rgba(21,24,19,0.85);"
         " padding: 8px; border-radius: 6px;"
-        " border: 1px solid rgba(0, 217, 255, 0.3);"
+        " border: 1px solid rgba(203,211,160,0.3);"
     )
 
     def __init__(self, target_ip: str) -> None:
@@ -566,7 +546,7 @@ class _FloatingLatency(QWidget):
         layout.setContentsMargins(8, 4, 8, 4)
 
         self.label = QLabel(f"Ping {target_ip}: — ms")
-        self.label.setStyleSheet(self._LABEL_QSS_TEMPLATE.format(color="#00ff88"))
+        self.label.setStyleSheet(self._LABEL_QSS_TEMPLATE.format(color="#b9d59a"))
         layout.addWidget(self.label)
 
         self._ping_result.connect(self._update)
@@ -588,7 +568,7 @@ class _FloatingLatency(QWidget):
         if ms < 0:
             self.label.setText(f"Ping {self._target}: TIMEOUT")
             self.label.setStyleSheet(
-                self._LABEL_QSS_TEMPLATE.format(color="#ff4444")
+                self._LABEL_QSS_TEMPLATE.format(color="#f6a297")
             )
         else:
             color = _color_for_latency(ms)
@@ -682,7 +662,7 @@ class PortScannerWidget(QWidget):
         row.addWidget(self.port_combo)
 
         self.btn_scan = QPushButton("SCAN")
-        self.btn_scan.setStyleSheet(_NT_CYAN_BTN)
+        self.btn_scan.setStyleSheet(_NT_PRIMARY_BTN)
         self.btn_scan.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_scan.clicked.connect(self._toggle_scan)
         row.addWidget(self.btn_scan)
@@ -709,7 +689,7 @@ class PortScannerWidget(QWidget):
         layout.addWidget(self.result_table)
 
         self.status_label = QLabel("Ready")
-        self.status_label.setStyleSheet("color: #6b7280; font-size: 11px;")
+        self.status_label.setStyleSheet("color: #a5aa96; font-size: 11px;")
         layout.addWidget(self.status_label)
 
         self._scan_done.connect(self._on_scan_done)
@@ -752,7 +732,7 @@ class PortScannerWidget(QWidget):
             self.btn_scan.setText("CANCELLING...")
             self.btn_scan.setEnabled(False)
             self.status_label.setText("Cancelling port scan...")
-            self.status_label.setStyleSheet("color: #fbbf24; font-size: 11px;")
+            self.status_label.setStyleSheet("color: #f0c581; font-size: 11px;")
             return
         self._start_scan()
 
@@ -840,11 +820,11 @@ class PortScannerWidget(QWidget):
         self._scan_cancel = threading.Event()
         self.btn_scan.setText("CANCEL")
         self.btn_scan.setEnabled(True)
-        self.btn_scan.setStyleSheet(_NT_RED_BTN)
+        self.btn_scan.setStyleSheet(_NT_STOP_BTN)
         self.result_table.setRowCount(0)
         self.progress.setValue(0)
         self.status_label.setText(f"Scanning {target}...")
-        self.status_label.setStyleSheet("color: #00d9ff; font-size: 11px;")
+        self.status_label.setStyleSheet("color: #cbd3a0; font-size: 11px;")
 
         self._scan_thread_ref = threading.Thread(
             target=self._scan_thread,
@@ -1011,7 +991,7 @@ class PortScannerWidget(QWidget):
         self._scanning = False
         self.btn_scan.setText("SCAN")
         self.btn_scan.setEnabled(True)
-        self.btn_scan.setStyleSheet(_NT_CYAN_BTN)
+        self.btn_scan.setStyleSheet(_NT_PRIMARY_BTN)
         if result.outcome in {"completed", "partial"}:
             self.progress.setValue(100)
 
@@ -1022,7 +1002,7 @@ class PortScannerWidget(QWidget):
             self.result_table.setItem(row, 0, QTableWidgetItem(str(port)))
 
             state_item = QTableWidgetItem("OPEN")
-            state_item.setForeground(QColor("#00ff88"))
+            state_item.setForeground(QColor("#b9d59a"))
             self.result_table.setItem(row, 1, state_item)
 
             self.result_table.setItem(row, 2, QTableWidgetItem(service))
@@ -1033,25 +1013,25 @@ class PortScannerWidget(QWidget):
                 text = f"Scan complete: {count} open ports on {result.target}"
             else:
                 text = f"Scan complete: no open ports found on {result.target}"
-            color = "#00ff88"
+            color = "#b9d59a"
         elif result.outcome == "partial":
             text = (
                 f"Scan completed with errors: {len(result.open_ports)} open ports; "
                 f"{result.errors} probes failed."
             )
-            color = "#fbbf24"
+            color = "#f0c581"
         elif result.outcome == "cancelled":
             text = f"Scan cancelled after {result.completed}/{result.total} ports."
-            color = "#fbbf24"
+            color = "#f0c581"
         elif result.outcome == "timed_out":
             text = (
                 "Scan stopped at the safety deadline after "
                 f"{result.completed}/{result.total} ports."
             )
-            color = "#fbbf24"
+            color = "#f0c581"
         else:
             text = f"Scan failed: {result.detail or 'port probes could not be completed.'}"
-            color = "#ff4444"
+            color = "#f6a297"
             log_error(f"Port scan failed for {result.target}: {result.detail}")
         self.status_label.setText(text)
         self.status_label.setStyleSheet(f"color: {color}; font-size: 11px;")
@@ -1088,7 +1068,7 @@ class ConnectionMapperWidget(QWidget):
         # Controls row
         ctrl_row = QHBoxLayout()
         self.btn_start = QPushButton("START MAPPING")
-        self.btn_start.setStyleSheet(_NT_GREEN_BTN_LG)
+        self.btn_start.setStyleSheet(_NT_PRIMARY_BTN)
         self.btn_start.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_start.clicked.connect(self._toggle_mapping)
         ctrl_row.addWidget(self.btn_start)
@@ -1102,21 +1082,21 @@ class ConnectionMapperWidget(QWidget):
 
         self.chk_resolve = QCheckBox("Resolve Hostnames")
         self.chk_resolve.setChecked(False)
-        self.chk_resolve.setStyleSheet("color: #94a3b8;")
+        self.chk_resolve.setStyleSheet("color: #bbbdaf;")
         ctrl_row.addWidget(self.chk_resolve)
 
         ctrl_row.addStretch()
 
         self.status_label = QLabel("Idle")
-        self.status_label.setStyleSheet("color: #6b7280; font-size: 11px;")
+        self.status_label.setStyleSheet("color: #a5aa96; font-size: 11px;")
         ctrl_row.addWidget(self.status_label)
         layout.addLayout(ctrl_row)
 
         # Topology text display
         self.topo_label = QLabel("")
         self.topo_label.setStyleSheet(
-            "color: #94a3b8; font-family: 'Consolas', 'Courier New', monospace;"
-            " font-size: 11px; background: #0a1628; border: 1px solid #1a2a3a;"
+            "color: #bbbdaf; font-family: 'Consolas', 'Courier New', monospace;"
+            " font-size: 11px; background: #1b1f19; border: 1px solid #414638;"
             " border-radius: 4px; padding: 8px;"
         )
         self.topo_label.setWordWrap(True)
@@ -1140,7 +1120,7 @@ class ConnectionMapperWidget(QWidget):
 
         # Summary
         self.summary_label = QLabel("")
-        self.summary_label.setStyleSheet("color: #64748b; font-size: 11px;")
+        self.summary_label.setStyleSheet("color: #a5aa96; font-size: 11px;")
         layout.addWidget(self.summary_label)
 
         self._refresh_done.connect(self._update_display)
@@ -1158,12 +1138,12 @@ class ConnectionMapperWidget(QWidget):
         if self._running:
             self._running = False
             self.btn_start.setText("START MAPPING")
-            self.btn_start.setStyleSheet(_NT_GREEN_BTN_LG)
+            self.btn_start.setStyleSheet(_NT_PRIMARY_BTN)
             self.status_label.setText("Stopped")
         else:
             self._running = True
             self.btn_start.setText("STOP")
-            self.btn_start.setStyleSheet(_NT_RED_BTN_LG)
+            self.btn_start.setStyleSheet(_NT_STOP_BTN)
             self.status_label.setText("Mapping...")
             self._thread = threading.Thread(
                 target=self._map_loop, daemon=True,
@@ -1294,7 +1274,7 @@ class ConnectionMapperWidget(QWidget):
 
             state_item = QTableWidgetItem(conn["state"])
             state_item.setForeground(
-                QColor(_STATE_COLORS.get(conn["state"], "#6b7280"))
+                QColor(_STATE_COLORS.get(conn["state"], "#a5aa96"))
             )
             self.table.setItem(row, 4, state_item)
 
@@ -1348,14 +1328,8 @@ class NetworkToolsView(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
 
         self.tabs = QTabWidget()
-        self.tabs.setStyleSheet(
-            "QTabWidget::pane { border: 1px solid #1a2a3a; background: #0a0e1a; }"
-            " QTabBar::tab { background: #16213e; color: #94a3b8; padding: 8px 16px;"
-            " border: 1px solid #1a2a3a; border-bottom: none; font-weight: bold; }"
-            " QTabBar::tab:selected { background: #0a0e1a; color: #00d9ff;"
-            " border-bottom: 2px solid #00d9ff; }"
-            " QTabBar::tab:hover { color: #e0e0e0; }"
-        )
+        self.tabs.setObjectName("network_tools_tabs")
+        self.tabs.setUsesScrollButtons(True)
 
         self.traffic_tab = TrafficMonitorWidget(controller=controller)
         self.tabs.addTab(self.traffic_tab, "Traffic Monitor")

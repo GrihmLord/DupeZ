@@ -9,6 +9,7 @@ import sys
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import QApplication
 
 from app.themes.theme_manager import ThemeManager
@@ -49,6 +50,7 @@ def test_themes_load_from_application_resources_outside_launch_directory(
         name: (_THEMES / f"{name}.qss").read_text(encoding="utf-8")
         for name in _THEME_NAMES
     }
+    arrow_names = ("step-up.svg", "step-down.svg")
     theme_root = _THEMES
     if frozen:
         bundle = tmp_path / "_MEI-test"
@@ -56,6 +58,8 @@ def test_themes_load_from_application_resources_outside_launch_directory(
         theme_root.mkdir(parents=True)
         for name, stylesheet in expected.items():
             (theme_root / f"{name}.qss").write_text(stylesheet, encoding="utf-8")
+        for name in arrow_names:
+            (theme_root / name).write_bytes((_THEMES / name).read_bytes())
         # PyInstaller sets imported modules' __file__ under its bundle root.
         monkeypatch.setattr(helpers, "__file__", str(bundle / "app" / "utils" / "helpers.py"))
         monkeypatch.setattr(sys, "frozen", True, raising=False)
@@ -71,9 +75,12 @@ def test_themes_load_from_application_resources_outside_launch_directory(
     manager = manager_factory()
 
     assert Path(manager.themes_dir) == theme_root
+    expected["dark"] = expected["dark"].replace("@theme_dir@", theme_root.as_posix())
     assert manager.theme_styles == expected
     assert manager.apply_theme("dark") is True
     assert qapp.styleSheet() == expected["dark"]
+    for name in arrow_names:
+        assert not QPixmap(str(theme_root / name)).isNull()
 
 
 def test_initial_default_theme_is_applied_once_and_emits_change(
@@ -102,8 +109,8 @@ def test_missing_packaged_themes_keep_dark_and_rainbow_available(
     assert set(manager.get_available_themes()) == {"dark", "rainbow"}
     assert manager.apply_theme("dark") is True
     assert qapp.styleSheet() == manager.theme_styles["dark"]
-    assert "#050810" in qapp.styleSheet()
-    assert "#e2e8f0" in qapp.styleSheet()
+    assert "#151813" in qapp.styleSheet()
+    assert "#f4f1e5" in qapp.styleSheet()
     assert manager.is_rainbow_active() is False
 
     assert manager.apply_theme("rainbow") is True
@@ -124,5 +131,5 @@ def test_unreadable_dark_stylesheet_uses_usable_fallback(
 
     assert manager.apply_theme("dark") is True
     assert qapp.styleSheet() == manager.theme_styles["dark"]
-    assert "#050810" in qapp.styleSheet()
+    assert "#151813" in qapp.styleSheet()
     assert manager.is_rainbow_active() is False

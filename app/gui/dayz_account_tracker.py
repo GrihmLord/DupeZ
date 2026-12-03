@@ -25,13 +25,17 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
     QFormLayout,
+    QFrame,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLayout,
     QLineEdit,
     QMenu,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QTableWidget,
     QTableWidgetItem,
@@ -357,74 +361,92 @@ def _filter_dayz_accounts(
 # ── QSS constants ──────────────────────────────────────────────────
 
 _TRACKER_QSS: str = """
-    QWidget { background-color: #0f1923; color: #e0e0e0; }
+    QWidget#dayz_account_tracker, QWidget#account_workspace,
+    QScrollArea#account_workspace_scroll { background-color: #151813; color: #f4f1e5; }
     QGroupBox {
-        color: #00d9ff; font-weight: bold; font-size: 12px;
-        border: 1px solid #1a2a3a; border-radius: 6px;
-        margin-top: 10px; padding: 12px 8px 8px 8px;
-        background: #0f1923;
+        color: #cbd3a0; font-weight: bold; font-size: 12px;
+        border: 1px solid #414638; border-radius: 4px;
+        margin-top: 12px; padding: 14px 10px 10px 10px;
+        background: #1b1f19;
     }
     QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; }
     QPushButton {
-        background: #16213e; color: #e0e0e0; border: 1px solid #0f3460;
-        padding: 6px 12px; border-radius: 4px; font-size: 11px;
+        background: #1c2019; color: #f4f1e5; border: 1px solid #414638;
+        padding: 7px 12px; border-radius: 4px; font-size: 12px;
     }
-    QPushButton:hover { background: #0f3460; color: #00d9ff; }
-    QPushButton:pressed { background: #00d9ff; color: #0a0a0a; }
+    QPushButton:hover { background: #2c3225; border-color: #cbd3a0; }
+    QPushButton:focus { border-color: #cbd3a0; }
+    QPushButton:pressed { background: #cbd3a0; color: #151813; }
+    QPushButton:disabled { color: #bbbdaf; background: #151813; }
     QLineEdit {
-        background: #0a1628; color: #e0e0e0; border: 1px solid #1a2a3a;
-        border-radius: 4px; padding: 6px 10px; font-size: 12px;
+        background: #151813; color: #f4f1e5; border: 1px solid #414638;
+        border-radius: 4px; padding: 8px 12px; font-size: 12px;
+        placeholder-text-color: #bbbdaf; selection-background-color: #cbd3a0; selection-color: #151813;
     }
-    QLineEdit:focus { border: 1px solid #00d9ff; }
+    QLineEdit:focus { border-color: #cbd3a0; }
     QTableWidget {
-        background-color: #0f1923; color: #e0e0e0;
-        border: 1px solid #1a2a3a; gridline-color: #1a2a3a; font-size: 12px;
+        background-color: #151813; color: #f4f1e5;
+        border: 1px solid #414638; gridline-color: #414638; font-size: 12px;
+        alternate-background-color: #1c2019;
     }
-    QTableWidget::item:selected { background-color: rgba(0, 217, 255, 0.2); color: #fff; }
-    QTableWidget::item:alternate { background-color: #0a1628; }
+    QTableWidget::item { padding: 5px; }
+    QTableWidget::item:selected { background-color: #cbd3a0; color: #151813; }
+    QTableWidget::item:alternate { background-color: #1c2019; }
     QHeaderView::section {
-        background-color: #16213e; color: #00d9ff; padding: 6px;
-        border: 1px solid #1a2a3a; font-weight: bold; font-size: 11px;
+        background-color: #1b1f19; color: #c9c4a8; padding: 9px;
+        border: 1px solid #414638; font-weight: bold; font-size: 11px;
     }
-    QLabel { color: #e0e0e0; }
+    QLabel { color: #f4f1e5; background: transparent; }
     QComboBox {
-        background: #0a1628; color: #e0e0e0; border: 1px solid #1a2a3a;
-        border-radius: 4px; padding: 4px 10px;
+        background: #151813; color: #f4f1e5; border: 1px solid #414638;
+        border-radius: 4px; padding: 7px 12px; font-size: 12px;
     }
+    QComboBox:hover, QComboBox:focus { border-color: #cbd3a0; }
     QComboBox QAbstractItemView {
-        background: #0f1923; color: #e0e0e0;
-        selection-background-color: rgba(0, 217, 255, 0.3);
+        background: #1c2019; color: #f4f1e5; border: 1px solid #414638;
+        selection-background-color: #cbd3a0; selection-color: #151813;
     }
 """
 
-_HEADER_QSS: str = "color: #00d9ff; letter-spacing: 2px; padding: 4px;"
+_HEADER_QSS: str = "color: #f4f1e5; letter-spacing: 1px; padding: 4px 0;"
 
 _STAT_QSS: str = "font-weight: bold; font-size: 12px; padding: 4px 8px;"
 
 _CHIP_BASE_QSS: str = (
-    "QPushButton { border-radius: 10px; padding: 3px 10px; font-size: 10px;"
+    "QPushButton { border-radius: 4px; padding: 6px 10px; font-size: 11px;"
     " font-weight: bold; border: 1px solid %s; color: %s; background: transparent; }"
     " QPushButton:hover { background: %s; }"
-    " QPushButton:checked { background: %s; color: #fff; border-color: %s; }"
+    " QPushButton:focus { border-color: #cbd3a0; }"
+    " QPushButton:checked { background: %s; color: #151813; border-color: %s; }"
 )
 
 _DIALOG_QSS: str = """
-    QDialog { background-color: #0f1923; color: #e0e0e0; }
-    QLabel { color: #cbd5e1; }
+    QDialog { background-color: #151813; color: #f4f1e5; }
+    QLabel { color: #bbbdaf; font-size: 12px; background: transparent; }
     QLineEdit, QTextEdit, QComboBox {
-        background: #0a1628; color: #e0e0e0; border: 1px solid #1a2a3a;
-        border-radius: 4px; padding: 6px 10px; font-size: 12px;
+        background: #1b1f19; color: #f4f1e5; border: 1px solid #414638;
+        border-radius: 4px; padding: 7px 12px; font-size: 12px;
+        placeholder-text-color: #bbbdaf; selection-background-color: #cbd3a0; selection-color: #151813;
     }
-    QLineEdit:focus, QTextEdit:focus { border: 1px solid #00d9ff; }
+    QLineEdit:focus, QTextEdit:focus, QComboBox:focus { border-color: #cbd3a0; }
     QComboBox QAbstractItemView {
-        background: #0f1923; color: #e0e0e0;
-        selection-background-color: rgba(0, 217, 255, 0.3);
+        background: #1c2019; color: #f4f1e5; border: 1px solid #414638;
+        selection-background-color: #cbd3a0; selection-color: #151813;
     }
     QPushButton {
-        background: #16213e; color: #e0e0e0; border: 1px solid #0f3460;
-        padding: 8px 18px; border-radius: 4px; font-size: 11px; font-weight: bold;
+        background: #1c2019; color: #f4f1e5; border: 1px solid #414638;
+        padding: 8px 18px; border-radius: 4px; font-size: 12px; font-weight: bold;
     }
-    QPushButton:hover { background: #0f3460; color: #00d9ff; }
+    QPushButton:hover, QPushButton:focus { border-color: #cbd3a0; background: #2c3225; }
+    QPushButton:pressed { background: #cbd3a0; color: #151813; }
+"""
+
+_PRIMARY_BUTTON_QSS: str = """
+    QPushButton { background: #cbd3a0; color: #151813; border: 1px solid #cbd3a0;
+        padding: 8px 24px; border-radius: 4px; font-weight: bold; }
+    QPushButton:hover { background: #dde3bf; }
+    QPushButton:focus { border-color: #f4f1e5; }
+    QPushButton:pressed { background: #c9c4a8; }
 """
 
 
@@ -471,31 +493,46 @@ class DayZAccountTracker(QWidget):
 
     def _build_ui(self) -> None:
         """Assemble the tracker: header + management panel."""
+        self.setObjectName("dayz_account_tracker")
         self.setStyleSheet(_TRACKER_QSS)
 
-        layout = QVBoxLayout()
-        layout.setSpacing(10)
-        layout.setContentsMargins(12, 12, 12, 12)
-        self.setLayout(layout)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(self)
+        scroll.setObjectName("account_workspace_scroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        workspace = QWidget()
+        workspace.setObjectName("account_workspace")
+        layout = QVBoxLayout(workspace)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        layout.setSpacing(14)
+        layout.setContentsMargins(20, 18, 20, 18)
 
         header = QLabel("ACCOUNT TRACKER")
-        header.setFont(QFont("Arial", 14, QFont.Weight.Bold))
+        header.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
         header.setStyleSheet(_HEADER_QSS)
         layout.addWidget(header)
 
         layout.addWidget(self._create_account_panel())
+        scroll.setWidget(workspace)
+        root.addWidget(scroll)
 
     def _create_account_panel(self) -> QWidget:
         """Build the account management panel (controls + chips + stats + table)."""
         panel = QWidget()
         layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
 
         # ── Controls bar ──
         controls_group = QGroupBox("Account Management")
-        controls_layout = QHBoxLayout()
-        controls_layout.setSpacing(4)
+        controls_layout = QGridLayout()
+        controls_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        controls_layout.setSpacing(8)
 
-        for attr, text, handler in [
+        for index, (attr, text, handler) in enumerate([
             ("add_account_btn", "Add", self._add_account),
             ("edit_account_btn", "Edit", self._edit_account),
             ("duplicate_btn", "Duplicate", self._duplicate_account),
@@ -506,17 +543,19 @@ class DayZAccountTracker(QWidget):
             ("template_btn", "Template", self._load_template),
             ("clear_table_btn", "Clear All", self._clear_account_table),
             ("refresh_btn", "Refresh", self._refresh_account_table),
-        ]:
+        ]):
             btn = QPushButton(text)
             btn.clicked.connect(handler)
             setattr(self, attr, btn)
-            controls_layout.addWidget(btn)
+            controls_layout.addWidget(btn, index // 5, index % 5)
 
         # Search
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search accounts...")
         self.search_input.textChanged.connect(self._on_search_or_filter_changed)
-        controls_layout.addWidget(self.search_input)
+        controls_layout.addWidget(self.search_input, 2, 0, 1, 5)
+        for column in range(5):
+            controls_layout.setColumnStretch(column, 1)
 
         controls_group.setLayout(controls_layout)
         layout.addWidget(controls_group)
@@ -525,7 +564,7 @@ class DayZAccountTracker(QWidget):
         chips_layout = QHBoxLayout()
         chips_layout.setSpacing(6)
         chips_label = QLabel("Filter:")
-        chips_label.setStyleSheet("color: #64748b; font-size: 11px; font-weight: bold;")
+        chips_label.setStyleSheet("color: #bbbdaf; font-size: 11px; font-weight: bold;")
         chips_layout.addWidget(chips_label)
 
         self._status_chips: Dict[str, QPushButton] = {}
@@ -544,10 +583,11 @@ class DayZAccountTracker(QWidget):
         # "All" chip to clear filter
         all_chip = QPushButton("All")
         all_chip.setStyleSheet(
-            "QPushButton { border-radius: 10px; padding: 3px 10px; font-size: 10px;"
-            " font-weight: bold; border: 1px solid #475569; color: #94a3b8;"
+            "QPushButton { border-radius: 4px; padding: 6px 10px; font-size: 11px;"
+            " font-weight: bold; border: 1px solid #414638; color: #bbbdaf;"
             " background: transparent; }"
-            " QPushButton:hover { background: rgba(148,163,184,0.15); }"
+            " QPushButton:hover { background: #2c3225; }"
+            " QPushButton:focus { border-color: #cbd3a0; }"
         )
         all_chip.clicked.connect(self._clear_status_filter)
         self._all_chip = all_chip
@@ -556,50 +596,51 @@ class DayZAccountTracker(QWidget):
         chips_layout.addStretch()
         layout.addLayout(chips_layout)
 
-        dayz_filters = QHBoxLayout()
-        dayz_filters.setSpacing(6)
+        dayz_filters = QGridLayout()
+        dayz_filters.setSpacing(8)
         dayz_label = QLabel("DayZ:")
-        dayz_label.setStyleSheet("color: #64748b; font-size: 11px; font-weight: bold;")
-        dayz_filters.addWidget(dayz_label)
+        dayz_label.setStyleSheet("color: #bbbdaf; font-size: 11px; font-weight: bold;")
+        dayz_filters.addWidget(dayz_label, 0, 0)
 
         self.station_filter_combo = QComboBox()
         self.station_filter_combo.addItems(["Any Station"] + STATION_OPTIONS)
         self.station_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.station_filter_combo)
+        dayz_filters.addWidget(self.station_filter_combo, 0, 1)
 
         self.map_filter_combo = QComboBox()
         self.map_filter_combo.addItems(["Any Map"] + DAYZ_MAP_OPTIONS + ["Unknown"])
         self.map_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.map_filter_combo)
+        dayz_filters.addWidget(self.map_filter_combo, 0, 2)
 
         self.needs_filter_combo = QComboBox()
         self.needs_filter_combo.addItems(NEEDS_FILTER_OPTIONS)
         self.needs_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.needs_filter_combo)
+        dayz_filters.addWidget(self.needs_filter_combo, 1, 1)
 
         self.value_filter_combo = QComboBox()
         self.value_filter_combo.addItems(VALUE_FILTER_OPTIONS)
         self.value_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.value_filter_combo)
+        dayz_filters.addWidget(self.value_filter_combo, 1, 2)
 
         clear_filters_btn = QPushButton("Clear Filters")
         clear_filters_btn.clicked.connect(self._clear_all_filters)
-        dayz_filters.addWidget(clear_filters_btn)
-        dayz_filters.addStretch()
+        dayz_filters.addWidget(clear_filters_btn, 1, 0)
+        dayz_filters.setColumnStretch(1, 1)
+        dayz_filters.setColumnStretch(2, 1)
         layout.addLayout(dayz_filters)
 
         # ── Statistics row ──
         stats_layout = QHBoxLayout()
         stat_defs = [
-            ("total_accounts_label", "Total: 0", "#00d9ff"),
+            ("total_accounts_label", "Total: 0", "#cbd3a0"),
             ("ready_accounts_label", "Ready: 0", "#4CAF50"),
             ("blood_infection_label", "Blood Infection: 0", "#F44336"),
             ("storage_label", "Storage: 0", "#FF9800"),
@@ -619,25 +660,26 @@ class DayZAccountTracker(QWidget):
         table_layout = QVBoxLayout()
 
         self.account_table = QTableWidget()
+        self.account_table.setMinimumHeight(240)
         self.account_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.account_table.customContextMenuRequested.connect(self._show_context_menu)
         self._setup_account_table()
         table_layout.addWidget(self.account_table)
 
         table_group.setLayout(table_layout)
-        layout.addWidget(table_group)
+        layout.addWidget(table_group, 1)
 
         # ── Status bar ──
         status_row = QHBoxLayout()
         self.status_label = QLabel("Ready")
         # Imported account names/statuses are data, never Qt rich-text input.
         self.status_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.status_label.setStyleSheet("color: #64748b; font-size: 11px;")
+        self.status_label.setStyleSheet("color: #bbbdaf; font-size: 11px;")
         status_row.addWidget(self.status_label)
 
         self.last_modified_label = QLabel("")
         self.last_modified_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.last_modified_label.setStyleSheet("color: #475569; font-size: 10px;")
+        self.last_modified_label.setStyleSheet("color: #bbbdaf; font-size: 11px;")
         self.last_modified_label.setAlignment(Qt.AlignmentFlag.AlignRight)
         status_row.addWidget(self.last_modified_label)
         layout.addLayout(status_row)
@@ -710,8 +752,9 @@ class DayZAccountTracker(QWidget):
         """Right-click context menu on the account table."""
         menu = QMenu(self)
         menu.setStyleSheet(
-            "QMenu { background: #16213e; color: #e0e0e0; border: 1px solid #0f3460; }"
-            " QMenu::item:selected { background: #0f3460; color: #00d9ff; }"
+            "QMenu { background: #1c2019; color: #f4f1e5; border: 1px solid #414638; padding: 4px; }"
+            " QMenu::item { padding: 7px 16px; }"
+            " QMenu::item:selected { background: #cbd3a0; color: #151813; }"
         )
 
         selected_rows = self.account_table.selectionModel().selectedRows()
@@ -1049,12 +1092,13 @@ class DayZAccountTracker(QWidget):
             dialog = QDialog(self)
             dialog.setWindowTitle("Edit Account" if is_edit else "New Account")
             dialog.setModal(True)
-            dialog.setMinimumWidth(420)
+            dialog.setMinimumWidth(460)
             dialog.setStyleSheet(_DIALOG_QSS)
 
             layout = QVBoxLayout()
+            layout.setContentsMargins(20, 18, 20, 18)
             form = QFormLayout()
-            form.setSpacing(8)
+            form.setSpacing(10)
 
             # Text input fields
             _text_fields = [
@@ -1136,11 +1180,7 @@ class DayZAccountTracker(QWidget):
             button_layout = QHBoxLayout()
             button_layout.addStretch()
             save_btn = QPushButton("Save" if is_edit else "Add Account")
-            save_btn.setStyleSheet(
-                "QPushButton { background: #0f3460; color: #00d9ff;"
-                " border: 1px solid #00d9ff; padding: 8px 24px; }"
-                " QPushButton:hover { background: #00d9ff; color: #0a0a0a; }"
-            )
+            save_btn.setStyleSheet(_PRIMARY_BUTTON_QSS)
             cancel_btn = QPushButton("Cancel")
 
             save_btn.clicked.connect(dialog.accept)
@@ -1954,6 +1994,7 @@ class DayZAccountTracker(QWidget):
 
             layout = QVBoxLayout()
             layout.setSpacing(10)
+            layout.setContentsMargins(20, 18, 20, 18)
 
             # ── Scope selector ──
             scope_label = QLabel("Apply to:")
@@ -2021,11 +2062,7 @@ class DayZAccountTracker(QWidget):
             btn_layout = QHBoxLayout()
             btn_layout.addStretch()
             apply_btn = QPushButton("Apply")
-            apply_btn.setStyleSheet(
-                "QPushButton { background: #0f3460; color: #00d9ff;"
-                " border: 1px solid #00d9ff; padding: 8px 24px; }"
-                " QPushButton:hover { background: #00d9ff; color: #0a0a0a; }"
-            )
+            apply_btn.setStyleSheet(_PRIMARY_BUTTON_QSS)
             cancel_btn = QPushButton("Cancel")
             apply_btn.clicked.connect(dialog.accept)
             cancel_btn.clicked.connect(dialog.reject)

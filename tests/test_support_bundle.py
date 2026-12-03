@@ -76,17 +76,55 @@ def test_support_bundle_file_list_is_opt_in(monkeypatch, tmp_path: Path) -> None
     assert payload["privacy_inventory"]["items"][0]["rel_path"] == "audit.jsonl"
 
 
+def test_support_bundle_keeps_storage_health_without_absolute_paths(monkeypatch, tmp_path: Path) -> None:
+    from app.core import app_paths
+    from app.core.storage_status import build_storage_status
+
+    private_root = tmp_path / "private-workspace-label"
+    private_root.mkdir()
+    legacy = tmp_path / "private-install-label"
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(private_root))
+    monkeypatch.setenv("DUPEZ_FORCE_USER_DATA", "1")
+    monkeypatch.setattr(app_paths, "legacy_runtime_root", lambda: legacy)
+
+    local_status = build_storage_status()
+    assert local_status["roots"]["user_root"]["path"] == str(private_root)
+    assert local_status["runtime"]["legacy_runtime_root"] == str(legacy)
+
+    bundle = build_support_bundle(data_dir=tmp_path / "data", diagnostic_results=[])
+    storage = bundle["storage"]
+    assert storage["roots"]["user_root"]["exists"] is True
+    assert storage["runtime"]["installed"] is True
+    assert all("path" not in item for item in storage["roots"].values())
+    assert all("marker" not in item for item in storage["migration"]["markers"].values())
+    rendered = json.dumps(bundle)
+    assert "private-workspace-label" not in rendered
+    assert "private-install-label" not in rendered
+    assert bundle["privacy_inventory"]["include_file_list"] is False
+
+
 def test_write_support_bundle_creates_json_file(monkeypatch, tmp_path: Path) -> None:
     from app.core import support_bundle
 
-    monkeypatch.setattr(support_bundle, "run_all_checks", lambda: [])
+    checks = [
+        CheckResult(
+            name="Network",
+            status=CheckStatus.WARN,
+            message="Observed endpoint [fe80::5%adapter-label]:8443",
+        ),
+    ]
+    monkeypatch.setattr(support_bundle, "run_all_checks", lambda: checks)
     result = write_support_bundle(output_dir=tmp_path, data_dir=tmp_path)
 
     assert result.path is not None
     assert result.path.exists()
-    loaded = json.loads(result.path.read_text(encoding="utf-8"))
+    rendered = result.path.read_text(encoding="utf-8")
+    loaded = json.loads(rendered)
     assert loaded["schema"] == "dupez.support_bundle.v1"
     assert loaded == result.payload
+    assert "[IPv6-redacted]:8443" in rendered
+    assert "fe80::5" not in rendered
+    assert "adapter-label" not in rendered
 
 
 def test_explicit_support_bundle_path_is_json_and_never_overwritten(
@@ -230,6 +268,93 @@ def test_support_sanitizer_removes_webhook_bearer_path() -> None:
     )
 
 
+@pytest.mark.parametrize("address", (
+    "2001:0db8:0000:0001:0002:0003:0004:1234",
+    "2001:db8::1234",
+    "::ffff:192.0.2.17",
+    "::1",
+    "fe80::a%12",
+    "fe80::a%adapter-label",
+))
+def test_support_bundle_masks_ipv6_literals_without_losing_log_punctuation(address):
+    payload = {"message": f"At 12:34:56 got a reply from {address}."}
+    sanitized = sanitize_support_value(payload)
+
+    assert sanitized["message"] == "At 12:34:56 got a reply from IPv6-redacted."
+    assert sanitize_support_value(sanitized) == sanitized
+
+
+def test_support_bundle_masks_ipv6_before_a_sentence_colon():
+    message = "At 12:34:56: peer 2001:db8::5: timed out, gateway fe80::: unreachable"
+
+    assert sanitize_support_value(message) == (
+        "At 12:34:56: peer IPv6-redacted: timed out, gateway IPv6-redacted: unreachable"
+    )
+
+
+def test_support_bundle_masks_ipv6_url_hosts_and_skips_address_keys():
+    payload = {
+        "endpoint_url": "https://[fe80::a%2512]:8443/private?request=fixture",
+        "message": (
+            "connected to [2001:db8::5]:8080 using 192.0.2.3 "
+            "and aa:bb:cc:dd:ee:ff"
+        ),
+        "counts": {"2001:db8::5": 24, "total": 1},
+    }
+    sanitized = sanitize_support_value(payload)
+
+    assert sanitized["endpoint_url"] == "https://ipv6-redacted.invalid:8443/[REDACTED]"
+    assert sanitized["message"] == (
+        "connected to [IPv6-redacted]:8080 using 192.0.2.x "
+        "and aa:bb:cc:**:**:**"
+    )
+    assert sanitized["counts"] == {"total": 1}
+    assert sanitize_support_value(sanitized) == sanitized
+
+
+def test_support_sanitizer_omits_dynamic_keys_containing_private_data():
+    from app.core.secrets_manager import get_scrubber
+
+    fixture = "".join(("fixture-", "opaque-", "mapping-name"))
+    scrubber = get_scrubber()
+    scrubber.register(fixture)
+    try:
+        payload = {
+            "schema": "dupez.support_bundle.v1",
+            "counts": [{
+                "192.0.2.31": 1,
+                "192.0.2.32": 2,
+                "aa:bb:cc:dd:ee:ff": 3,
+                r"C:\Users\DiagnosticFixture\report.json": 4,
+                "https://example.test/private?ref=case-fixture": 5,
+                f"password={fixture}": 6,
+                fixture: 7,
+                "total": 8,
+                "api_key": fixture,
+            }],
+        }
+        sanitized = sanitize_support_value(payload)
+    finally:
+        scrubber.unregister(fixture)
+
+    assert sanitized == {
+        "schema": "dupez.support_bundle.v1",
+        "counts": [{"total": 8, "api_key": "[REDACTED]"}],
+    }
+    assert sanitize_support_value(sanitized) == sanitized
+
+
+def test_write_support_bundle_does_not_publish_an_empty_redacted_report(monkeypatch, tmp_path):
+    from app.core import support_bundle
+
+    target = tmp_path / "exports" / "support.json"
+    monkeypatch.setattr(support_bundle, "build_support_bundle", lambda **_kwargs: {"192.0.2.31": 2})
+
+    with pytest.raises(ValueError, match="no exportable fields"):
+        write_support_bundle(output_path=target)
+    assert not target.parent.exists()
+
+
 def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(
     monkeypatch,
 ) -> None:
@@ -241,10 +366,10 @@ def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(
     monkeypatch.setattr(secrets_manager, "scrub_message", _raise)
     canary = "".join(("support-", "failure-", "canary"))
 
-    sanitized = sanitize_support_value({"message": f"diagnostic {canary}"})
-
-    assert canary not in sanitized["message"]
-    assert sanitized["message"] == "[REDACTED: secret scrubber unavailable]"
+    assert sanitize_support_value(f"diagnostic {canary}") == (
+        "[REDACTED: secret scrubber unavailable]"
+    )
+    assert sanitize_support_value({"message": canary, canary: 1}) == {}
 
 
 def test_support_sanitizer_uses_builtin_path_fallback_when_redactor_raises(
@@ -279,6 +404,26 @@ def test_support_sanitizer_redacts_sensitive_fields_without_value_heuristics() -
 
     assert sanitized["api_key"] == "[REDACTED]"
     assert sanitized["nested"]["authorization"] == "[REDACTED]"
+
+
+def test_support_sanitizer_redacts_structured_and_numeric_credentials() -> None:
+    payload = {
+        "accessToken": 241536,
+        "APIKey": {"value": "fixture-value", "source": "environment"},
+        "credentials": [{"user": "fixture-user", "value": "fixture-record"}],
+        "record_count": 7,
+        "secret_store": {
+            "included": False,
+            "reason": "use local diagnostics for key-store health",
+        },
+    }
+    sanitized = sanitize_support_value(payload)
+    assert sanitized["accessToken"] == "[REDACTED]"
+    assert sanitized["APIKey"] == "[REDACTED]"
+    assert sanitized["credentials"] == "[REDACTED]"
+    assert sanitized["record_count"] == 7
+    assert sanitized["secret_store"] == payload["secret_store"]
+    assert sanitize_support_value(sanitized) == sanitized
 
 
 @pytest.mark.parametrize("path", (

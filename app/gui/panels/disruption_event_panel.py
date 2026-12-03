@@ -59,7 +59,7 @@ class DisruptionEventPanel(QGroupBox):
         self._runner: Optional[EventSequenceRunner] = None
         self._sequence = self._load_sequence()
         self._status_ready.connect(self._apply_runner_status)
-        self.destroyed.connect(lambda _obj=None: self.stop_runner())
+        self.destroyed.connect(lambda _obj=None: self._stop_on_destroy())
 
         self.setStyleSheet(self._group_qss())
         self._build_ui()
@@ -389,6 +389,17 @@ class DisruptionEventPanel(QGroupBox):
         else:
             self._set_queue_running(False)
             self.queue_status.setText("Queue did not start")
+
+    def _stop_on_destroy(self) -> None:
+        """Request cleanup when the panel's Qt controls may already be gone."""
+        runner = self._runner
+        if runner is None:
+            return
+        try:
+            if runner.stop() is not True:
+                log_error("Event queue release not confirmed during panel teardown")
+        except Exception as exc:
+            log_error(f"Event queue cleanup failed during panel teardown: {exc}")
 
     def stop_runner(self) -> None:
         """Request queue stop without exposing a competing start race.

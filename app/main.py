@@ -275,7 +275,6 @@ except Exception:
         os.environ.pop("QTWEBENGINE_DISABLE_SANDBOX", None)
         os.environ.pop("QTWEBENGINE_CHROMIUM_FLAGS", None)
 
-from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import (
     QCoreApplication,
     QEventLoop,
@@ -288,6 +287,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 from app.core.resource_profile import detect_startup_resource_profile
 from app.core.updater import CURRENT_VERSION
 from app.logs.logger import log_error, log_info, log_shutdown, log_startup, log_warning
+from app.gui.app_icon import load_app_icon
 from app.utils.helpers import is_admin
 
 IS_ADMIN: bool = is_admin()
@@ -409,15 +409,9 @@ def main() -> None:
             f"Startup resource profile: {resource_profile.summary()}"
         )
 
-        # Set app icon
-        for icon_path in [
-            "app/resources/dupez.ico",
-            "app/resources/dupez.png",
-            "app/assets/icon.ico",
-        ]:
-            if os.path.exists(icon_path):
-                app.setWindowIcon(QIcon(icon_path))
-                break
+        icon = load_app_icon()
+        if not icon.isNull():
+            app.setWindowIcon(icon)
 
         # Require a versioned acknowledgement before initializing any active
         # network components. The state contains no device or account data.

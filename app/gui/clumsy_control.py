@@ -154,49 +154,46 @@ class ClumsyControlView(QWidget):
         return str(n)
 
     @staticmethod
-    def _cb_qss(radius=2, color="#00f0ff", margin=False):
+    def _cb_qss(radius=2, color="#cbd3a0", margin=False):
         m = "margin-left: 6px; " if margin else ""
         return (f"QCheckBox {{ {m}color: {color}; font-size: 11px; font-weight: 600; }}"
                 f"QCheckBox::indicator {{ width: 16px; height: 16px; }}"
-                f"QCheckBox::indicator:unchecked {{ border: 1px solid rgba(51,65,85,0.5); "
-                f"background: rgba(15,23,42,0.6); border-radius: {radius}px; }}"
-                f"QCheckBox::indicator:unchecked:hover {{ border-color: rgba(0,240,255,0.4); }}"
-                f"QCheckBox::indicator:checked {{ border: 1px solid #00f0ff; "
-                f"background: #00f0ff; border-radius: {radius}px; }}")
+                f"QCheckBox::indicator:unchecked {{ border: 1px solid rgba(98,105,86,0.5); "
+                f"background: rgba(28,32,25,0.6); border-radius: {radius}px; }}"
+                f"QCheckBox::indicator:unchecked:hover {{ border-color: rgba(203,211,160,0.4); }}"
+                f"QCheckBox::indicator:checked {{ border: 1px solid #cbd3a0; "
+                f"background: #cbd3a0; border-radius: {radius}px; }}")
     _MODULE_CB_QSS = _cb_qss.__func__(3)
-    _MUTED_QSS = "color: #64748b; font-size: 11px;"
-    _MUTED_PAD_QSS = "color: #64748b; font-size: 11px; padding: 4px;"
-    _SPINBOX_QSS = ("QSpinBox { background: rgba(15,23,42,0.6); color: #e2e8f0; "
-                    "border: 1px solid rgba(51,65,85,0.5); border-radius: 6px; padding: 4px 8px; }")
-    _SUBTLE_QSS = "color: #94a3b8; font-size: 10px;"
-    _LABEL_BOLD_QSS = "color: #94a3b8; font-size: 11px; font-weight: 700;"
-    _SCHED_PURPLE_QSS = "color: #a78bfa; font-size: 11px; font-weight: 600;"
-    _SCHED_PINK_QSS = "color: #e879f9; font-size: 11px; font-weight: 600;"
-    _WARNING_QSS = "color: #f59e0b; font-size: 11px; font-weight: 600;"
+    _MUTED_QSS = "color: #a5aa96; font-size: 11px;"
+    _MUTED_PAD_QSS = "color: #a5aa96; font-size: 11px; padding: 4px;"
+    _SPINBOX_QSS = ("QSpinBox { background: rgba(28,32,25,0.6); color: #f4f1e5; "
+                    "border: 1px solid rgba(98,105,86,0.5); border-radius: 6px; padding: 4px 8px; }")
+    _SUBTLE_QSS = "color: #bbbdaf; font-size: 10px;"
+    _LABEL_BOLD_QSS = "color: #bbbdaf; font-size: 11px; font-weight: 700;"
+    _SCHED_PURPLE_QSS = "color: #c2b8db; font-size: 11px; font-weight: 600;"
+    _SCHED_PINK_QSS = "color: #e8b9bf; font-size: 11px; font-weight: 600;"
+    _WARNING_QSS = "color: #f0aa87; font-size: 11px; font-weight: 600;"
     _RADIO_CB_QSS = _cb_qss.__func__(8, margin=False)
-    _SLIDER_QSS = ("QSlider::groove:horizontal { border: 1px solid rgba(51,65,85,0.4); height: 6px; "
-                   "background: rgba(15,23,42,0.6); border-radius: 3px; } "
-                   "QSlider::handle:horizontal { background: #00f0ff; border: none; "
+    _SLIDER_QSS = ("QSlider::groove:horizontal { border: 1px solid rgba(98,105,86,0.4); height: 6px; "
+                   "background: rgba(28,32,25,0.6); border-radius: 3px; } "
+                   "QSlider::handle:horizontal { background: #cbd3a0; border: none; "
                    "width: 14px; margin: -4px 0; border-radius: 7px; } "
-                   "QSlider::handle:horizontal:hover { background: #33f5ff; "
+                   "QSlider::handle:horizontal:hover { background: #e0e8bd; "
                    "width: 16px; margin: -5px 0; border-radius: 8px; } "
                    "QSlider::sub-page:horizontal { background: qlineargradient("
-                   "x1:0,y1:0,x2:1,y2:0, stop:0 rgba(0,240,255,0.15), "
-                   "stop:1 rgba(0,240,255,0.35)); border-radius: 3px; }")
-    _COMBO_QSS = ("QComboBox { background: rgba(15,23,42,0.6); color: #e2e8f0; "
-                  "border: 1px solid rgba(51,65,85,0.5); "
+                   "x1:0,y1:0,x2:1,y2:0, stop:0 rgba(203,211,160,0.15), "
+                   "stop:1 rgba(203,211,160,0.35)); border-radius: 3px; }")
+    _COMBO_QSS = ("QComboBox { background: rgba(28,32,25,0.6); color: #f4f1e5; "
+                  "border: 1px solid rgba(98,105,86,0.5); "
                   "border-radius: 8px; padding: 7px 12px; font-size: 12px; } "
-                  "QComboBox:focus { border-color: rgba(0,240,255,0.5); } "
-                  "QComboBox::drop-down { border: none; width: 24px; } "
-                  "QComboBox::down-arrow { image: none; border-left: 5px solid transparent; "
-                  "border-right: 5px solid transparent; border-top: 5px solid #64748b; } "
-                  "QComboBox QAbstractItemView { background: #0c1220; color: #e2e8f0; "
-                  "selection-background-color: rgba(0,240,255,0.15); selection-color: #00f0ff; "
-                  "border: 1px solid rgba(51,65,85,0.5); border-radius: 8px; padding: 4px; }")
-    _CARD_QSS = ("QGroupBox { color: #00f0ff; font-size: 11px; font-weight: 700; "
-                 "letter-spacing: 1px; border: 1px solid rgba(30,41,59,0.45); border-radius: 10px; "
+                  "QComboBox:focus { border-color: rgba(203,211,160,0.5); } "
+                  "QComboBox QAbstractItemView { background: #22271f; color: #f4f1e5; "
+                  "selection-background-color: rgba(203,211,160,0.15); selection-color: #cbd3a0; "
+                  "border: 1px solid rgba(98,105,86,0.5); border-radius: 8px; padding: 4px; }")
+    _CARD_QSS = ("QGroupBox { color: #cbd3a0; font-size: 11px; font-weight: 700; "
+                 "letter-spacing: 1px; border: 1px solid rgba(65,70,56,0.45); border-radius: 10px; "
                  "margin-top: 14px; padding: 16px 12px 12px 12px; "
-                 "background: rgba(10,15,26,0.55); } "
+                 "background: rgba(27,31,25,0.55); } "
                  "QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 8px; "
                  "letter-spacing: 1px; }")
 
@@ -270,7 +267,7 @@ class ClumsyControlView(QWidget):
                 button.setToolTip(reason)
         self.sched_status.setText("SAFE MODE: new network operations disabled")
         self.sched_status.setStyleSheet(
-            "color: #fbbf24; font-size: 11px; font-weight: bold;"
+            "color: #f0c581; font-size: 11px; font-weight: bold;"
         )
 
     def stop_background_refresh(self) -> None:
@@ -311,7 +308,7 @@ class ClumsyControlView(QWidget):
         title = QLabel("NETWORK DEVICES")
         title.setMinimumWidth(120)
         title.setStyleSheet(
-            "font-size: 13px; font-weight: 800; color: #00f0ff;"
+            "font-size: 13px; font-weight: 800; color: #cbd3a0;"
             " letter-spacing: 2px;")
         header.addWidget(title)
         header.addStretch()
@@ -320,23 +317,24 @@ class ClumsyControlView(QWidget):
         self.hide_ip_btn.setCheckable(True)
         self.hide_ip_btn.setStyleSheet("""
             QPushButton {
-                background: rgba(15,23,42,0.5); color: #94a3b8;
-                border: 1px solid rgba(51,65,85,0.4);
+                background: rgba(28,32,25,0.5); color: #bbbdaf;
+                border: 1px solid rgba(98,105,86,0.4);
                 border-radius: 6px; font-size: 10px; font-weight: 700;
                 padding: 4px 12px; letter-spacing: 1px;
             }
             QPushButton:checked {
-                background: rgba(255,68,68,0.1); color: #ff6b6b;
+                background: rgba(255,68,68,0.1); color: #f6a297;
                 border: 1px solid rgba(255,68,68,0.4);
             }
-            QPushButton:hover { color: #e2e8f0; border-color: rgba(71,85,105,0.6); }
+            QPushButton:hover { color: #f4f1e5; border-color: rgba(115,123,99,0.6); }
         """)
         self.hide_ip_btn.setFixedHeight(30)
+        self.hide_ip_btn.setAccessibleName("Hide device IP addresses")
         self.hide_ip_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.hide_ip_btn.clicked.connect(self._toggle_ip_visibility)
         header.addWidget(self.hide_ip_btn)
 
-        self.scan_btn = self._make_btn("SCAN", "#00d9ff", "#0a1628", h=30, w=80)
+        self.scan_btn = self._make_btn("SCAN", "#cbd3a0", "#1b1f19", h=30, w=80)
         header.addWidget(self.scan_btn)
         left_layout.addLayout(header)
 
@@ -346,22 +344,20 @@ class ClumsyControlView(QWidget):
         net_filter_row.addWidget(net_label)
 
         self.network_combo = QComboBox()
+        self.network_combo.setAccessibleName("Filter devices by network")
         self.network_combo.addItem("All Networks")
         self.network_combo.setStyleSheet("""
             QComboBox {
-                background-color: rgba(15,23,42,0.6); color: #00f0ff;
-                border: 1px solid rgba(51,65,85,0.5);
+                background-color: rgba(28,32,25,0.6); color: #cbd3a0;
+                border: 1px solid rgba(98,105,86,0.5);
                 padding: 5px 10px; font-size: 11px; border-radius: 6px;
                 font-weight: 600;
             }
-            QComboBox:focus { border-color: rgba(0,240,255,0.5); }
-            QComboBox::drop-down { border: none; width: 22px; }
-            QComboBox::down-arrow { image: none; border-left: 4px solid transparent;
-                border-right: 4px solid transparent; border-top: 4px solid #64748b; }
+            QComboBox:focus { border-color: rgba(203,211,160,0.5); }
             QComboBox QAbstractItemView {
-                background-color: #0c1220; color: #e2e8f0;
-                selection-background-color: rgba(0,240,255,0.15);
-                selection-color: #00f0ff; border: 1px solid rgba(51,65,85,0.5);
+                background-color: #22271f; color: #f4f1e5;
+                selection-background-color: rgba(203,211,160,0.15);
+                selection-color: #cbd3a0; border: 1px solid rgba(98,105,86,0.5);
                 border-radius: 6px; padding: 4px;
             }
         """)
@@ -373,16 +369,16 @@ class ClumsyControlView(QWidget):
         self.multi_target_btn.setToolTip("Multi-Target Mode — select multiple devices for simultaneous disruption")
         self.multi_target_btn.setStyleSheet("""
             QPushButton {
-                background: transparent; color: #64748b;
-                border: 1px solid rgba(30,41,59,0.5);
+                background: transparent; color: #a5aa96;
+                border: 1px solid rgba(65,70,56,0.5);
                 padding: 3px 12px; font-size: 10px; font-weight: 700;
                 border-radius: 6px; letter-spacing: 0.5px;
             }
             QPushButton:checked {
-                background: rgba(168,85,247,0.1); color: #a78bfa;
-                border: 1px solid rgba(168,85,247,0.4);
+                background: rgba(194,184,219,0.1); color: #c2b8db;
+                border: 1px solid rgba(194,184,219,0.4);
             }
-            QPushButton:hover { color: #e2e8f0; border-color: rgba(71,85,105,0.5); }
+            QPushButton:hover { color: #f4f1e5; border-color: rgba(115,123,99,0.5); }
         """)
         self.multi_target_btn.setFixedHeight(26)
         self.multi_target_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -397,9 +393,11 @@ class ClumsyControlView(QWidget):
         self.device_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.device_table.customContextMenuRequested.connect(self._device_context_menu)
         hdr = self.device_table.horizontalHeader()
-        _modes = [QHeaderView.ResizeMode.Fixed] + [QHeaderView.ResizeMode.Stretch]*4 + [QHeaderView.ResizeMode.ResizeToContents]*2
-        for i, mode in enumerate(_modes):
-            hdr.setSectionResizeMode(i, mode)
+        hdr.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        hdr.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setStretchLastSection(True)
         self.device_table.setColumnWidth(0, 40)
         self.device_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.device_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
@@ -407,26 +405,28 @@ class ClumsyControlView(QWidget):
         self.device_table.verticalHeader().setVisible(False)
         self.device_table.setStyleSheet("""
             QTableWidget {
-                background-color: rgba(8,12,22,0.8); color: #e2e8f0;
-                border: 1px solid rgba(30,41,59,0.5); gridline-color: rgba(30,41,59,0.3);
+                background-color: rgba(28,32,25,0.8); color: #f4f1e5;
+                border: 1px solid rgba(65,70,56,0.5); gridline-color: rgba(65,70,56,0.3);
                 border-radius: 8px; font-size: 12px;
             }
             QTableWidget::item {
-                padding: 8px 10px; border-bottom: 1px solid rgba(30,41,59,0.2);
+                padding: 8px 10px; border-bottom: 1px solid rgba(65,70,56,0.2);
             }
             QTableWidget::item:selected {
-                background-color: rgba(0,240,255,0.12); color: #ffffff;
+                background-color: rgba(203,211,160,0.12); color: #ffffff;
             }
             QTableWidget::item:hover {
-                background-color: rgba(0,240,255,0.05);
+                background-color: rgba(203,211,160,0.05);
             }
-            QTableWidget::item:alternate { background-color: rgba(15,23,42,0.4); }
+            QTableWidget::item:alternate { background-color: rgba(28,32,25,0.4); }
             QHeaderView::section {
-                background-color: rgba(10,15,26,0.9); color: #64748b; padding: 8px 10px;
-                border: none; border-bottom: 2px solid rgba(0,240,255,0.12);
+                background-color: rgba(27,31,25,0.9); color: #a5aa96; padding: 8px 10px;
+                border: none; border-bottom: 2px solid rgba(203,211,160,0.12);
                 font-weight: 700; font-size: 11px; letter-spacing: 0.5px;
             }
         """)
+        for column, preferred_width in enumerate((112, 88, 96, 84), start=1):
+            hdr.resizeSection(column, max(preferred_width, hdr.sectionSizeHint(column)))
         left_layout.addWidget(self.device_table)
 
         # Device count
@@ -436,9 +436,9 @@ class ClumsyControlView(QWidget):
 
         # ---- RIGHT: Disruption Controls (scrollable) ----
         right_scroll = QScrollArea()
+        right_scroll.setObjectName("control_scroll")
         right_scroll.setWidgetResizable(True)
         right_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         right_scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
 
         right = QWidget()
@@ -449,7 +449,7 @@ class ClumsyControlView(QWidget):
         # Target display
         self.target_label = QLabel("NO TARGET SELECTED")
         self.target_label.setStyleSheet(
-            "font-size: 13px; font-weight: 800; color: #ff6b6b; letter-spacing: 2px;"
+            "font-size: 13px; font-weight: 800; color: #f6a297; letter-spacing: 2px;"
             " padding: 10px; background: rgba(255,68,68,0.04);"
             " border: 1px solid rgba(255,68,68,0.15); border-radius: 8px;"
         )
@@ -486,9 +486,9 @@ class ClumsyControlView(QWidget):
             profile_btn_row.setSpacing(6)
 
             for attr, text, color, bg, handler, kw in [
-                ("btn_save_profile", "SAVE", "#00ff88", "#0a1a0a", self._on_save_profile, {"h": 26, "tip": "Save current settings as a named profile"}),
-                ("btn_load_profile", "LOAD", "#00d9ff", "#0a1628", self._on_load_profile, {"h": 26, "tip": "Load a saved profile"}),
-                ("btn_delete_profile", "DEL", "#ff4444", "#1a0a0a", self._on_delete_profile, {"h": 26, "w": 50, "tip": "Delete a saved profile"}),
+                ("btn_save_profile", "SAVE", "#b9d59a", "#242d1f", self._on_save_profile, {"h": 26, "tip": "Save current settings as a named profile"}),
+                ("btn_load_profile", "LOAD", "#cbd3a0", "#1b1f19", self._on_load_profile, {"h": 26, "tip": "Load a saved profile"}),
+                ("btn_delete_profile", "DEL", "#f6a297", "#2e211f", self._on_delete_profile, {"h": 26, "w": 50, "tip": "Delete a saved profile"}),
             ]:
                 btn = self._make_btn(text, color, bg, **kw)
                 btn.clicked.connect(handler); setattr(self, attr, btn); profile_btn_row.addWidget(btn)
@@ -496,7 +496,7 @@ class ClumsyControlView(QWidget):
             io_row = QHBoxLayout()
             io_row.setSpacing(4)
             for handler, text in [(self._on_import_profile, "IMPORT"), (self._on_export_profile, "EXPORT")]:
-                btn = self._make_btn(text, "#94a3b8", "#0a1628", h=24, tip=f"{text.title()} a profile {'from' if text == 'IMPORT' else 'to'} JSON file")
+                btn = self._make_btn(text, "#bbbdaf", "#1b1f19", h=24, tip=f"{text.title()} a profile {'from' if text == 'IMPORT' else 'to'} JSON file")
                 btn.clicked.connect(handler); io_row.addWidget(btn)
             preset_layout.addLayout(io_row)
 
@@ -531,7 +531,7 @@ class ClumsyControlView(QWidget):
         self.dir_outbound = QCheckBox("OUTBOUND")
         self.dir_outbound.setChecked(True)  # default outbound
         for cb in (self.dir_inbound, self.dir_outbound):
-            cb.setStyleSheet("color: #e0e0e0; font-size: 11px; font-weight: bold;")
+            cb.setStyleSheet("color: #f4f1e5; font-size: 11px; font-weight: bold;")
         dir_layout.addWidget(self.dir_inbound)
         dir_layout.addWidget(self.dir_outbound)
         dir_layout.addStretch()
@@ -574,7 +574,7 @@ class ClumsyControlView(QWidget):
             self.module_checks[key] = cb
 
             desc = QLabel(mdef["desc"])
-            desc.setStyleSheet("color: #64748b; font-size: 10px;")
+            desc.setStyleSheet("color: #a5aa96; font-size: 10px;")
             header_row.addWidget(desc)
             header_row.addStretch()
 
@@ -600,7 +600,7 @@ class ClumsyControlView(QWidget):
                 val_lbl = QLabel(str(pdefault))
                 val_lbl.setFixedWidth(45)
                 val_lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                val_lbl.setStyleSheet("color: #00f0ff; font-weight: 700; font-size: 10px;"
+                val_lbl.setStyleSheet("color: #cbd3a0; font-weight: 700; font-size: 10px;"
                                      " font-family: 'Cascadia Code', 'Consolas', monospace;")
                 param_row.addWidget(val_lbl)
 
@@ -640,7 +640,7 @@ class ClumsyControlView(QWidget):
             # Separator line
             sep = QFrame()
             sep.setFrameShape(QFrame.Shape.HLine)
-            sep.setStyleSheet("color: rgba(30,41,59,0.3);")
+            sep.setStyleSheet("color: rgba(65,70,56,0.3);")
             row_layout.addWidget(sep)
 
             modules_layout.addWidget(row_widget)
@@ -656,11 +656,11 @@ class ClumsyControlView(QWidget):
         btn_layout.setSpacing(8)
         btn_layout.setContentsMargins(0, 8, 0, 4)
 
-        self.btn_disrupt = self._make_btn("DISRUPT", "#ff4444", "#1a0a0a", h=40)
+        self.btn_disrupt = self._make_btn("DISRUPT", "#f6a297", "#2e211f", h=40)
         btn_layout.addWidget(self.btn_disrupt)
-        self.btn_stop = self._make_btn("STOP", "#00ff88", "#0a1a0a", h=40)
+        self.btn_stop = self._make_btn("STOP", "#b9d59a", "#242d1f", h=40)
         btn_layout.addWidget(self.btn_stop)
-        self.btn_stop_all = self._make_btn("STOP ALL", "#fbbf24", "#1a1a0a", h=40)
+        self.btn_stop_all = self._make_btn("STOP ALL", "#f0c581", "#302a20", h=40)
         btn_layout.addWidget(self.btn_stop_all)
 
         right_layout.addLayout(btn_layout)
@@ -698,9 +698,9 @@ class ClumsyControlView(QWidget):
         sched_row2 = QHBoxLayout()
         sched_row2.setSpacing(4)
         for attr, text, color, bg, handler, tip in [
-            ("btn_sched_once", "TIMED DISRUPT", "#a855f7", "#1a0a2a", self._on_timed_disrupt, "Disrupt for set duration, then auto-stop"),
-            ("btn_run_macro", "RUN MACRO", "#e040fb", "#1a0a1a", self._on_run_macro, "Chain disruption steps in sequence"),
-            ("btn_stop_macro", "STOP MACRO", "#fbbf24", "#1a1a0a", self._on_stop_macro, ""),
+            ("btn_sched_once", "TIMED DISRUPT", "#c2b8db", "#2b2532", self._on_timed_disrupt, "Disrupt for set duration, then auto-stop"),
+            ("btn_run_macro", "RUN MACRO", "#e8b9bf", "#2e242a", self._on_run_macro, "Chain disruption steps in sequence"),
+            ("btn_stop_macro", "STOP MACRO", "#f0c581", "#302a20", self._on_stop_macro, ""),
         ]:
             btn = self._make_btn(text, color, bg, tip=tip if tip else None)
             btn.clicked.connect(handler)
@@ -745,10 +745,10 @@ class ClumsyControlView(QWidget):
         # Model-informed duration suggestion.
         self.suggest_duration_btn = QPushButton("SUGGEST DURATION (from model)")
         self.suggest_duration_btn.setStyleSheet(
-            "QPushButton { background: rgba(0,240,255,0.12); color: #00f0ff; "
-            "border: 1px solid rgba(0,240,255,0.35); border-radius: 6px; "
+            "QPushButton { background: rgba(203,211,160,0.12); color: #cbd3a0; "
+            "border: 1px solid rgba(203,211,160,0.35); border-radius: 6px; "
             "padding: 6px 10px; font-size: 11px; font-weight: 700; } "
-            "QPushButton:hover { background: rgba(0,240,255,0.22); }"
+            "QPushButton:hover { background: rgba(203,211,160,0.22); }"
         )
         self.suggest_duration_btn.setToolTip(
             "Query the survival model for the cut length that reaches the "
@@ -772,10 +772,10 @@ class ClumsyControlView(QWidget):
         _outcome_row.setSpacing(6)
         self.mark_success_btn = QPushButton("✓ MARK POSITIVE OUTCOME")
         self.mark_success_btn.setStyleSheet(
-            "QPushButton { background: rgba(0,255,140,0.12); color: #00ff8c; "
-            "border: 1px solid rgba(0,255,140,0.35); border-radius: 6px; "
+            "QPushButton { background: rgba(185,213,154,0.12); color: #b9d59a; "
+            "border: 1px solid rgba(185,213,154,0.35); border-radius: 6px; "
             "padding: 6px 10px; font-size: 11px; font-weight: 700; } "
-            "QPushButton:hover { background: rgba(0,255,140,0.22); }"
+            "QPushButton:hover { background: rgba(185,213,154,0.22); }"
         )
         self.mark_success_btn.setToolTip(
             "Label the current/last cut as a positive lab outcome "
@@ -785,7 +785,7 @@ class ClumsyControlView(QWidget):
             lambda: self._on_mark_cut_outcome(persisted=False))
         self.mark_fail_btn = QPushButton("✗ MARK NEGATIVE OUTCOME")
         self.mark_fail_btn.setStyleSheet(
-            "QPushButton { background: rgba(255,70,70,0.12); color: #ff6666; "
+            "QPushButton { background: rgba(255,70,70,0.12); color: #f6a297; "
             "border: 1px solid rgba(255,70,70,0.35); border-radius: 6px; "
             "padding: 6px 10px; font-size: 11px; font-weight: 700; } "
             "QPushButton:hover { background: rgba(255,70,70,0.22); }"
@@ -859,6 +859,8 @@ class ClumsyControlView(QWidget):
 
         right_layout.addStretch()
         right_scroll.setWidget(right)
+        right.setAutoFillBackground(False)
+        right_scroll.viewport().setAutoFillBackground(False)
 
         # Splitter setup — enforce minimum widths so neither panel
         # collapses into an unreadable sliver.
@@ -866,12 +868,12 @@ class ClumsyControlView(QWidget):
         right_scroll.setMinimumWidth(300)
         splitter.addWidget(left)
         splitter.addWidget(right_scroll)
-        splitter.setSizes([500, 400])
+        splitter.setSizes([360, 390])
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 1)
         splitter.setStyleSheet(
-            "QSplitter::handle { background: rgba(0,240,255,0.06); width: 1px; }"
-            " QSplitter::handle:hover { background: rgba(0,240,255,0.2); }"
+            "QSplitter::handle { background: rgba(203,211,160,0.06); width: 1px; }"
+            " QSplitter::handle:hover { background: rgba(203,211,160,0.2); }"
         )
         main_layout.addWidget(splitter)
 
@@ -997,7 +999,7 @@ class ClumsyControlView(QWidget):
             nick = nickname_manager.get_nickname(mac=mac, ip=ip)
             nick_item = QTableWidgetItem(nick or "—")
             if nick:
-                nick_item.setForeground(QColor("#fbbf24"))
+                nick_item.setForeground(QColor("#f0c581"))
             self.device_table.setItem(row, 2, nick_item)
 
             # Col 3-4: Hostname, Vendor
@@ -1007,10 +1009,10 @@ class ClumsyControlView(QWidget):
             # Col 5: Status
             if ip in disrupted:
                 status_item = QTableWidgetItem("DISRUPTED")
-                status_item.setForeground(QColor("#ff4444"))
+                status_item.setForeground(QColor("#f6a297"))
             else:
                 status_item = QTableWidgetItem("ONLINE")
-                status_item.setForeground(QColor("#00ff88"))
+                status_item.setForeground(QColor("#b9d59a"))
             self.device_table.setItem(row, 5, status_item)
 
             # Col 6: Session timer
@@ -1033,15 +1035,15 @@ class ClumsyControlView(QWidget):
         base = "font-size: 14px; font-weight: bold; letter-spacing: 1px; padding: 8px; color: "
         if not self.selected_ips:
             self.target_label.setText("NO TARGET SELECTED")
-            self.target_label.setStyleSheet(base + "#ff4444;")
+            self.target_label.setStyleSheet(base + "#f6a297;")
         elif len(self.selected_ips) > 1:
             self.target_label.setText(f"TARGETS: {len(self.selected_ips)} devices")
-            self.target_label.setStyleSheet(base + "#a855f7;")
+            self.target_label.setStyleSheet(base + "#c2b8db;")
         else:
             ip = next(iter(self.selected_ips))
             display = self._mask_ip(ip) if self._ip_hidden else ip
             self.target_label.setText(f"TARGET: {display}")
-            self.target_label.setStyleSheet(base + "#00d9ff;")
+            self.target_label.setStyleSheet(base + "#cbd3a0;")
 
     def _on_row_checkbox(self, ip: str, checkbox: QCheckBox, state: int) -> None:
         """Handle row checkbox click — radio-like or multi-select depending on mode."""
@@ -1112,9 +1114,9 @@ class ClumsyControlView(QWidget):
 
         menu = _QMenu(self)
         menu.setStyleSheet("""
-            QMenu { background: #0a0e1a; color: #e2e8f0; border: 1px solid #1e293b; }
+            QMenu { background: #151813; color: #f4f1e5; border: 1px solid #2b3025; }
             QMenu::item { padding: 6px 20px; }
-            QMenu::item:selected { background: rgba(0, 217, 255, 0.2); }
+            QMenu::item:selected { background: rgba(203,211,160,0.2); }
         """)
 
         set_action = menu.addAction("Set Nickname..." if not current_nick else f"Rename \"{current_nick}\"...")
@@ -1131,13 +1133,13 @@ class ClumsyControlView(QWidget):
                 nick_item = self.device_table.item(row_idx, 2)
                 if nick_item:
                     nick_item.setText(text.strip())
-                    nick_item.setForeground(QColor("#fbbf24"))
+                    nick_item.setForeground(QColor("#f0c581"))
         elif clear_action and action == clear_action:
             nickname_manager.remove_nickname(key)
             nick_item = self.device_table.item(row_idx, 2)
             if nick_item:
                 nick_item.setText("—")
-                nick_item.setForeground(QColor("#e0e0e0"))
+                nick_item.setForeground(QColor("#f4f1e5"))
 
     # Device Selection
     def _on_device_selected(self) -> None:
@@ -1316,7 +1318,7 @@ class ClumsyControlView(QWidget):
         else:
             suffix = f" ({detail})" if detail else ""
             self.sched_status.setText(f"Automatic: failed{suffix}")
-            self.sched_status.setStyleSheet("color: #ff4444; font-size: 11px;")
+            self.sched_status.setStyleSheet("color: #f6a297; font-size: 11px;")
         self._refresh_device_table_status()
 
     def _on_suggest_duration(self) -> None:
@@ -2228,7 +2230,7 @@ class ClumsyControlView(QWidget):
         log_error(f"Disruption status refresh error: {message}")
         self.clumsy_status_label.setText(f"Engine: Error - {message}")
         self.clumsy_status_label.setStyleSheet(
-            "color: #ff4444; font-size: 11px; padding: 4px;"
+            "color: #f6a297; font-size: 11px; padding: 4px;"
         )
 
     def _render_disruption_status(self, status: Dict[str, Any]) -> None:
@@ -2241,15 +2243,15 @@ class ClumsyControlView(QWidget):
                 count = status.get("disrupted_devices_count", 0)
                 if count > 0:
                     self.clumsy_status_label.setText(f"Engine: ACTIVE | {count} disruption(s)")
-                    self.clumsy_status_label.setStyleSheet(_qss("#ff4444", bold=True))
+                    self.clumsy_status_label.setStyleSheet(_qss("#f6a297", bold=True))
                 else:
                     self.clumsy_status_label.setText("Engine: Ready")
-                    self.clumsy_status_label.setStyleSheet(_qss("#00ff88"))
+                    self.clumsy_status_label.setStyleSheet(_qss("#b9d59a"))
             else:
                 checks = [("no admin", admin), ("clumsy.exe missing", exe), ("WinDivert.dll missing", dll)]
                 issues = [msg for msg, ok in checks if not ok]
                 self.clumsy_status_label.setText(f"Engine: UNAVAILABLE ({', '.join(issues)})")
-                self.clumsy_status_label.setStyleSheet(_qss("#ff4444"))
+                self.clumsy_status_label.setStyleSheet(_qss("#f6a297"))
         except Exception as e:
             self.clumsy_status_label.setText(f"Engine: Error — {e}")
 
@@ -2283,9 +2285,9 @@ class ClumsyControlView(QWidget):
                         status_item.setToolTip(
                             "Warning: no automatic safety stop is visible"
                         )
-                    color = "#ff4444"
+                    color = "#f6a297"
                 else:
-                    text, color = "ONLINE", "#00ff88"
+                    text, color = "ONLINE", "#b9d59a"
                     status_item.setToolTip("")
                 status_item.setText(text)
                 status_item.setForeground(QColor(color))
@@ -2338,9 +2340,10 @@ class ClumsyControlView(QWidget):
     # ── Widget factory helpers ────────────────────────────────────────
 
     def _card(self, title: str) -> QGroupBox:
-        """Create a themed ``QGroupBox`` card."""
-        box = QGroupBox(title)
-        box.setStyleSheet(self._CARD_QSS)
+        """Create the body of a card with a separate visible header."""
+        box = QGroupBox()
+        box.setAccessibleName(title.title())
+        box.setStyleSheet(self._CARD_QSS + "QGroupBox { margin-top: 0px; padding: 10px; }")
         return box
 
     def _make_btn(self, text: str, color: str, bg: str, h: int = 30,
@@ -2362,9 +2365,9 @@ class ClumsyControlView(QWidget):
     def _voice_status_qss(color: str) -> str:
         """QSS for the voice status label with a given accent color."""
         return (f"color: {color}; font-size: 10px; padding: 2px; "
-                f"background: #0a0f18; border: 1px solid {color}; border-radius: 3px;")
+                f"background: #151813; border: 1px solid {color}; border-radius: 3px;")
 
-    def _lbl(self, text: str, color: str = "#94a3b8", size: int = 10,
+    def _lbl(self, text: str, color: str = "#bbbdaf", size: int = 10,
              bold: bool = False, italic: bool = False, w: int = 0) -> QLabel:
         """Factory: create a styled QLabel."""
         lbl = QLabel(text)
@@ -2384,8 +2387,8 @@ class ClumsyControlView(QWidget):
         bar.setFixedHeight(h)
         bar.setStyleSheet(f"""
             QProgressBar {{
-                background: rgba(15,23,42,0.5); border: 1px solid rgba(30,41,59,0.4);
-                border-radius: 4px; font-size: 9px; color: #94a3b8;
+                background: rgba(28,32,25,0.5); border: 1px solid rgba(65,70,56,0.4);
+                border-radius: 4px; font-size: 9px; color: #bbbdaf;
                 text-align: center; font-weight: 600;
             }}
             QProgressBar::chunk {{
@@ -2403,23 +2406,23 @@ class ClumsyControlView(QWidget):
                 background: {bg};
                 color: {color};
                 border: 1px solid {color};
-                border-radius: 8px;
-                font-weight: 700;
+                border-radius: 4px;
+                font-weight: 600;
                 font-size: 12px;
-                letter-spacing: 1px;
             }}
             QPushButton:hover {{
                 background: {color};
-                color: #050810;
+                color: #151813;
             }}
             QPushButton:pressed {{
                 background: {color};
-                color: #050810;
-                border: 2px solid {color};
+                color: #151813;
+                border-color: #c9c4a8;
             }}
+            QPushButton:focus {{ border-color: #f4f1e5; }}
             QPushButton:disabled {{
-                background: rgba(15,23,42,0.4);
-                color: #475569;
-                border: 1px solid rgba(30,41,59,0.3);
+                background: rgba(28,32,25,0.4);
+                color: #929782;
+                border: 1px solid rgba(65,70,56,0.3);
             }}
         """

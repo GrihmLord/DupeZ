@@ -155,10 +155,27 @@ def test_check_is_nonblocking_single_flight_and_displays_result_on_gui_thread(
     assert messages == []
     _pump_until(qapp, lambda: not window._update_check_in_flight)
 
-    assert messages[0][0] == "Up to Date"
+    assert messages[0][:2] == ("Update Check", "You're running DupeZ v5.8.0.")
     assert messages[0][2] == main_thread
     assert set(window.widget_threads) == {main_thread}
     assert fake.downloads == []
+
+
+@pytest.mark.parametrize("published", ["5.7.9", "5.8.0"])
+def test_update_status_displays_running_and_published_versions(qapp, updater_ui, published):
+    window, fake, messages = updater_ui
+    window._check_for_updates()
+    fake.checks[0]({
+        "update_available": False,
+        "current_version": "5.8.0",
+        "latest_version": published,
+    })
+    _pump_until(qapp, lambda: not window._update_check_in_flight)
+
+    assert messages[0][:2] == (
+        "Update Check",
+        f"You're running DupeZ v5.8.0.\nThe latest published release is v{published}.",
+    )
 
 
 @pytest.mark.parametrize("choice", ["install", "browser", "cancel"])

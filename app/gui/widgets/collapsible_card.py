@@ -26,18 +26,19 @@ __all__ = ["CollapsibleCard"]
 # ── Stylesheet constants ────────────────────────────────────────────
 
 COLLAPSE_HEADER_QSS = (
-    "QPushButton { background: rgba(10,15,26,0.55); color: #00f0ff; "
+    "QPushButton { background: #252b20; color: #cbd3a0; "
     "font-size: 11px; font-weight: 700; letter-spacing: 1px; "
-    "border: 1px solid rgba(30,41,59,0.45); border-radius: 8px; "
+    "border: 1px solid #414638; border-radius: 4px; "
     "text-align: left; padding: 8px 12px; } "
-    "QPushButton:hover { border-color: rgba(0,240,255,0.25); "
-    "background: rgba(10,15,26,0.7); }"
+    "QPushButton:hover { border-color: #929b7b; background: #333b2a; } "
+    "QPushButton:focus { border-color: #f4f1e5; }"
 )
 
 REORDER_BTN_QSS = (
-    "QPushButton { background: transparent; color: #475569; "
-    "border: none; font-size: 13px; padding: 0; min-width: 20px; } "
-    "QPushButton:hover { color: #00f0ff; }"
+    "QPushButton { background: transparent; color: #bbbdaf; "
+    "border: 1px solid transparent; border-radius: 4px; font-size: 13px; padding: 0; } "
+    "QPushButton:hover { color: #f4f1e5; background: #333b2a; } "
+    "QPushButton:focus { border-color: #f4f1e5; }"
 )
 
 
@@ -89,7 +90,7 @@ class CollapsibleCard(QWidget):
         header_row.setContentsMargins(0, 0, 0, 0)
         header_row.setSpacing(4)
 
-        arrow = "\u25bc" if self._expanded else "\u25b6"
+        arrow = "\u25be" if self._expanded else "\u25b8"
         self._header_btn = QPushButton(f" {arrow}  {title}")
         self._header_btn.setStyleSheet(header_qss or COLLAPSE_HEADER_QSS)
         self._header_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -105,6 +106,7 @@ class CollapsibleCard(QWidget):
             self._btn_up.setFixedSize(22, 34)
             self._btn_up.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             self._btn_up.setToolTip("Move section up")
+            self._btn_up.setAccessibleName(f"Move {title.lower()} section up")
             self._btn_up.clicked.connect(self._move_up)
             header_row.addWidget(self._btn_up)
 
@@ -113,6 +115,7 @@ class CollapsibleCard(QWidget):
             self._btn_down.setFixedSize(22, 34)
             self._btn_down.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             self._btn_down.setToolTip("Move section down")
+            self._btn_down.setAccessibleName(f"Move {title.lower()} section down")
             self._btn_down.clicked.connect(self._move_down)
             header_row.addWidget(self._btn_down)
 
@@ -138,7 +141,7 @@ class CollapsibleCard(QWidget):
 
     def _toggle(self) -> None:
         self._expanded = not self._expanded
-        arrow = "\u25bc" if self._expanded else "\u25b6"
+        arrow = "\u25be" if self._expanded else "\u25b8"
         self._header_btn.setText(f" {arrow}  {self._title}")
         self._content.setVisible(self._expanded)
 

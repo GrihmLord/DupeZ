@@ -9,7 +9,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QFileDialog
 
 from app.core.diagnostics import CheckResult, CheckStatus
 from app.core.support_bundle import SupportBundleResult
@@ -38,7 +38,7 @@ def results() -> list[CheckResult]:
         CheckResult(
             name="Network",
             status=CheckStatus.WARN,
-            message="target 192.168.1.55 uses aa:bb:cc:dd:ee:ff",
+            message="target 192.168.1.55 uses aa:bb:cc:dd:ee:ff via [fe80::5%adapter-label]",
             fix_hint="review https://example.test/private?token=value",
         )
     ]
@@ -68,6 +68,9 @@ def test_dialog_actions_are_accessible_and_report_is_redacted(
         assert "192.168.1.55" not in report
         assert "192.168.1.x" in report
         assert "aa:bb:cc:dd:ee:ff" not in report
+        assert "fe80::5" not in report
+        assert "adapter-label" not in report
+        assert "[IPv6-redacted]" in report
         assert "token=value" not in report
     finally:
         dialog.close()
@@ -86,8 +89,9 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
             "schema": "dupez.support_bundle.v1",
             "message": (
                 "target 192.168.1.55 aa:bb:cc:dd:ee:ff "
-                "https://example.test/private?token=value"
+                "https://[2001:db8::5]:8443/private?token=value"
             ),
+            "counts": {"192.0.2.31": 2, "total": 2},
         }
 
     dialog = DiagnosticsDialog(
@@ -104,9 +108,13 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
         assert received["include_account_data"] is False
         assert received["include_file_list"] is False
         assert received["diagnostic_results"] == results
-        assert json.loads(copied)["schema"] == "dupez.support_bundle.v1"
+        copied_data = json.loads(copied)
+        assert copied_data["schema"] == "dupez.support_bundle.v1"
+        assert copied_data["counts"] == {"total": 2}
         assert "192.168.1.55" not in copied
         assert "aa:bb:cc:dd:ee:ff" not in copied
+        assert "2001:db8::5" not in copied
+        assert "https://ipv6-redacted.invalid:8443/[REDACTED]" in copied
         assert "token=value" not in copied
         assert "Copied" in dialog.action_status.text()
     finally:
@@ -134,6 +142,70 @@ def test_copy_failure_does_not_replace_clipboard_or_expose_error(
         assert "failed" in feedback.lower()
         assert "private" not in feedback
         assert "Example" not in feedback
+    finally:
+        dialog.close()
+
+
+def test_copy_leaves_clipboard_untouched_if_redaction_removes_every_field(qapp, results):
+    clipboard = _Clipboard("keep me")
+    dialog = DiagnosticsDialog(
+        results, bundle_builder=lambda **_kwargs: {"192.0.2.31": 2}, clipboard=clipboard,
+    )
+    try:
+        assert dialog.copy_support_bundle() is False
+        assert clipboard.text() == "keep me"
+        assert "failed" in dialog.action_status.text().lower()
+    finally:
+        dialog.close()
+
+
+def test_copy_reports_uncertainty_if_clipboard_read_back_fails(
+    qapp: QApplication,
+    results: list[CheckResult],
+) -> None:
+    class WriteOnlyClipboard(_Clipboard):
+        def text(self) -> str:
+            raise OSError("clipboard read failed")
+
+    clipboard = WriteOnlyClipboard()
+    dialog = DiagnosticsDialog(
+        results, bundle_builder=lambda **_kwargs: {"sample": True}, clipboard=clipboard,
+    )
+    try:
+        assert dialog.copy_support_bundle() is False
+        assert json.loads(clipboard.value) == {"sample": True}
+        assert dialog.action_status.text() == (
+            "Could not verify the clipboard contents. Try copying again."
+        )
+    finally:
+        dialog.close()
+
+
+def test_save_picker_does_not_offer_to_overwrite_a_bundle(
+    qapp: QApplication,
+    results: list[CheckResult],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    requested = tmp_path / "existing.json"
+    requested.write_text('{"keep": true}', encoding="utf-8")
+    selected = {}
+
+    def choose_file(_parent, _caption, _initial, _filter, *, options):
+        selected["options"] = options
+        return str(requested), _filter
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", choose_file)
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path / "profile"))
+    monkeypatch.setenv("DUPEZ_FORCE_USER_DATA", "1")
+    dialog = DiagnosticsDialog(results, default_save_path=requested)
+    try:
+        assert dialog.save_support_bundle() is False
+        assert selected["options"] & QFileDialog.Option.DontConfirmOverwrite
+        assert requested.read_text(encoding="utf-8") == '{"keep": true}'
+        assert dialog.action_status.text() == (
+            "A file with that name already exists. Choose a different filename."
+        )
     finally:
         dialog.close()
 

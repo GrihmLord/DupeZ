@@ -15,6 +15,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from ipaddress import AddressValueError, IPv6Address
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 from urllib.parse import urlsplit
@@ -32,6 +33,11 @@ __all__ = [
     "sanitize_support_value",
     "write_support_bundle",
 ]
+
+_SECRET_STORE_SUMMARY = {
+    "included": False,
+    "reason": "use local diagnostics for key-store health",
+}
 
 
 @dataclass(frozen=True)
@@ -92,8 +98,9 @@ _STANDALONE_SECRET_RES: tuple[re.Pattern[str], ...] = (
 )
 _SENSITIVE_FIELD_RE = re.compile(
     r"(?i)(?:^|[_-])(?:api[_-]?key|password|passwd|secret|token|bearer|"
-    r"credential|private[_-]?key|auth|authorization)(?:$|[_-])"
+    r"credentials?|private[_-]?key|auth|authorization)(?:$|[_-])"
 )
+_FIELD_WORD_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
 def _builtin_redact_local_paths(text: str) -> str:
@@ -135,20 +142,48 @@ def _redact_url(value: str) -> str:
     """Remove path/query bearer material from a URL-shaped value."""
     try:
         parsed = urlsplit(value)
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        host = parsed.hostname
+        if parsed.scheme not in {"http", "https"} or not host:
             return "[REDACTED URL]"
         port = f":{parsed.port}" if parsed.port is not None else ""
     except ValueError:
         return "[REDACTED URL]"
-    return f"{parsed.scheme}://{parsed.hostname}{port}/[REDACTED]"
+    if ":" in host:
+        host = "ipv6-redacted.invalid"
+    return f"{parsed.scheme}://{host}{port}/[REDACTED]"
 
 
 _URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
+_IPV6_TOKEN_RE = re.compile(r"(?<![\w.])[0-9a-f:.]+(?:%[\w.~%-]+)?(?![\w.])", re.IGNORECASE)
 
 
 def _redact_urls_in_text(value: str) -> str:
     """Redact path/query material from URLs embedded in diagnostics text."""
     return _URL_IN_TEXT_RE.sub(lambda match: _redact_url(match.group(0)), value)
+
+
+def _redact_ipv6_addresses(value: str) -> str:
+    """Mask full IPv6 literals, including device-local scope names."""
+    if ":" not in value:
+        return value
+
+    def redact(match: re.Match[str]) -> str:
+        token = match.group(0)
+        text = token.rstrip(".")
+        # A colon after an unbracketed address can introduce the next clause.
+        candidates = (text, text[:-1]) if text.endswith(":") else (text,)
+        for candidate in candidates:
+            address = candidate.partition("%")[0]
+            if address.count(":") < 2:
+                break
+            try:
+                IPv6Address(address)
+            except AddressValueError:
+                continue
+            return "IPv6-redacted" + token[len(candidate):]
+        return token
+
+    return _IPV6_TOKEN_RE.sub(redact, value)
 
 
 def _redact_labeled_secret(match: re.Match[str]) -> str:
@@ -185,25 +220,31 @@ def _scrub_secrets(text: str) -> str:
 
 
 def _sanitize(value: Any, *, field_name: str = "") -> Any:
-    """Recursively scrub strings before they enter the bundle."""
+    """Redact credential fields and recursively scrub other strings."""
+    lowered = _FIELD_WORD_BOUNDARY_RE.sub("_", field_name).lower().replace(" ", "_")
+    if _SENSITIVE_FIELD_RE.search(lowered):
+        if lowered == "secret_store" and value == _SECRET_STORE_SUMMARY:
+            return dict(_SECRET_STORE_SUMMARY)
+        return "[REDACTED]"
     if isinstance(value, str):
-        lowered = field_name.lower()
-        if _SENSITIVE_FIELD_RE.search(lowered):
-            return "[REDACTED]"
         value = _scrub_secrets(value)
         if lowered in {"url", "webhook_url", "endpoint_url"}:
             value = _redact_url(value)
         else:
             value = _redact_urls_in_text(value)
         value = _redact_local_paths(value)
+        value = _redact_ipv6_addresses(value)
         value = mask_ips_in_text(value)
         value = mask_macs_in_text(value)
         return value
     if isinstance(value, dict):
-        return {
-            str(k): _sanitize(v, field_name=str(k))
-            for k, v in value.items()
-        }
+        sanitized = {}
+        for key, item in value.items():
+            name = str(key)
+            # Omit unsafe names so different keys cannot collide after redaction.
+            if _sanitize(name) == name:
+                sanitized[name] = _sanitize(item, field_name=name)
+        return sanitized
     if isinstance(value, list):
         return [_sanitize(v, field_name=field_name) for v in value]
     if isinstance(value, tuple):
@@ -272,11 +313,8 @@ def build_support_bundle(
             "summary": diagnostic_summary,
             "results": [_diagnostic_result_dict(item) for item in diagnostics],
         },
-        "secret_store": {
-            "included": False,
-            "reason": "use local diagnostics for key-store health",
-        },
-        "storage": _sanitize(build_storage_status()),
+        "secret_store": dict(_SECRET_STORE_SUMMARY),
+        "storage": build_storage_status(include_paths=False),
         "privacy_inventory": {
             "include_account_data": include_account_data,
             "include_file_list": include_file_list,
@@ -332,9 +370,11 @@ def write_support_bundle(
         raise ValueError("support bundle destination must name a file")
     if path.suffix.lower() != ".json":
         path = path.with_name(path.name + ".json")
+    safe_payload = sanitize_support_value(payload)
+    if not safe_payload:
+        raise ValueError("Support bundle contains no exportable fields after redaction")
     root = path.parent
     root.mkdir(parents=True, exist_ok=True)
-    safe_payload = sanitize_support_value(payload)
     import json
     rendered = json.dumps(
         safe_payload,

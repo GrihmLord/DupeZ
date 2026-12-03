@@ -135,6 +135,8 @@ Source: "app\themes\dark.qss"; DestDir: "{app}\app\themes"; Flags: ignoreversion
 Source: "app\themes\hacker.qss"; DestDir: "{app}\app\themes"; Flags: ignoreversion
 Source: "app\themes\light.qss"; DestDir: "{app}\app\themes"; Flags: ignoreversion
 Source: "app\themes\rainbow.qss"; DestDir: "{app}\app\themes"; Flags: ignoreversion
+Source: "app\themes\step-down.svg"; DestDir: "{app}\app\themes"; Flags: ignoreversion
+Source: "app\themes\step-up.svg"; DestDir: "{app}\app\themes"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: startmenu; Comment: "Launch DupeZ"
