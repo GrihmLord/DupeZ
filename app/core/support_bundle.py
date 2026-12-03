@@ -33,6 +33,11 @@ __all__ = [
     "write_support_bundle",
 ]
 
+_SECRET_STORE_SUMMARY = {
+    "included": False,
+    "reason": "use local diagnostics for key-store health",
+}
+
 
 @dataclass(frozen=True)
 class SupportBundleResult:
@@ -92,8 +97,9 @@ _STANDALONE_SECRET_RES: tuple[re.Pattern[str], ...] = (
 )
 _SENSITIVE_FIELD_RE = re.compile(
     r"(?i)(?:^|[_-])(?:api[_-]?key|password|passwd|secret|token|bearer|"
-    r"credential|private[_-]?key|auth|authorization)(?:$|[_-])"
+    r"credentials?|private[_-]?key|auth|authorization)(?:$|[_-])"
 )
+_FIELD_WORD_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
 def _builtin_redact_local_paths(text: str) -> str:
@@ -185,11 +191,13 @@ def _scrub_secrets(text: str) -> str:
 
 
 def _sanitize(value: Any, *, field_name: str = "") -> Any:
-    """Recursively scrub strings before they enter the bundle."""
+    """Redact credential fields and recursively scrub other strings."""
+    lowered = _FIELD_WORD_BOUNDARY_RE.sub("_", field_name).lower().replace(" ", "_")
+    if _SENSITIVE_FIELD_RE.search(lowered):
+        if lowered == "secret_store" and value == _SECRET_STORE_SUMMARY:
+            return dict(_SECRET_STORE_SUMMARY)
+        return "[REDACTED]"
     if isinstance(value, str):
-        lowered = field_name.lower()
-        if _SENSITIVE_FIELD_RE.search(lowered):
-            return "[REDACTED]"
         value = _scrub_secrets(value)
         if lowered in {"url", "webhook_url", "endpoint_url"}:
             value = _redact_url(value)
@@ -272,11 +280,8 @@ def build_support_bundle(
             "summary": diagnostic_summary,
             "results": [_diagnostic_result_dict(item) for item in diagnostics],
         },
-        "secret_store": {
-            "included": False,
-            "reason": "use local diagnostics for key-store health",
-        },
-        "storage": _sanitize(build_storage_status()),
+        "secret_store": dict(_SECRET_STORE_SUMMARY),
+        "storage": build_storage_status(include_paths=False),
         "privacy_inventory": {
             "include_account_data": include_account_data,
             "include_file_list": include_file_list,

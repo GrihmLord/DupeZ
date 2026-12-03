@@ -76,6 +76,33 @@ def test_support_bundle_file_list_is_opt_in(monkeypatch, tmp_path: Path) -> None
     assert payload["privacy_inventory"]["items"][0]["rel_path"] == "audit.jsonl"
 
 
+def test_support_bundle_keeps_storage_health_without_absolute_paths(monkeypatch, tmp_path: Path) -> None:
+    from app.core import app_paths
+    from app.core.storage_status import build_storage_status
+
+    private_root = tmp_path / "private-workspace-label"
+    private_root.mkdir()
+    legacy = tmp_path / "private-install-label"
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(private_root))
+    monkeypatch.setenv("DUPEZ_FORCE_USER_DATA", "1")
+    monkeypatch.setattr(app_paths, "legacy_runtime_root", lambda: legacy)
+
+    local_status = build_storage_status()
+    assert local_status["roots"]["user_root"]["path"] == str(private_root)
+    assert local_status["runtime"]["legacy_runtime_root"] == str(legacy)
+
+    bundle = build_support_bundle(data_dir=tmp_path / "data", diagnostic_results=[])
+    storage = bundle["storage"]
+    assert storage["roots"]["user_root"]["exists"] is True
+    assert storage["runtime"]["installed"] is True
+    assert all("path" not in item for item in storage["roots"].values())
+    assert all("marker" not in item for item in storage["migration"]["markers"].values())
+    rendered = json.dumps(bundle)
+    assert "private-workspace-label" not in rendered
+    assert "private-install-label" not in rendered
+    assert bundle["privacy_inventory"]["include_file_list"] is False
+
+
 def test_write_support_bundle_creates_json_file(monkeypatch, tmp_path: Path) -> None:
     from app.core import support_bundle
 
@@ -279,6 +306,26 @@ def test_support_sanitizer_redacts_sensitive_fields_without_value_heuristics() -
 
     assert sanitized["api_key"] == "[REDACTED]"
     assert sanitized["nested"]["authorization"] == "[REDACTED]"
+
+
+def test_support_sanitizer_redacts_structured_and_numeric_credentials() -> None:
+    payload = {
+        "accessToken": 241536,
+        "APIKey": {"value": "fixture-value", "source": "environment"},
+        "credentials": [{"user": "fixture-user", "value": "fixture-record"}],
+        "record_count": 7,
+        "secret_store": {
+            "included": False,
+            "reason": "use local diagnostics for key-store health",
+        },
+    }
+    sanitized = sanitize_support_value(payload)
+    assert sanitized["accessToken"] == "[REDACTED]"
+    assert sanitized["APIKey"] == "[REDACTED]"
+    assert sanitized["credentials"] == "[REDACTED]"
+    assert sanitized["record_count"] == 7
+    assert sanitized["secret_store"] == payload["secret_store"]
+    assert sanitize_support_value(sanitized) == sanitized
 
 
 @pytest.mark.parametrize("path", (
