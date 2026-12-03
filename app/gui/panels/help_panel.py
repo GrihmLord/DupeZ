@@ -24,15 +24,15 @@ from PyQt6.QtWidgets import (
 __all__ = ["HelpPanel"]
 
 # ── Theme tokens (match dark.qss / dashboard) ─────────────────────
-_BG           = "#050810"
-_SURFACE      = "rgba(10, 15, 26, 0.55)"
-_BORDER       = "rgba(30, 41, 59, 0.45)"
-_CYAN         = "#00f0ff"
-_CYAN_DIM     = "rgba(0, 240, 255, 0.12)"
-_TEXT          = "#e2e8f0"
-_TEXT_MUTED    = "#94a3b8"
-_TEXT_DIM      = "#64748b"
-_AMBER        = "#fbbf24"
+_BG           = "#151813"
+_SURFACE      = "#1b1f19"
+_BORDER       = "#414638"
+_CYAN         = "#cbd3a0"
+_CYAN_DIM     = "rgba(203, 211, 160, 0.12)"
+_TEXT          = "#f4f1e5"
+_TEXT_MUTED    = "#bbbdaf"
+_TEXT_DIM      = "#bbbdaf"
+_AMBER        = "#f0aa87"
 _GREEN        = "#00ff88"
 _RED          = "#ff6b6b"
 _PURPLE       = "#a78bfa"
@@ -47,18 +47,18 @@ QScrollArea > QWidget > QWidget {
     background: transparent;
 }
 QScrollBar:vertical {
-    background: rgba(15, 23, 42, 0.3);
-    width: 6px;
+    background: #151813;
+    width: 8px;
     border-radius: 3px;
     margin: 2px;
 }
 QScrollBar::handle:vertical {
-    background: rgba(0, 240, 255, 0.15);
+    background: #414638;
     border-radius: 3px;
     min-height: 30px;
 }
 QScrollBar::handle:vertical:hover {
-    background: rgba(0, 240, 255, 0.3);
+    background: #cbd3a0;
 }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
     height: 0px;
@@ -69,18 +69,20 @@ _SECTION_HEADER_QSS = f"""
 QPushButton {{
     background: {_SURFACE};
     border: 1px solid {_BORDER};
-    border-radius: 8px;
+    border-radius: 4px;
     color: {_CYAN};
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     text-align: left;
     padding: 12px 16px;
 }}
 QPushButton:hover {{
-    border-color: rgba(0, 240, 255, 0.3);
-    background: rgba(10, 15, 26, 0.7);
+    border-color: {_CYAN};
+    background: #24291f;
 }}
+QPushButton:focus {{ border-color: {_CYAN}; }}
+QPushButton:pressed {{ background: {_CYAN}; color: {_BG}; }}
 """
 
 _BODY_QSS = f"""
@@ -108,10 +110,10 @@ class _CollapsibleSection(QWidget):
         layout.setSpacing(0)
 
         # Header
-        self._header = QPushButton(f"  {'▼' if start_open else '▶'}   {title}")
+        self._header = QPushButton(f"  {'▾' if start_open else '▸'}   {title}")
         self._header.setStyleSheet(_SECTION_HEADER_QSS)
         self._header.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self._header.setFixedHeight(44)
+        self._header.setMinimumHeight(44)
         self._header.setAccessibleName(f"{title} help section")
         self._header.setAccessibleDescription(
             "Expand or collapse this help section"
@@ -127,7 +129,7 @@ class _CollapsibleSection(QWidget):
 
     def _toggle(self) -> None:
         self._expanded = not self._expanded
-        arrow = "▼" if self._expanded else "▶"
+        arrow = "▾" if self._expanded else "▸"
         self._header.setText(f"  {arrow}   {self._title}")
         self._body.setVisible(self._expanded)
 
@@ -137,7 +139,10 @@ class _CollapsibleSection(QWidget):
 def _styled_body(html: str) -> QWidget:
     """Wrap HTML text in a styled QLabel inside a container."""
     container = QWidget()
-    container.setStyleSheet("background: rgba(5, 8, 16, 0.4); border-radius: 6px;")
+    container.setObjectName("help_section_body")
+    container.setStyleSheet(
+        "QWidget#help_section_body { background: #1c2019; border: 1px solid #414638; border-top: none; }"
+    )
     lay = QVBoxLayout(container)
     lay.setContentsMargins(16, 12, 16, 14)
     lbl = QLabel(html)
@@ -807,6 +812,7 @@ class HelpPanel(QWidget):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setObjectName("help_panel")
+        self.setStyleSheet(f"QWidget#help_panel {{ background: {_BG}; }}")
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -821,13 +827,13 @@ class HelpPanel(QWidget):
         inner = QWidget()
         inner_lay = QVBoxLayout(inner)
         inner_lay.setContentsMargins(24, 20, 24, 24)
-        inner_lay.setSpacing(12)
+        inner_lay.setSpacing(14)
 
         # Title header
         title = QLabel("GETTING STARTED")
         title.setStyleSheet(
-            f"color: {_CYAN}; font-size: 18px; font-weight: 800; "
-            f"letter-spacing: 3px; padding-bottom: 4px;"
+            f"color: {_TEXT}; font-size: 20px; font-weight: 700; "
+            f"letter-spacing: 1px; padding-bottom: 4px;"
         )
         inner_lay.addWidget(title)
 

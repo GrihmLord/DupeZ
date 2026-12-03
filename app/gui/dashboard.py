@@ -25,11 +25,12 @@ from PyQt6.QtCore import (
     pyqtSignal,
     pyqtSlot,
 )
-from PyQt6.QtGui import QAction, QCursor, QFont, QIcon
+from PyQt6.QtGui import QAction, QCursor, QIcon
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -37,6 +38,7 @@ from PyQt6.QtWidgets import (
     QMenuBar,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QStatusBar,
     QSystemTrayIcon,
@@ -91,105 +93,24 @@ def _find_icon() -> str:
     return next((p for p in _ICON_PATHS if os.path.exists(p)), "")
 
 
-# ── QSS constants ──────────────────────────────────────────────────
-
-_MAIN_CONTAINER_QSS: str = """
-    #main_container {
-        background-color: #050810;
-        border: 1px solid rgba(15, 26, 46, 0.6);
-        border-radius: 10px;
-    }
-"""
-
-_TITLE_BAR_QSS: str = """
-    #title_bar {
-        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-            stop:0 #040710, stop:0.5 #060a14, stop:1 #040710);
-        border-bottom: 1px solid rgba(0, 240, 255, 0.06);
-    }
-"""
-
-_MENUBAR_QSS: str = """
-    QMenuBar {
-        background-color: #060a14; color: #94a3b8;
-        border-bottom: 1px solid rgba(30, 41, 59, 0.4); padding: 2px 6px;
-        font-size: 12px; font-weight: 500;
-    }
-    QMenuBar::item { padding: 5px 12px; background: transparent; border-radius: 6px; }
-    QMenuBar::item:selected { background: rgba(0, 240, 255, 0.1); color: #e2e8f0; }
-    QMenu { background-color: #0c1220; color: #e2e8f0; border: 1px solid rgba(51,65,85,0.5);
-        border-radius: 8px; padding: 6px; }
-    QMenu::item { padding: 8px 28px 8px 16px; border-radius: 6px; margin: 1px 4px; }
-    QMenu::item:selected { background: rgba(0, 240, 255, 0.12); color: #00f0ff; }
-    QMenu::separator { height: 1px; background: rgba(30,41,59,0.5); margin: 6px 12px; }
-"""
-
-_TRAY_MENU_QSS: str = """
-    QMenu {
-        background: #0c1220; color: #e2e8f0;
-        border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 8px; padding: 6px;
-    }
-    QMenu::item { padding: 8px 28px 8px 16px; border-radius: 6px; margin: 1px 4px; }
-    QMenu::item:selected { background: rgba(0, 240, 255, 0.12); color: #00f0ff; }
-    QMenu::separator { height: 1px; background: rgba(30,41,59,0.5); margin: 6px 12px; }
-"""
-
-_NAV_BTN_QSS: str = """
-    QPushButton {
-        background: transparent; border: none; border-radius: 10px;
-        padding: 0px; margin: 0px;
-        min-width: 40px; max-width: 40px;
-        min-height: 40px; max-height: 40px;
-        font-size: 16px;
-    }
-    QPushButton:hover { background: rgba(0, 240, 255, 0.08); }
-    QPushButton:checked {
-        background: rgba(0, 240, 255, 0.12);
-        border-left: 3px solid #00f0ff;
-        border-radius: 6px;
-    }
-"""
-
-_ABOUT_DLG_QSS: str = """
-    QDialog {
-        background-color: #060913; border: 1px solid rgba(0, 240, 255, 0.3);
-        border-radius: 14px;
-    }
-    QLabel { background: transparent; color: #cbd5e1; }
-"""
-
-_CLOSE_BTN_QSS: str = (
-    "QPushButton { background: transparent; color: #475569;"
-    " border: none; font-size: 16px; font-weight: bold; border-radius: 6px; }"
-    " QPushButton:hover { color: #ff4444; background: rgba(255,68,68,0.1); }"
+# View order is shared with the existing menu and keyboard shortcuts.
+_SHELL_VIEWS = (
+    ("Clumsy Control", "Devices and connection status"),
+    ("Map", "Map availability and browser fallback"),
+    ("Accounts", "Profiles and account notes"),
+    ("Network Tools", "Connection health and diagnostics"),
+    ("Getting Started", "Setup, diagnostics, and keyboard shortcuts"),
 )
 
-_GH_BTN_QSS: str = """
-    QPushButton {
-        background: rgba(0, 240, 255, 0.06); color: #00f0ff;
-        border: 1px solid rgba(0, 240, 255, 0.35);
-        border-radius: 8px; padding: 10px 28px; font-weight: 600; font-size: 12px;
-    }
-    QPushButton:hover { background: rgba(0, 240, 255, 0.15); border-color: rgba(0,240,255,0.5); }
-"""
-
 _FALLBACK_THEME_QSS: str = """
-    QMainWindow, QWidget { background-color: #050810; color: #e2e8f0; }
+    QMainWindow, QWidget#main_container { background-color: #151813; color: #f4f1e5; }
     QPushButton {
-        background: rgba(30,41,59,0.7); color: #f1f5f9;
-        border: 1px solid rgba(51,65,85,0.6); padding: 8px 16px; border-radius: 8px;
+        background: #1b1f19; color: #f4f1e5;
+        border: 1px solid #626956; padding: 7px 12px; border-radius: 4px;
     }
-    QPushButton:hover { background: rgba(51,65,85,0.7); }
-"""
-
-_WND_BTN_QSS_TEMPLATE: str = """
-    QPushButton {{
-        background: transparent; color: {color}; border: none;
-        font-size: {size}; font-weight: bold; padding: 0;
-        min-width: 36px; max-width: 36px; min-height: 36px; max-height: 36px;
-        border-radius: 8px;
-    }}
-    QPushButton:hover {{ background: {hover_bg}; }}
+    QPushButton:hover { background: #2b3025; }
+    QPushButton:focus, QPushButton:checked { border-color: #cbd3a0; }
+    QLabel { color: #f4f1e5; }
 """
 
 # ── Cursor map for frameless resize ────────────────────────────────
@@ -293,7 +214,9 @@ class DupeZDashboard(QMainWindow):
         screen = self.screen().availableGeometry()
         w, h = int(screen.width() * 0.85), int(screen.height() * 0.85)
         self.setGeometry(
-            (screen.width() - w) // 2, (screen.height() - h) // 2, w, h,
+            screen.x() + (screen.width() - w) // 2,
+            screen.y() + (screen.height() - h) // 2,
+            w, h,
         )
         self.setMinimumSize(900, 600)
         self._apply_theme()
@@ -301,7 +224,6 @@ class DupeZDashboard(QMainWindow):
         # Central widget
         central = QWidget()
         central.setObjectName("main_container")
-        central.setStyleSheet(_MAIN_CONTAINER_QSS)
         self.setCentralWidget(central)
 
         main_layout = QVBoxLayout(central)
@@ -310,7 +232,6 @@ class DupeZDashboard(QMainWindow):
 
         self._build_title_bar(main_layout)
         self._build_menubar(main_layout)
-        self._build_header(main_layout)
         self._build_content_area(main_layout)
 
         self.switch_view(0)
@@ -319,92 +240,85 @@ class DupeZDashboard(QMainWindow):
         """Custom frameless title bar with min/max/close buttons."""
         self.title_bar = QWidget()
         self.title_bar.setObjectName("title_bar")
-        self.title_bar.setFixedHeight(36)
-        self.title_bar.setStyleSheet(_TITLE_BAR_QSS)
+        self.title_bar.setFixedHeight(44)
 
         tb = QHBoxLayout(self.title_bar)
-        tb.setContentsMargins(12, 0, 8, 0)
-        tb.setSpacing(8)
+        tb.setContentsMargins(16, 0, 8, 0)
+        tb.setSpacing(6)
+
+        brand = QLabel("DupeZ")
+        brand.setObjectName("shell_brand")
+        tb.addWidget(brand)
+        version = QLabel(f"v{CURRENT_VERSION}")
+        version.setObjectName("shell_version")
+        tb.addWidget(version)
 
         if _get_is_admin():
-            admin_tag = QLabel("ADMIN")
-            admin_tag.setStyleSheet(
-                "color: #fbbf24; font-size: 10px; font-weight: bold; background: transparent;"
-            )
+            admin_tag = QLabel("Administrator")
+            admin_tag.setObjectName("shell_admin")
             tb.addWidget(admin_tag)
-
-        title_label = QLabel(f"DupeZ v{CURRENT_VERSION}")
-        title_label.setStyleSheet(
-            "color: #475569; font-size: 11px; font-weight: 600;"
-            " letter-spacing: 1.5px; background: transparent;"
-        )
-        tb.addWidget(title_label)
         tb.addStretch()
 
-        # Window control buttons
-        wnd_btn_base = "rgba(255,255,255,0.08)"
-        for attr, char, hover_bg, handler in [
-            ("btn_minimize", "\u2014", wnd_btn_base, self.showMinimized),
-            ("btn_maximize", "\u25a1", wnd_btn_base, self._toggle_maximize),
-            ("btn_close", "\u2715", "rgba(255,50,50,0.6)", self.close),
-        ]:
+        for attr, char, label, handler in (
+            ("btn_minimize", "−", "Minimize window", self.showMinimized),
+            ("btn_maximize", "□", "Maximize window", self._toggle_maximize),
+            ("btn_close", "×", "Close window", self.close),
+        ):
             btn = QPushButton(char)
-            btn.setStyleSheet(
-                _WND_BTN_QSS_TEMPLATE.format(
-                    color="#64748b", size="14px", hover_bg=hover_bg,
-                ),
-            )
+            btn.setProperty("uiRole", "windowClose" if attr == "btn_close" else "window")
+            btn.setFixedSize(36, 34)
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             btn.clicked.connect(handler)
-            btn.setAccessibleName(attr.removeprefix("btn_").capitalize())
+            btn.setAccessibleName(label)
+            btn.setToolTip(label)
             setattr(self, attr, btn)
+            tb.addWidget(btn)
 
-        tb.addWidget(self.btn_minimize)
-        tb.addWidget(self.btn_maximize)
-        tb.addWidget(self.btn_close)
         parent_layout.addWidget(self.title_bar)
 
     def _build_menubar(self, parent_layout: QVBoxLayout) -> None:
         """Embedded custom menu bar (below title bar, not native)."""
         self._custom_menubar = QMenuBar()
-        self._custom_menubar.setStyleSheet(_MENUBAR_QSS)
         parent_layout.addWidget(self._custom_menubar)
 
     def _build_header(self, parent_layout: QVBoxLayout) -> None:
-        """Logo + status indicator + CPU/RAM gauges."""
+        """Show the current view, session state, and local resource usage."""
         header = QWidget()
         header.setObjectName("header_bar")
-        header.setFixedHeight(52)
         hl = QHBoxLayout(header)
-        hl.setContentsMargins(18, 6, 18, 6)
+        hl.setContentsMargins(16, 10, 16, 10)
+        hl.setSpacing(12)
 
-        logo = QLabel("DUPEZ")
-        logo.setStyleSheet(
-            "font-size: 18px; font-weight: 800; color: #00f0ff;"
-            " letter-spacing: 3px; background: transparent;"
-        )
-        hl.addWidget(logo)
+        heading = QVBoxLayout()
+        heading.setSpacing(4)
+        self._section_title = QLabel()
+        self._section_title.setObjectName("shell_section")
+        self._section_caption = QLabel()
+        self._section_caption.setObjectName("shell_caption")
+        heading.addWidget(self._section_title)
+        heading.addWidget(self._section_caption)
+        hl.addLayout(heading, 1)
 
-        self.status_indicator = QLabel("\u25cf  CONNECTED")
-        self.status_indicator.setAccessibleName("Application connection status")
-        self.status_indicator.setStyleSheet(
-            "color: #00ff88; font-weight: 700; font-size: 11px;"
-            " letter-spacing: 0.5px; background: transparent;"
-        )
-        hl.addWidget(self.status_indicator)
-        hl.addStretch()
+        dry_run = is_safety_dry_run(self.controller)
+        self.status_indicator = QLabel("Dry run" if dry_run else "Ready")
+        self.status_indicator.setObjectName("shell_state")
+        self.status_indicator.setProperty("uiState", "safe" if dry_run else "ready")
+        self.status_indicator.setAccessibleName("Application safety status")
+        self.status_indicator.setToolTip("Safety dry-run is active." if dry_run else "The workspace has started.")
 
-        sys_qss = (
-            "color: #64748b; font-size: 11px; font-family: 'Cascadia Code', 'Consolas', monospace;"
-            " background: transparent;"
-        )
-        self.cpu_label = QLabel("CPU: 0%")
-        self.cpu_label.setStyleSheet(sys_qss)
-        self.ram_label = QLabel("RAM: 0%")
-        self.ram_label.setStyleSheet(sys_qss)
-        hl.addWidget(self.cpu_label)
-        hl.addSpacing(16)
-        hl.addWidget(self.ram_label)
+        resource_status = QVBoxLayout()
+        resource_status.setSpacing(5)
+        resource_status.addWidget(self.status_indicator, 0, Qt.AlignmentFlag.AlignRight)
+        metrics = QHBoxLayout()
+        metrics.setSpacing(10)
+        metrics.addStretch()
+        self.cpu_label = QLabel("CPU: —")
+        self.ram_label = QLabel("RAM: —")
+        for metric in (self.cpu_label, self.ram_label):
+            metric.setObjectName("shell_metric")
+            metrics.addWidget(metric)
+        resource_status.addLayout(metrics)
+        hl.addLayout(resource_status)
 
         parent_layout.addWidget(header)
 
@@ -418,11 +332,10 @@ class DupeZDashboard(QMainWindow):
         health = self.controller.get_startup_health()
         if not health.get("recovery_blocked"):
             return
-        self.status_indicator.setText("●  SAFE MODE — NETWORK DISABLED")
-        self.status_indicator.setStyleSheet(
-            "color: #fbbf24; font-weight: 700; font-size: 11px;"
-            " letter-spacing: 0.5px; background: transparent;"
-        )
+        self.status_indicator.setText("SAFE MODE · Network disabled")
+        self.status_indicator.setProperty("uiState", "safe")
+        self.status_indicator.style().unpolish(self.status_indicator)
+        self.status_indicator.style().polish(self.status_indicator)
         self.status_indicator.setToolTip(str(health.get("message", "")))
 
     def _build_content_area(self, parent_layout: QVBoxLayout) -> None:
@@ -432,39 +345,48 @@ class DupeZDashboard(QMainWindow):
         cl.setSpacing(0)
         cl.setContentsMargins(0, 0, 0, 0)
 
-        # Sidebar rail
         self.sidebar_rail = QWidget()
         self.sidebar_rail.setObjectName("sidebar_rail")
-        self.sidebar_rail.setFixedWidth(58)
+        self.sidebar_rail.setFixedWidth(166)
         sl = QVBoxLayout(self.sidebar_rail)
-        sl.setContentsMargins(0, 12, 0, 12)
-        sl.setSpacing(6)
+        sl.setContentsMargins(10, 12, 10, 12)
+        sl.setSpacing(8)
 
-        self.btn_clumsy = self._nav_btn("\U0001f3af", "Clumsy Control")
-        self.btn_map = self._nav_btn("\U0001f5fa\ufe0f", "iZurvive Map")
-        self.btn_accounts = self._nav_btn("\U0001f464", "Account Tracker")
-        self.btn_nettools = self._nav_btn("\U0001f4e1", "Network Tools")
-        self.btn_help = self._nav_btn("\U0001f680", "Getting Started")
+        sidebar_title = QLabel("WORKSPACE")
+        sidebar_title.setObjectName("shell_eyebrow")
+        sl.addWidget(sidebar_title)
 
-        self.nav_buttons: List[QPushButton] = [
-            self.btn_clumsy, self.btn_map, self.btn_accounts, self.btn_nettools,
-            self.btn_help,
-        ]
-        # Add main nav buttons
-        for idx, btn in enumerate(self.nav_buttons[:-1]):
+        navigation_scroll = QScrollArea()
+        navigation_scroll.setObjectName("shell_navigation_scroll")
+        navigation_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        navigation_scroll.setWidgetResizable(True)
+        navigation_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        navigation_scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        navigation = QWidget()
+        navigation.setObjectName("shell_navigation")
+        nav_layout = QVBoxLayout(navigation)
+        nav_layout.setContentsMargins(0, 0, 0, 0)
+        nav_layout.setSpacing(4)
+        navigation_scroll.setWidget(navigation)
+        sl.addWidget(navigation_scroll, 1)
+
+        self.nav_buttons = [self._nav_btn(title) for title, _caption in _SHELL_VIEWS]
+        (self.btn_clumsy, self.btn_map, self.btn_accounts,
+         self.btn_nettools, self.btn_help) = self.nav_buttons
+        for idx, btn in enumerate(self.nav_buttons):
             btn.clicked.connect(lambda _checked, i=idx: self.switch_view(i))
-            sl.addWidget(btn, 0, Qt.AlignmentFlag.AlignHCenter)
-
-        sl.addStretch()
-
-        # Help button pinned to bottom of sidebar
-        help_idx = len(self.nav_buttons) - 1
-        self.btn_help.clicked.connect(lambda _checked, i=help_idx: self.switch_view(i))
-        sl.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignHCenter)
+            if btn is not self.btn_help:
+                nav_layout.addWidget(btn)
+        sl.addWidget(self.btn_help)
 
         cl.addWidget(self.sidebar_rail)
 
-        # Stacked views
+        workspace = QWidget()
+        workspace.setObjectName("workspace_content")
+        workspace_layout = QVBoxLayout(workspace)
+        workspace_layout.setContentsMargins(12, 12, 12, 0)
+        workspace_layout.setSpacing(8)
+        self._build_header(workspace_layout)
         self.view_stack = QStackedWidget()
         self.clumsy_view = ClumsyControlView(controller=self.controller)
         # Adopt the splash-prewarmed map widget if main.py built one.
@@ -499,25 +421,25 @@ class DupeZDashboard(QMainWindow):
             self.view_stack.addWidget(view)
 
         # Plugin panels (extends sidebar + view stack)
-        self._load_plugin_panels(sl)
+        self._load_plugin_panels(nav_layout)
+        nav_layout.addStretch()
 
-        cl.addWidget(self.view_stack, 1)
+        workspace_layout.addWidget(self.view_stack, 1)
+        cl.addWidget(workspace, 1)
         parent_layout.addWidget(content, 1)
 
     @staticmethod
-    def _nav_btn(icon: str, tooltip: str) -> QPushButton:
-        """Create a sidebar navigation button."""
-        btn = QPushButton(icon)
-        btn.setToolTip(tooltip)
-        btn.setAccessibleName(tooltip)
-        btn.setAccessibleDescription(f"Open the {tooltip} view")
+    def _nav_btn(label: str) -> QPushButton:
+        """Create a labelled keyboard-accessible navigation button."""
+        btn = QPushButton(label)
+        btn.setToolTip(label)
+        btn.setAccessibleName(label)
         btn.setCheckable(True)
-        btn.setFixedSize(40, 40)
+        btn.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        btn.setMinimumHeight(36)
         btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        btn.setFont(QFont("Segoe UI Emoji", 16))
-        btn.setObjectName("nav_btn")
-        btn.setProperty("class", "nav-button")
-        btn.setStyleSheet(_NAV_BTN_QSS)
+        btn.setObjectName("shell_nav")
+        btn.setProperty("uiRole", "nav")
         return btn
 
     # ── View switching ──────────────────────────────────────────────
@@ -525,8 +447,16 @@ class DupeZDashboard(QMainWindow):
     def switch_view(self, index: int) -> None:
         """Activate the view at *index* and update sidebar selection."""
         self.view_stack.setCurrentIndex(index)
+        current = self.view_stack.currentIndex()
         for i, btn in enumerate(self.nav_buttons):
-            btn.setChecked(i == index)
+            btn.setChecked(i == current)
+        if hasattr(self, "_section_title") and 0 <= current < len(self.nav_buttons):
+            if current < len(_SHELL_VIEWS):
+                title, caption = _SHELL_VIEWS[current]
+            else:
+                title, caption = self.nav_buttons[current].accessibleName(), "Extension"
+            self._section_title.setText(title)
+            self._section_caption.setText(caption)
         self._refresh_map_status()
         if index == 1:
             status = str(
@@ -569,9 +499,8 @@ class DupeZDashboard(QMainWindow):
             if not ui_plugins:
                 return
 
-            separator = QLabel("\u2500" * 4)
-            separator.setStyleSheet("color: #1e293b; font-size: 8px;")
-            separator.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            separator = QLabel("EXTENSIONS")
+            separator.setObjectName("shell_eyebrow")
             sidebar_layout.addWidget(separator)
 
             for loaded in ui_plugins:
@@ -583,15 +512,14 @@ class DupeZDashboard(QMainWindow):
                     view_idx = self.view_stack.count()
                     self.view_stack.addWidget(widget)
 
-                    btn = self._nav_btn(
-                        info.get("icon", "\U0001f50c"),
-                        info.get("tooltip", loaded.name),
-                    )
+                    btn = self._nav_btn(str(info.get("name") or info.get("tooltip") or loaded.name))
+                    if info.get("tooltip"):
+                        btn.setToolTip(str(info["tooltip"]))
                     btn.clicked.connect(
                         lambda _checked, i=view_idx: self.switch_view(i),
                     )
                     self.nav_buttons.append(btn)
-                    sidebar_layout.addWidget(btn, 0, Qt.AlignmentFlag.AlignHCenter)
+                    sidebar_layout.addWidget(btn)
                     log_info(f"Plugin UI panel loaded: {loaded.name}")
                 except Exception as exc:
                     log_error(f"Failed to load plugin UI panel '{loaded.name}': {exc}")
@@ -624,8 +552,7 @@ class DupeZDashboard(QMainWindow):
         self.tray_icon.setIcon(QIcon(icon_path) if icon_path else self.windowIcon())
         self.tray_icon.setToolTip("DupeZ \u2014 No active disruptions")
 
-        tray_menu = QMenu()
-        tray_menu.setStyleSheet(_TRAY_MENU_QSS)
+        tray_menu = QMenu(self)
 
         self.tray_action_show = QAction("Show DupeZ", self)
         self.tray_action_show.triggered.connect(self._tray_show_window)
@@ -837,36 +764,16 @@ class DupeZDashboard(QMainWindow):
     # ── Theme ───────────────────────────────────────────────────────
 
     def _apply_theme(self, theme_name: str = "dark") -> None:
-        """Load a theme by name, falling back to embedded QSS.
-
-        After applying the app-level stylesheet, re-applies the
-        sidebar nav button inline QSS so that broad ``QPushButton``
-        rules in theme files don't override the nav button layout.
-        """
+        """Apply the shared theme to the entire workspace."""
         try:
             from app.themes.theme_manager import get_theme_manager
-            tm = get_theme_manager()
-            if tm.apply_theme(theme_name):
-                self._reapply_nav_styles()
+            if get_theme_manager().apply_theme(theme_name):
+                if self.styleSheet():
+                    self.setStyleSheet("")
                 return
         except Exception:
             pass
-        try:
-            with open("app/themes/dark.qss", "r", encoding="utf-8") as fh:
-                self.setStyleSheet(fh.read())
-        except Exception:
-            self.setStyleSheet(_FALLBACK_THEME_QSS)
-        self._reapply_nav_styles()
-
-    def _reapply_nav_styles(self) -> None:
-        """Re-apply inline QSS to sidebar nav buttons after a theme change.
-
-        This ensures that app-level QPushButton rules don't override
-        the fixed 40×40 transparent nav button styling.
-        """
-        if hasattr(self, "nav_buttons"):
-            for btn in self.nav_buttons:
-                btn.setStyleSheet(_NAV_BTN_QSS)
+        self.setStyleSheet(_FALLBACK_THEME_QSS)
 
     # ── Menu bar ────────────────────────────────────────────────────
 
@@ -973,6 +880,7 @@ class DupeZDashboard(QMainWindow):
     def _setup_status_bar(self) -> None:
         """Create the bottom status bar with counts and actual map readiness."""
         self.status_bar = QStatusBar()
+        self.status_bar.setSizeGripEnabled(False)
         self.setStatusBar(self.status_bar)
         self.device_status_label = QLabel("Devices: 0")
         self.disruption_status_label = QLabel("Disruptions: 0")
@@ -995,7 +903,7 @@ class DupeZDashboard(QMainWindow):
             return  # Map signals can arrive before the status bar is created.
         view = getattr(self, "map_view", None)
         status = getattr(view, "webengine_status", "unavailable")
-        color = "#94a3b8"
+        state = "neutral"
         if status == "unavailable" and getattr(view, "manual_url_ready", False) is True:
             text, tooltip = "Manual URL", "Open the approved map URL manually in your browser."
         elif status == "ready" and getattr(view, "webengine_ready", False) is True:
@@ -1004,18 +912,21 @@ class DupeZDashboard(QMainWindow):
             tooltip = "Embedded map ready."
             if text in {"GPU", "CPU"}:
                 tooltip += f" Configured renderer: {text}."
-            color = "#00ff88"
+            state = "ready"
         elif status in {"deferred", "initializing", "loading"}:
             text = {"deferred": "Not loaded", "initializing": "Starting", "loading": "Loading"}[status]
             tooltip = "Embedded map navigation is not ready."
         else:
             text = {"failed": "Failed", "crashed": "Crashed"}.get(status, "Unavailable")
             tooltip = "Embedded map unavailable. Open the Map view for details."
-            color = "#fbbf24"
+            state = "warning"
         label.setText(f"  Map: {text}")
         label.setToolTip(tooltip)
         label.setAccessibleDescription(tooltip)
-        label.setStyleSheet(f"color: {color}; font-size: 10px; font-weight: 600;")
+        if label.property("uiState") != state:
+            label.setProperty("uiState", state)
+            label.style().unpolish(label)
+            label.style().polish(label)
 
     def _update_status_bar(self) -> None:
         """Request the shared status-bar/tray snapshot off the Qt thread."""
@@ -1076,11 +987,12 @@ class DupeZDashboard(QMainWindow):
         )
         count = len(self._disrupted_devices_snapshot)
         self.disruption_status_label.setText(f"Disruptions: {count}")
-        self.disruption_status_label.setStyleSheet(
-            "color: #ff4444; font-weight: bold;"
-            if count
-            else "color: #94a3b8;"
-        )
+        status = self.disruption_status_label
+        state = "danger" if count else "neutral"
+        if status.property("uiState") != state:
+            status.setProperty("uiState", state)
+            status.style().unpolish(status)
+            status.style().polish(status)
         self._update_tray_tooltip()
 
     @pyqtSlot(int, str)
@@ -1109,14 +1021,6 @@ class DupeZDashboard(QMainWindow):
                         f"Scan complete \u2014 {len(devs)} devices", 3000,
                     ),
                 )
-            # Re-apply nav button styles whenever the global theme changes
-            try:
-                from app.themes.theme_manager import get_theme_manager
-                get_theme_manager().theme_changed.connect(
-                    lambda _name: self._reapply_nav_styles()
-                )
-            except Exception:
-                pass
         except Exception as exc:
             log_error(f"Signal connection error: {exc}")
 
@@ -2065,13 +1969,12 @@ class DupeZDashboard(QMainWindow):
         """Display the About dialog with credits and support info."""
         dlg = QDialog(self)
         dlg.setWindowTitle("About DupeZ")
-        dlg.setFixedSize(480, 560)
-        dlg.setWindowFlags(dlg.windowFlags() | Qt.WindowType.FramelessWindowHint)
-        dlg.setStyleSheet(_ABOUT_DLG_QSS)
+        dlg.setMinimumWidth(390)
+        dlg.resize(470, 490)
 
         layout = QVBoxLayout(dlg)
         layout.setSpacing(8)
-        layout.setContentsMargins(30, 20, 30, 20)
+        layout.setContentsMargins(22, 16, 22, 20)
 
         self._about_build_header(layout, dlg)
         self._about_build_info_block(layout)
@@ -2084,28 +1987,20 @@ class DupeZDashboard(QMainWindow):
         btn_row = QHBoxLayout()
         btn_row.setSpacing(12)
 
-        gh_btn = QPushButton("\u2728  View on GitHub")
+        gh_btn = QPushButton("View on GitHub")
         gh_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        gh_btn.setStyleSheet(_GH_BTN_QSS)
         gh_btn.clicked.connect(
             lambda: webbrowser.open("https://github.com/GrihmLord/DupeZ"),
         )
 
         done_btn = QPushButton("Close")
         done_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        done_btn.setStyleSheet(
-            "QPushButton { background: rgba(255,255,255,0.06); color: #94a3b8;"
-            " border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;"
-            " padding: 10px 28px; font-weight: 600; font-size: 12px; }"
-            " QPushButton:hover { background: rgba(255,255,255,0.12);"
-            " color: #e2e8f0; }"
-        )
+        done_btn.setProperty("role", "primary")
         done_btn.clicked.connect(dlg.close)
 
         btn_row.addStretch()
         btn_row.addWidget(gh_btn)
         btn_row.addWidget(done_btn)
-        btn_row.addStretch()
         layout.addLayout(btn_row)
 
         dlg.exec()
@@ -2123,38 +2018,27 @@ class DupeZDashboard(QMainWindow):
         close_btn.setToolTip("Close")
         close_btn.setFixedSize(28, 28)
         close_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        close_btn.setStyleSheet(_CLOSE_BTN_QSS)
+        close_btn.setProperty("uiRole", "windowClose")
         close_btn.clicked.connect(dialog.reject)
         close_row.addWidget(close_btn)
         layout.addLayout(close_row)
 
         # ── Title ──
-        title = QLabel("DUPEZ")
+        title = QLabel("DupeZ")
+        title.setObjectName("shell_section")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet(
-            "color: #00d9ff; font-size: 32px; font-weight: 900;"
-            " letter-spacing: 6px;"
-        )
         layout.addWidget(title)
 
         # ── Version pill ──
         version = QLabel(f"v{CURRENT_VERSION}")
+        version.setObjectName("shell_version")
         version.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        version.setStyleSheet(
-            "color: #00d9ff; font-size: 11px; font-weight: 700;"
-            " letter-spacing: 2px;"
-        )
         layout.addWidget(version)
 
         layout.addSpacing(6)
 
-        # ── Gradient separator ──
-        sep = QLabel()
-        sep.setFixedHeight(1)
-        sep.setStyleSheet(
-            "background: qlineargradient(x1:0, x2:1,"
-            " stop:0 transparent, stop:0.5 #00d9ff, stop:1 transparent);"
-        )
+        sep = QFrame()
+        sep.setFrameShape(QFrame.Shape.HLine)
         layout.addWidget(sep)
         layout.addSpacing(8)
 
@@ -2165,12 +2049,9 @@ class DupeZDashboard(QMainWindow):
         )
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #94a3b8; font-size: 12px; line-height: 1.5;")
+        desc.setObjectName("shell_caption")
         layout.addWidget(desc)
         layout.addSpacing(10)
-
-        # Wire close button to parent dialog
-        close_btn.clicked.connect(layout.parentWidget().close)
 
     @staticmethod
     def _about_build_info_block(layout: QVBoxLayout) -> None:
@@ -2184,8 +2065,6 @@ class DupeZDashboard(QMainWindow):
             else "In-process (single elevated)"
         )
 
-        lbl_qss = "color: #475569; font-size: 10px; font-weight: 700; letter-spacing: 1px;"
-        val_qss = "color: #e2e8f0; font-size: 11px; font-weight: 600;"
         for label_text, value_text in [
             ("ENGINE", "WinDivert + Clumsy core"),
             ("ARCH", arch_label),
@@ -2194,10 +2073,10 @@ class DupeZDashboard(QMainWindow):
         ]:
             row = QHBoxLayout()
             lbl = QLabel(label_text)
-            lbl.setStyleSheet(lbl_qss)
+            lbl.setObjectName("shell_eyebrow")
             lbl.setFixedWidth(90)
             val = QLabel(value_text)
-            val.setStyleSheet(val_qss)
+            val.setWordWrap(True)
             row.addWidget(lbl)
             row.addWidget(val)
             row.addStretch()
@@ -2206,68 +2085,53 @@ class DupeZDashboard(QMainWindow):
     @staticmethod
     def _about_build_credits(layout: QVBoxLayout) -> None:
         """Credits section."""
-        _sec_qss = "color: #00d9ff; font-size: 10px; font-weight: 700; letter-spacing: 2px;"
-        _sep_qss = "background: rgba(0, 217, 255, 0.15);"
-        _body_qss = "font-size: 12px; line-height: 1.6;"
-
         layout.addSpacing(10)
-        sep = QLabel()
-        sep.setFixedHeight(1)
-        sep.setStyleSheet(_sep_qss)
+        sep = QFrame()
+        sep.setFrameShape(QFrame.Shape.HLine)
         layout.addWidget(sep)
-        layout.addSpacing(8)
 
         credits_title = QLabel("CREDITS")
-        credits_title.setStyleSheet(_sec_qss)
+        credits_title.setObjectName("shell_eyebrow")
         layout.addWidget(credits_title)
 
         credits_text = QLabel(
-            '<span style="color:#e2e8f0;">Created by</span> '
+            "Created by "
             '<a href="https://github.com/GrihmLord" '
-            'style="color:#00d9ff; text-decoration:none; font-weight:bold;">'
+            'style="color:#cbd3a0;">'
             "GrihmLord</a>"
             "<br>"
-            '<span style="color:#64748b; font-size:11px;">'
-            "Built on the work of:</span><br>"
+            "Built on the work of:<br>"
             '<a href="https://github.com/jagt/clumsy" '
-            'style="color:#00d9ff; text-decoration:none;">Clumsy</a>'
-            ' <span style="color:#475569;">\u2014 jagt (Chen Tao)</span>'
+            'style="color:#cbd3a0;">Clumsy</a>'
+            " \u2014 jagt (Chen Tao)"
             " &nbsp;\u00b7&nbsp; "
             '<a href="https://github.com/kalirenegade-dev/clumsy" '
-            'style="color:#00d9ff; text-decoration:none;">Keybind Edition</a>'
-            ' <span style="color:#475569;">\u2014 Kalirenegade</span>'
+            'style="color:#cbd3a0;">Keybind Edition</a>'
+            " \u2014 Kalirenegade"
         )
+        credits_text.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         credits_text.setOpenExternalLinks(True)
         credits_text.setWordWrap(True)
-        credits_text.setStyleSheet(_body_qss)
         layout.addWidget(credits_text)
 
     @staticmethod
     def _about_build_support(layout: QVBoxLayout) -> None:
         """Support / donation section."""
-        _sec_qss = "color: #00d9ff; font-size: 10px; font-weight: 700; letter-spacing: 2px;"
-        _sep_qss = "background: rgba(0, 217, 255, 0.15);"
-        _body_qss = "font-size: 12px; line-height: 1.6;"
-
         layout.addSpacing(10)
-        sep = QLabel()
-        sep.setFixedHeight(1)
-        sep.setStyleSheet(_sep_qss)
+        sep = QFrame()
+        sep.setFrameShape(QFrame.Shape.HLine)
         layout.addWidget(sep)
-        layout.addSpacing(8)
 
         support_title = QLabel("SUPPORT")
-        support_title.setStyleSheet(_sec_qss)
+        support_title.setObjectName("shell_eyebrow")
         layout.addWidget(support_title)
 
         support_text = QLabel(
-            '<span style="color:#94a3b8;">DupeZ is free and open-source.</span><br>'
-            '<span style="color:#94a3b8;">If it saves you time, consider tipping:</span><br>'
-            '<span style="color:#00ff88; font-size:14px; font-weight:bold;">'
-            "CashApp: $YngTycoon</span>"
+            "DupeZ is free and open-source.\n"
+            "If it saves you time, consider tipping:\n"
+            "CashApp: $YngTycoon"
         )
         support_text.setWordWrap(True)
-        support_text.setStyleSheet(_body_qss)
         layout.addWidget(support_text)
 
     # ── Frameless window: drag & resize ─────────────────────────────
@@ -2276,10 +2140,16 @@ class DupeZDashboard(QMainWindow):
         """Toggle between maximised and normal window state."""
         if self.isMaximized():
             self.showNormal()
-            self.btn_maximize.setText("\u25a1")
         else:
             self.showMaximized()
-            self.btn_maximize.setText("\u25a3")
+        self._sync_maximize_button()
+
+    def _sync_maximize_button(self) -> None:
+        maximized = self.isMaximized()
+        label = "Restore window" if maximized else "Maximize window"
+        self.btn_maximize.setText("▣" if maximized else "□")
+        self.btn_maximize.setAccessibleName(label)
+        self.btn_maximize.setToolTip(label)
 
     @staticmethod
     def _detect_resize_edge(pos: QPoint, rect_width: int, rect_height: int) -> Optional[str]:
@@ -2366,7 +2236,7 @@ class DupeZDashboard(QMainWindow):
         """Drag the window (un-maximise on first move if maximised)."""
         if self.isMaximized():
             self.showNormal()
-            self.btn_maximize.setText("\u25a1")
+            self._sync_maximize_button()
             self._drag_pos = QPoint(self.width() // 2, 18)
         self.move(event.globalPosition().toPoint() - self._drag_pos)
 

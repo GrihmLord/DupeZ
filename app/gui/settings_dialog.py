@@ -16,340 +16,29 @@ from app.core.state import AppSettings
 
 __all__ = ["SETTINGS_STYLE", "SettingsDialog"]
 
-# Inline stylesheet — applied directly to the dialog so it always matches
-# the DupeZ cyber‑HUD look regardless of the active app theme.
+# Keep colors in the active application theme; these rules only shape the dialog.
 SETTINGS_STYLE = """
-SettingsDialog {
-    background-color: #050810;
-    color: #e2e8f0;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    font-size: 13px;
-}
-
-/* --- Tabs --- */
-QTabWidget::pane {
-    border: 1px solid rgba(30, 41, 59, 0.4);
-    background-color: transparent;
-    border-radius: 10px;
-}
-QTabBar::tab {
-    background-color: transparent;
-    color: #64748b;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: 10px 20px;
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.3px;
-}
-QTabBar::tab:hover {
-    color: #94a3b8;
-    border-bottom: 2px solid rgba(0, 240, 255, 0.2);
-}
-QTabBar::tab:selected {
-    color: #00f0ff;
-    border-bottom: 2px solid #00f0ff;
-}
-
-/* --- Glass Cards (GroupBox) --- */
-QGroupBox {
-    background-color: rgba(10, 15, 26, 0.55);
-    border: 1px solid rgba(30, 41, 59, 0.45);
-    border-radius: 10px;
-    margin-top: 22px;
-    padding: 24px 14px 14px 14px;
-    font-weight: 700;
-    color: #00f0ff;
-}
-QGroupBox::title {
-    subcontrol-origin: margin;
-    subcontrol-position: top left;
-    left: 14px;
-    top: 4px;
-    padding: 0 8px;
-    color: #00f0ff;
-    font-size: 11px;
-    letter-spacing: 1px;
-    background-color: rgba(10, 15, 26, 0.9);
-    border-radius: 4px;
-}
-
-/* --- Labels --- */
-QLabel {
-    color: #cbd5e1;
-    background: transparent;
-}
-QLabel#dialog_title {
-    color: #00f0ff;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-QLabel#dialog_subtitle {
-    color: #64748b;
-    font-size: 11px;
-}
-QLabel#theme_info {
-    color: #64748b;
-    font-style: italic;
-    font-size: 11px;
-    padding: 4px 0;
-}
-QLabel#speed_value {
-    color: #00f0ff;
-    font-weight: 700;
-    font-family: 'Cascadia Code', 'Consolas', monospace;
-    min-width: 32px;
-}
-
-/* --- Inputs --- */
-QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
-    background-color: rgba(15, 23, 42, 0.6);
-    color: #f1f5f9;
-    border: 1px solid rgba(51, 65, 85, 0.5);
-    border-radius: 8px;
-    padding: 6px 12px;
-    min-height: 20px;
-    font-size: 12px;
-}
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border: 1px solid rgba(0, 240, 255, 0.6);
-}
-QSpinBox::up-button, QSpinBox::down-button,
-QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
-    background-color: rgba(30, 41, 59, 0.5);
-    border: none;
-    border-left: 1px solid rgba(51, 65, 85, 0.4);
-    width: 20px;
-}
-QSpinBox::up-button:hover, QSpinBox::down-button:hover,
-QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover {
-    background-color: rgba(51, 65, 85, 0.6);
-}
-QSpinBox::up-button { border-top-right-radius: 8px; }
-QSpinBox::down-button { border-bottom-right-radius: 8px; }
-QDoubleSpinBox::up-button { border-top-right-radius: 8px; }
-QDoubleSpinBox::down-button { border-bottom-right-radius: 8px; }
-QComboBox::drop-down {
-    border: none;
-    width: 28px;
-}
-QComboBox::down-arrow {
-    image: none;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid #64748b;
-}
-QComboBox QAbstractItemView {
-    background-color: #0c1220;
-    color: #e2e8f0;
-    border: 1px solid rgba(51, 65, 85, 0.5);
-    border-radius: 8px;
-    selection-background-color: rgba(0, 240, 255, 0.15);
-    selection-color: #00f0ff;
-    outline: 0;
-    padding: 4px;
-}
-
-/* --- Checkboxes --- */
-QCheckBox {
-    spacing: 8px;
-    color: #cbd5e1;
-    font-weight: 600;
-}
-QCheckBox::indicator {
-    width: 18px;
-    height: 18px;
-    background-color: rgba(15, 23, 42, 0.6);
-    border: 1px solid rgba(51, 65, 85, 0.5);
-    border-radius: 5px;
-}
-QCheckBox::indicator:checked {
-    background-color: #00f0ff;
-    border: 1px solid #00f0ff;
-}
-QCheckBox::indicator:unchecked:hover {
-    border: 1px solid rgba(0, 240, 255, 0.4);
-}
-
-/* --- Sliders --- */
-QSlider::groove:horizontal {
-    background-color: rgba(15, 23, 42, 0.6);
-    border: 1px solid rgba(51, 65, 85, 0.4);
-    height: 6px;
-    border-radius: 3px;
-}
-QSlider::handle:horizontal {
-    background-color: #00f0ff;
-    border: none;
-    width: 16px;
-    margin: -5px 0;
-    border-radius: 8px;
-}
-QSlider::handle:horizontal:hover {
-    background-color: #33f5ff;
-    width: 18px;
-    margin: -6px 0;
-    border-radius: 9px;
-}
-QSlider::sub-page:horizontal {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 rgba(0,240,255,0.15), stop:1 rgba(0,240,255,0.35));
-    border-radius: 3px;
-}
-
-/* --- TextEdit --- */
-QTextEdit {
-    background-color: rgba(15, 23, 42, 0.5);
-    color: #e2e8f0;
-    border: 1px solid rgba(51, 65, 85, 0.4);
-    border-radius: 8px;
-    padding: 8px;
-    font-family: 'Cascadia Code', 'Consolas', monospace;
-    font-size: 12px;
-}
-QTextEdit:focus {
-    border: 1px solid rgba(0, 240, 255, 0.5);
-}
-
-/* --- Scrollbar --- */
-QScrollBar:vertical {
-    background-color: transparent;
-    width: 10px;
-    margin: 4px 2px;
-}
-QScrollBar::handle:vertical {
-    background-color: rgba(30, 41, 59, 0.6);
-    border-radius: 4px;
-    min-height: 24px;
-}
-QScrollBar::handle:vertical:hover {
-    background-color: rgba(51, 65, 85, 0.7);
-}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-    height: 0px;
-}
-QScrollBar::add-page, QScrollBar::sub-page {
-    background: transparent;
-}
-
-/* --- Buttons (base) --- */
-QPushButton {
-    background-color: rgba(30, 41, 59, 0.7);
-    color: #f1f5f9;
-    border: 1px solid rgba(51, 65, 85, 0.6);
-    border-radius: 8px;
-    padding: 9px 18px;
-    font-weight: 600;
-    font-size: 12px;
-}
-QPushButton:hover {
-    background-color: rgba(51, 65, 85, 0.7);
-    border: 1px solid rgba(71, 85, 105, 0.7);
-}
-QPushButton:pressed {
-    background-color: rgba(15, 23, 42, 0.8);
-}
-QPushButton:disabled {
-    background-color: rgba(15, 23, 42, 0.4);
-    color: #475569;
-    border-color: rgba(30, 41, 59, 0.3);
-}
-
-/* Save button — cyan accent */
-QPushButton#save_btn {
-    background-color: rgba(0, 240, 255, 0.08);
-    color: #00f0ff;
-    border: 1px solid rgba(0, 240, 255, 0.4);
-}
-QPushButton#save_btn:hover {
-    background-color: rgba(0, 240, 255, 0.18);
-    border-color: rgba(0, 240, 255, 0.6);
-}
-
-/* Cancel button — subtle */
-QPushButton#cancel_btn {
-    background-color: rgba(30, 41, 59, 0.5);
-    color: #94a3b8;
-    border: 1px solid rgba(51, 65, 85, 0.5);
-}
-QPushButton#cancel_btn:hover {
-    color: #f1f5f9;
-    background-color: rgba(51, 65, 85, 0.6);
-}
-
-/* Reset button — danger red */
-QPushButton#reset_btn {
-    background-color: rgba(255, 0, 60, 0.06);
-    color: #ff003c;
-    border: 1px solid rgba(255, 0, 60, 0.3);
-}
-QPushButton#reset_btn:hover {
-    background-color: rgba(255, 0, 60, 0.15);
-    border-color: rgba(255, 0, 60, 0.5);
-}
-
-/* Apply Theme button — cyan */
-QPushButton#apply_theme_btn {
-    background-color: rgba(0, 240, 255, 0.06);
-    color: #00f0ff;
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    padding: 7px 16px;
-}
-QPushButton#apply_theme_btn:hover {
-    background-color: rgba(0, 240, 255, 0.15);
-    border-color: rgba(0, 240, 255, 0.5);
-}
-
-/* Start Rainbow — green accent */
-QPushButton#start_rainbow_btn {
-    background-color: rgba(0, 255, 136, 0.06);
-    color: #00ff88;
-    border: 1px solid rgba(0, 255, 136, 0.35);
-}
-QPushButton#start_rainbow_btn:hover {
-    background-color: rgba(0, 255, 136, 0.15);
-    border-color: rgba(0, 255, 136, 0.5);
-}
-
-/* Stop Rainbow — red accent */
-QPushButton#stop_rainbow_btn {
-    background-color: rgba(255, 0, 60, 0.06);
-    color: #ff003c;
-    border: 1px solid rgba(255, 0, 60, 0.3);
-}
-QPushButton#stop_rainbow_btn:hover {
-    background-color: rgba(255, 0, 60, 0.15);
-    border-color: rgba(255, 0, 60, 0.5);
-}
-
-/* Quick theme buttons */
-QPushButton#quick_theme_btn {
-    padding: 6px 14px;
-    font-size: 11px;
-    border-radius: 6px;
-}
-
-/* Separator line */
-QFrame#separator {
-    background-color: rgba(30, 41, 59, 0.4);
-    max-height: 1px;
-    margin: 8px 0;
-}
-
-/* --- MessageBox override --- */
-QMessageBox {
-    background-color: #0a0f1a;
-    color: #e2e8f0;
-}
-QMessageBox QPushButton {
-    min-width: 96px;
-    min-height: 32px;
-}
+SettingsDialog { font-size: 13px; }
+QTabWidget::pane { border-radius: 3px; }
+QTabBar::tab { padding: 11px 16px; font-size: 12px; font-weight: 500; }
+QGroupBox { margin-top: 20px; padding: 22px 16px 16px; border-radius: 3px; font-weight: 600; }
+QGroupBox::title { left: 16px; padding: 0 5px; }
+QLabel#dialog_title { font-size: 24px; font-weight: 600; }
+QLabel#dialog_subtitle, QLabel#theme_info { font-size: 13px; }
+QLabel#speed_value { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 600; min-width: 32px; }
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { border-radius: 3px; padding: 7px 10px; min-height: 24px; font-size: 13px; }
+QCheckBox { spacing: 9px; min-height: 26px; }
+QTextEdit { border-radius: 3px; padding: 10px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; }
+QPushButton { border-radius: 3px; padding: 9px 16px; min-height: 20px; font-size: 13px; }
+QPushButton#save_btn { font-weight: 600; min-width: 116px; }
+QPushButton#cancel_btn { min-width: 82px; }
+QPushButton#quick_theme_btn { min-width: 72px; }
+QFrame#separator { max-height: 1px; }
+QScrollArea { border: none; background: transparent; }
 """
 
 class SettingsDialog(QDialog):
-    """DupeZ Settings — cyber HUD styled dialog"""
+    """Theme-aware settings with readable, scrollable configuration pages."""
 
     settings_changed = pyqtSignal(dict)
 
@@ -367,8 +56,9 @@ class SettingsDialog(QDialog):
 
         self.setWindowTitle("DupeZ Settings")
         self.setModal(True)
-        self.resize(640, 560)
-        self.setMinimumSize(520, 420)
+        self.resize(860, 680)
+        self.setMinimumSize(620, 480)
+        self.setAccessibleName("DupeZ settings")
         self.setStyleSheet(SETTINGS_STYLE)
 
         self._build_ui()
@@ -378,17 +68,19 @@ class SettingsDialog(QDialog):
     # UI Construction
     def _build_ui(self) -> None:
         root = QVBoxLayout()
-        root.setSpacing(10)
-        root.setContentsMargins(16, 14, 16, 14)
+        root.setSpacing(16)
+        root.setContentsMargins(24, 22, 24, 22)
 
         # Header
-        header = QHBoxLayout()
-        title = QLabel("SETTINGS")
+        header = QVBoxLayout()
+        header.setSpacing(4)
+        title = QLabel("Settings")
         title.setObjectName("dialog_title")
         header.addWidget(title)
-        header.addStretch()
-        subtitle = QLabel("Configure DupeZ behavior")
+        subtitle = QLabel("Preferences, appearance, and keyboard controls.")
         subtitle.setObjectName("dialog_subtitle")
+        subtitle.setProperty("role", "muted")
+        subtitle.setWordWrap(True)
         header.addWidget(subtitle)
         root.addLayout(header)
 
@@ -400,40 +92,82 @@ class SettingsDialog(QDialog):
 
         # Tab widget
         self.tab_widget = QTabWidget()
-        self.tab_widget.addTab(self._tab_general(), "General")
-        self.tab_widget.addTab(self._tab_network(), "Network")
-        self.tab_widget.addTab(self._tab_smart(), "Smart Mode")
-        self.tab_widget.addTab(self._tab_interface(), "Interface")
-        self.tab_widget.addTab(self._tab_hotkeys(), "Hotkeys")
-        self.tab_widget.addTab(self._tab_advanced(), "Advanced")
+        self.tab_widget.setAccessibleName("Settings categories")
+        self.tab_widget.setUsesScrollButtons(True)
+        self.tab_widget.setElideMode(Qt.TextElideMode.ElideNone)
+        for page, label in (
+            (self._tab_general(), "General"),
+            (self._tab_network(), "Network"),
+            (self._tab_smart(), "Smart Mode"),
+            (self._tab_interface(), "Interface"),
+            (self._tab_hotkeys(), "Hotkeys"),
+            (self._tab_advanced(), "Advanced"),
+        ):
+            self.tab_widget.addTab(self._scrollable_page(page), label)
         root.addWidget(self.tab_widget, 1)
 
         # Bottom buttons
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
 
-        self.save_btn = QPushButton("Save")
+        self.save_btn = QPushButton("&Save changes")
         self.save_btn.setObjectName("save_btn")
+        self.save_btn.setProperty("role", "primary")
+        self.save_btn.setAccessibleName("Save settings changes")
         self.save_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.save_btn.clicked.connect(self.save_settings)
 
-        self.cancel_btn = QPushButton("Cancel")
+        self.cancel_btn = QPushButton("&Cancel")
         self.cancel_btn.setObjectName("cancel_btn")
+        self.cancel_btn.setAccessibleName("Cancel settings changes")
         self.cancel_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.cancel_btn.clicked.connect(self.reject)
 
-        self.reset_btn = QPushButton("Reset Defaults")
+        self.reset_btn = QPushButton("&Reset defaults")
         self.reset_btn.setObjectName("reset_btn")
+        self.reset_btn.setAccessibleName("Reset settings to defaults")
         self.reset_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.reset_btn.clicked.connect(self.reset_to_defaults)
 
-        btn_row.addWidget(self.save_btn)
-        btn_row.addWidget(self.cancel_btn)
-        btn_row.addStretch()
         btn_row.addWidget(self.reset_btn)
+        btn_row.addStretch()
+        btn_row.addWidget(self.cancel_btn)
+        btn_row.addWidget(self.save_btn)
         root.addLayout(btn_row)
 
         self.setLayout(root)
+        for form in self.findChildren(QFormLayout):
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            form.setHorizontalSpacing(18)
+            form.setVerticalSpacing(12)
+            for row in range(form.rowCount()):
+                label_item = form.itemAt(row, QFormLayout.ItemRole.LabelRole)
+                field_item = form.itemAt(row, QFormLayout.ItemRole.FieldRole)
+                label = label_item.widget() if label_item else None
+                field = field_item.widget() if field_item else None
+                if isinstance(label, QLabel) and field is not None:
+                    label.setBuddy(field)
+                    if not field.accessibleName():
+                        field.setAccessibleName(label.text().rstrip(":"))
+
+    @staticmethod
+    def _scrollable_page(page: QWidget) -> QScrollArea:
+        """Keep every settings page reachable at small window sizes."""
+        if isinstance(page, QScrollArea):
+            scroll = page
+        else:
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidget(page)
+        # setWidget enables autofill by default, which would paint the platform's
+        # light window color behind a dark dialog instead of inheriting it.
+        scroll.viewport().setAutoFillBackground(False)
+        if scroll.widget() is not None:
+            scroll.widget().setAutoFillBackground(False)
+        return scroll
 
     # --- General Tab ---
     def _tab_general(self) -> QWidget:
@@ -806,7 +540,8 @@ class SettingsDialog(QDialog):
             "auto = use hardware only after a successful probe · "
             "gpu = force hardware · software = CPU only")
         _renderer_desc.setWordWrap(True)
-        _renderer_desc.setStyleSheet("color: #64748b; font-size: 10px;")
+        _renderer_desc.setProperty("role", "muted")
+        _renderer_desc.setStyleSheet("font-size: 12px;")
         fl_map.addRow("", _renderer_desc)
 
         import os as _os
@@ -818,13 +553,15 @@ class SettingsDialog(QDialog):
         self._map_tier_label = QLabel(
             f"Current session: {_tier_names.get(_cur_tier, _cur_tier)}")
         self._map_tier_label.setObjectName("map_tier_info")
-        self._map_tier_label.setStyleSheet("color: #94a3b8; font-size: 11px;")
+        self._map_tier_label.setProperty("role", "muted")
+        self._map_tier_label.setStyleSheet("font-size: 12px;")
         fl_map.addRow("Active:", self._map_tier_label)
 
         self._map_restart_label = QLabel(
             "Changing this will prompt a restart.")
-        self._map_restart_label.setStyleSheet(
-            "color: #fbbf24; font-size: 10px; font-style: italic;")
+        self._map_restart_label.setProperty("role", "muted")
+        self._map_restart_label.setStyleSheet("font-size: 12px;")
+        self._map_restart_label.setWordWrap(True)
         fl_map.addRow("", self._map_restart_label)
 
         g_map.setLayout(fl_map)
@@ -920,14 +657,18 @@ class SettingsDialog(QDialog):
     # --- Advanced Tab ---
     @staticmethod
     def _make_row_widget(label_text: str, control: QWidget) -> QWidget:
-        """Build a label + control inside a container widget with a hard height."""
+        """Build a labelled control without clipping larger text sizes."""
         container = QWidget()
-        container.setFixedHeight(44)
+        container.setMinimumHeight(44)
         container.setStyleSheet("background: transparent;")
         row = QHBoxLayout(container)
         row.setContentsMargins(0, 4, 0, 4)
         lbl = QLabel(label_text)
-        lbl.setFixedWidth(140)
+        lbl.setMinimumWidth(140)
+        lbl.setWordWrap(True)
+        lbl.setBuddy(control)
+        if not control.accessibleName():
+            control.setAccessibleName(label_text.rstrip(":"))
         row.addWidget(lbl)
         row.addWidget(control, 1)
         return container

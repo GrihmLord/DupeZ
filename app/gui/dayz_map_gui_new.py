@@ -270,40 +270,42 @@ _AD_HIDE_CSS: str = """
 # ── QSS constants ──────────────────────────────────────────────────
 
 _SELECTOR_BAR_QSS: str = (
-    "background-color: #0f1923; border-bottom: 1px solid #1a2a3a;"
+    "QWidget#map_selector_bar { background-color: #1b1f19; border-bottom: 1px solid #414638; }"
 )
 
-_LABEL_QSS: str = "color: #00d9ff; font-weight: bold; font-size: 12px;"
+_LABEL_QSS: str = "color: #bbbdaf; font-weight: bold; font-size: 11px; letter-spacing: 1px; background: transparent; border: none;"
 
 _COMBO_QSS: str = """
     QComboBox {
-        background: #16213e; color: #e0e0e0; border: 1px solid #1a2a3a;
-        border-radius: 4px; padding: 4px 10px; font-size: 12px; min-width: 200px;
+        background: #151813; color: #f4f1e5; border: 1px solid #414638;
+        border-radius: 4px; padding: 7px 12px; font-size: 12px; min-width: 180px;
     }
-    QComboBox::drop-down { border: none; width: 20px; }
+    QComboBox:hover, QComboBox:focus { border-color: #cbd3a0; }
     QComboBox QAbstractItemView {
-        background: #0f1923; color: #e0e0e0;
-        selection-background-color: rgba(0, 217, 255, 0.3);
-        border: 1px solid #1a2a3a;
+        background: #1c2019; color: #f4f1e5;
+        selection-background-color: #cbd3a0; selection-color: #151813;
+        border: 1px solid #414638; padding: 4px;
     }
 """
 
 _BROWSER_BTN_QSS: str = """
     QPushButton {
-        background: #16213e; color: #00d9ff; border: 1px solid #00d9ff;
-        border-radius: 4px; padding: 4px 12px; font-size: 11px;
+        background: #1c2019; color: #cbd3a0; border: 1px solid #414638;
+        border-radius: 4px; padding: 7px 14px; font-size: 12px;
         font-weight: bold;
     }
     QPushButton:hover {
-        background: rgba(0, 217, 255, 0.15);
+        background: #2c3225; border-color: #cbd3a0;
     }
+    QPushButton:focus { border-color: #cbd3a0; }
     QPushButton:pressed {
-        background: rgba(0, 217, 255, 0.3);
+        background: #cbd3a0; color: #151813;
     }
+    QPushButton:disabled { color: #bbbdaf; background: #151813; border-color: #414638; }
 """
 
 _PLACEHOLDER_QSS: str = (
-    "color: #64748b; font-size: 14px; background: #0a0e1a; padding: 40px;"
+    "color: #bbbdaf; font-size: 14px; background: #151813; padding: 32px;"
 )
 
 
@@ -328,7 +330,7 @@ class _HwndContainer(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
         # Dark background so nothing flashes white before the child
         # HWND becomes visible inside us.
-        self.setStyleSheet("background: #0a0e1a;")
+        self.setStyleSheet("background: #151813;")
         self._child_hwnd: int = 0
 
     def set_child_hwnd(self, hwnd: int) -> None:
@@ -392,10 +394,12 @@ class DayZMapGUI(QWidget):
 
         # Map selector bar
         selector_bar = QWidget()
-        selector_bar.setFixedHeight(40)
+        selector_bar.setObjectName("map_selector_bar")
+        selector_bar.setMinimumHeight(54)
         selector_bar.setStyleSheet(_SELECTOR_BAR_QSS)
         bar_layout = QHBoxLayout(selector_bar)
-        bar_layout.setContentsMargins(12, 4, 12, 4)
+        bar_layout.setContentsMargins(16, 8, 16, 8)
+        bar_layout.setSpacing(12)
 
         label = QLabel("MAP:")
         label.setStyleSheet(_LABEL_QSS)

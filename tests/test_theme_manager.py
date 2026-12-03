@@ -102,8 +102,8 @@ def test_missing_packaged_themes_keep_dark_and_rainbow_available(
     assert set(manager.get_available_themes()) == {"dark", "rainbow"}
     assert manager.apply_theme("dark") is True
     assert qapp.styleSheet() == manager.theme_styles["dark"]
-    assert "#050810" in qapp.styleSheet()
-    assert "#e2e8f0" in qapp.styleSheet()
+    assert "#151813" in qapp.styleSheet()
+    assert "#f4f1e5" in qapp.styleSheet()
     assert manager.is_rainbow_active() is False
 
     assert manager.apply_theme("rainbow") is True
@@ -124,5 +124,5 @@ def test_unreadable_dark_stylesheet_uses_usable_fallback(
 
     assert manager.apply_theme("dark") is True
     assert qapp.styleSheet() == manager.theme_styles["dark"]
-    assert "#050810" in qapp.styleSheet()
+    assert "#151813" in qapp.styleSheet()
     assert manager.is_rainbow_active() is False

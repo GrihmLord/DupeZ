@@ -33,6 +33,15 @@ from app.logs.logger import log_error, log_info
 
 __all__ = ["DiagnosticsDialog", "format_diagnostics_report"]
 
+_DIAGNOSTICS_STYLE = """
+DiagnosticsDialog { font-size: 13px; }
+QLabel#dialog_title { font-size: 24px; font-weight: 600; }
+QLabel#dialog_subtitle { font-size: 13px; }
+QLabel#report_heading { font-weight: 600; padding-top: 4px; }
+QPlainTextEdit { padding: 14px; border-radius: 3px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; }
+QPushButton { padding: 9px 16px; min-height: 20px; border-radius: 3px; font-size: 13px; }
+"""
+
 
 def _safe_text(value: Any) -> str:
     sanitized = sanitize_support_value(str(value or ""))
@@ -121,20 +130,34 @@ class DiagnosticsDialog(QDialog):
 
         self.setWindowTitle("DupeZ Diagnostics")
         self.setModal(True)
-        self.resize(720, 560)
+        self.resize(860, 680)
+        self.setMinimumSize(620, 480)
         self.setAccessibleName("DupeZ Diagnostics")
+        self.setStyleSheet(_DIAGNOSTICS_STYLE)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 22)
+        layout.setSpacing(16)
+        title = QLabel("Diagnostics")
+        title.setObjectName("dialog_title")
+        layout.addWidget(title)
         intro = QLabel(
             "Review local checks below. Copy and Save create a redacted JSON "
             "support bundle; account data and file listings are omitted."
         )
         intro.setWordWrap(True)
+        intro.setObjectName("dialog_subtitle")
+        intro.setProperty("role", "muted")
         intro.setAccessibleName("Support bundle privacy notice")
         layout.addWidget(intro)
 
+        report_heading = QLabel("Local check results")
+        report_heading.setObjectName("report_heading")
+        layout.addWidget(report_heading)
         self.report_view = QPlainTextEdit()
         self.report_view.setReadOnly(True)
+        self.report_view.setTabChangesFocus(True)
+        report_heading.setBuddy(self.report_view)
         self.report_view.setPlainText(format_diagnostics_report(self._results))
         self.report_view.setAccessibleName("Diagnostic check results")
         self.report_view.setAccessibleDescription(
@@ -146,9 +169,11 @@ class DiagnosticsDialog(QDialog):
         self.action_status.setWordWrap(True)
         self.action_status.setTextFormat(Qt.TextFormat.PlainText)
         self.action_status.setAccessibleName("Support bundle action status")
+        self.action_status.setProperty("role", "status")
         layout.addWidget(self.action_status)
 
         buttons = QHBoxLayout()
+        buttons.setSpacing(10)
         self.copy_button = QPushButton("&Copy Bundle")
         self.copy_button.setAccessibleName("Copy redacted support bundle")
         self.copy_button.setToolTip(
@@ -158,17 +183,21 @@ class DiagnosticsDialog(QDialog):
         buttons.addWidget(self.copy_button)
 
         self.save_button = QPushButton("&Save Bundle…")
+        self.save_button.setProperty("role", "primary")
         self.save_button.setAccessibleName("Save redacted support bundle")
         self.save_button.setToolTip("Save a redacted JSON support bundle")
         self.save_button.clicked.connect(self.save_support_bundle)
         buttons.addWidget(self.save_button)
 
         buttons.addStretch()
-        self.close_button = QPushButton("Close")
+        self.close_button = QPushButton("Cl&ose")
         self.close_button.setAccessibleName("Close diagnostics")
         self.close_button.clicked.connect(self.accept)
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
+        QWidget.setTabOrder(self.report_view, self.copy_button)
+        QWidget.setTabOrder(self.copy_button, self.save_button)
+        QWidget.setTabOrder(self.save_button, self.close_button)
 
     def start_checks(self, runner: Callable[..., Iterable[Any]]) -> bool:
         """Start one owned run; wait for a cancelled check before reopening."""
@@ -178,7 +207,7 @@ class DiagnosticsDialog(QDialog):
         self._checks_pending = True
         self._results = []
         self._set_results_ready(False)
-        self.action_status.setStyleSheet("")
+        self._set_action_tone("")
         self.action_status.setText("Checks are running. Close to cancel remaining checks.")
         if self._check_thread is not None and self._check_thread.is_alive():
             self._check_cancelled.set()
@@ -279,8 +308,13 @@ class DiagnosticsDialog(QDialog):
 
     def _set_action_status(self, message: str, *, success: bool) -> None:
         self.action_status.setText(message)
-        color = "#14833b" if success else "#b42318"
-        self.action_status.setStyleSheet(f"color: {color};")
+        self._set_action_tone("success" if success else "error")
+
+    def _set_action_tone(self, tone: str) -> None:
+        """Let the active theme render status without overriding its palette."""
+        self.action_status.setProperty("status", tone)
+        self.action_status.style().unpolish(self.action_status)
+        self.action_status.style().polish(self.action_status)
 
     def _bundle_kwargs(self) -> dict[str, Any]:
         return {
@@ -346,7 +380,7 @@ class DiagnosticsDialog(QDialog):
             return False
 
         if not selected:
-            self.action_status.setStyleSheet("")
+            self._set_action_tone("")
             self.action_status.setText("Save canceled; no file was written.")
             return False
 

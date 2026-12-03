@@ -17,6 +17,47 @@ from app.utils.helpers import get_resource_path
 
 __all__ = ["ThemeManager", "get_theme_manager"]
 
+# These essentials also apply when the packaged dark theme cannot be read.
+# Keep them separate from the rainbow generator so other themes stay unchanged.
+_DARK_FALLBACK_CONTROLS = """
+QPushButton[uiRole="nav"] {
+    background: transparent; color: #bbbdaf; text-align: left;
+    border: 1px solid transparent; border-radius: 3px;
+    padding: 7px 10px; min-width: 0px; min-height: 0px;
+}
+QPushButton[uiRole="nav"]:hover { background: #252b20; color: #f4f1e5; }
+QPushButton[uiRole="nav"]:checked {
+    background: #333b2a; color: #f4f1e5; border-color: #656c56;
+}
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {
+    background: transparent; border: 1px solid transparent; padding: 0px;
+}
+QPushButton[uiRole="windowClose"]:hover { background: #7d3028; }
+QPushButton.action-primary, QPushButton[role="primary"], QPushButton[uiRole="primary"] {
+    background: #cbd3a0; color: #151813; border-color: #cbd3a0;
+}
+QPushButton.action-danger, QPushButton[role="danger"], QPushButton[uiRole="danger"] {
+    background: #36221f; color: #ffb5a5; border-color: #db7062;
+}
+QPushButton:focus, QPushButton[role]:focus, QPushButton[uiRole]:focus,
+QPushButton.action-primary:focus, QPushButton.action-danger:focus {
+    border-color: #f4f1e5;
+}
+QPushButton:disabled, QPushButton[role]:disabled, QPushButton[uiRole]:disabled,
+QPushButton.action-primary:disabled, QPushButton.action-danger:disabled {
+    background: #1c2019; color: #8e9382; border-color: #414638;
+}
+QLabel#shell_brand { color: #f4f1e5; font-size: 18px; font-weight: 700; }
+QLabel#shell_section { color: #f4f1e5; font-size: 20px; font-weight: 600; }
+QLabel#shell_caption, QLabel#shell_version, QLabel#shell_metric,
+QLabel#shell_eyebrow, QLabel#shell_admin { color: #bbbdaf; }
+QLabel[uiState="ready"] { color: #cbd3a0; }
+QLabel[uiState="safe"], QLabel[uiState="warning"] { color: #f0aa87; }
+QLabel[uiState="danger"] { color: #ffb5a5; }
+QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus,
+QTextEdit:focus, QPlainTextEdit:focus { border-color: #cbd3a0; }
+"""
+
 class ThemeManager(QObject):
     """Manages application themes with support for light, dark, and rainbow modes"""
 
@@ -65,20 +106,20 @@ class ThemeManager(QObject):
         # The existing generator is static unless rainbow mode starts its timer.
         if "dark" not in self.theme_styles:
             self.theme_styles["dark"] = self.create_rainbow_stylesheet({
-                "background": "#050810",
-                "background_alt": "#0a0f1a",
-                "surface": "#0f172a",
-                "text_primary": "#e2e8f0",
-                "text_secondary": "#94a3b8",
-                "accent_primary": "#00f0ff",
-                "accent_secondary": "#00d9ff",
-                "accent_tertiary": "#ef4444",
-                "button_normal": "#1e293b",
-                "button_hover": "#334155",
-                "button_pressed": "#0f172a",
-                "border": "#334155",
-                "border_highlight": "#00f0ff",
-            })
+                "background": "#151813",
+                "background_alt": "#1b1f19",
+                "surface": "#1c2019",
+                "text_primary": "#f4f1e5",
+                "text_secondary": "#bbbdaf",
+                "accent_primary": "#cbd3a0",
+                "accent_secondary": "#aeb78a",
+                "accent_tertiary": "#db7062",
+                "button_normal": "#252b20",
+                "button_hover": "#333b2a",
+                "button_pressed": "#1c2019",
+                "border": "#656c56",
+                "border_highlight": "#cbd3a0",
+            }) + _DARK_FALLBACK_CONTROLS
             log_info("Using generated fallback for theme: dark")
 
         # Rainbow theme uses dynamic stylesheet generation — provide a
