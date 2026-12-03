@@ -32,7 +32,7 @@ from app.core.kill_switch import (
     sanitize_process_basenames,
 )
 from app.core.operation_journal import OperationJournal
-from app.core.safety_policy import SafetyPolicy
+from app.core.safety_policy import SafetyPolicy, is_safety_dry_run
 from app.core.scheduler import DisruptionScheduler
 from app.core.state import AppSettings, AppState, Device
 from app.firewall import blocker
@@ -994,6 +994,9 @@ class AppController:
         Called from a background thread in the GUI, so we call
         ``scan_network()`` synchronously here.
         """
+        if is_safety_dry_run(self):
+            log_info("Safety dry-run: device discovery skipped")
+            return []
         start_time = time.time()
         try:
             self.state.set_scan_status(True)
@@ -1120,6 +1123,8 @@ class AppController:
 
     def start_auto_scan(self) -> None:
         """Start the background auto-scan loop."""
+        if is_safety_dry_run(self):
+            return
         with self._scan_lock:
             self.auto_scan_enabled = True
             self.stop_scanning = False

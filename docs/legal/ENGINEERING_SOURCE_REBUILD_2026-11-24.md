@@ -1,7 +1,8 @@
 # Engineering source bundle and recipient rebuilds
 
-This recipe applies only to `frozen-raster-no-qtnetwork`: Qt/PyQt 6.12.1,
-PyQt6-sip 13.13.1 and CPython 3.13.17 on Windows x64. It prepares verifiable
+The default recipe applies to `frozen-raster-no-qtnetwork`: Qt/PyQt 6.12.1,
+PyQt6-sip 13.13.1 and CPython 3.13.17 on Windows x64. An explicit CPython 3.14.10
+engineering target and shorter build layout are described below. It prepares verifiable
 source inputs and records unresolved work. It does not approve distribution,
 complete corresponding source, native reproducibility or public retention.
 Compat runtime testing remains pending; none of these commands launches Compat.
@@ -134,6 +135,47 @@ Then run `verify` with that receipt. A receipt supplied only inside an untrusted
 ZIP is not an independent trust anchor. Verification reads and hashes every
 embedded file without extraction. All completeness and approval flags remain
 false even when byte verification succeeds.
+
+## Explicit CPython 3.14.10 and short build layout
+
+For a fresh ordinary Windows x64 CPython 3.14.10 engineering build, pass
+`--python-target windows-cpython-3.14.10-x64`. The collector selects the separate
+`engineering-source-inputs-cp314.json`, `qt-raster-no-network-cp314-inputs.json`
+and `native-transitive-source-inputs-cp314.json` files under `packaging/`.
+Their exact bytes must belong to the same application checkpoint as the build.
+The selected target must agree with the adoption record, engineering profile,
+interpreter source version and observed frozen interpreter/extension ABI.
+The historical CPython 3.13 source-mapping receipt is not included as evidence
+for this target. No canonical release target or old receipt is changed.
+
+For a checkout whose profile is `build/q` and whose source ZIP and build receipt
+are in `build/r`, add these explicit inputs to `create`:
+
+```text
+--build-root <checkout>/build/r
+--checkout <checkout>
+--profile-dir <checkout>/build/q
+--application-source <checkout>/build/r/DupeZ-v5.8.0-source.zip
+--python-base <checkout>/build/p
+--python-target windows-cpython-3.14.10-x64
+```
+
+Supply `--checkout`, `--profile-dir` and `--application-source` together. The
+profile and build root must remain inside that checkout's `build/` directory;
+the application ZIP must remain inside the build root. All paths reject existing
+links or reparse points. The explicit application filename and bytes must match
+the adoption receipt and the independently generated exact-checkpoint Git ZIP.
+Without these three flags, the historical `runtime-checkout/build/qt-profile`
+layout remains selected.
+
+Continue to supply the matching `--adoption-evidence`, all pinned source caches
+and a fresh `--output`. The cache set must include the selected interpreter
+source and its own transitive source inputs; a successful older bundle does not
+substitute for them. Run the collector with the matching profile interpreter,
+then repeat creation and verification as above. Derive archive/component counts
+from the new receipt rather than reusing the November 29 totals. These commands
+collect and inspect data; they do not launch Compat or establish native rebuild,
+licensing, complete corresponding-source or public-delivery approval.
 
 ## Native rebuild work remains separate
 

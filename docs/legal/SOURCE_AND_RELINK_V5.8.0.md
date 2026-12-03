@@ -6,26 +6,43 @@ source/relink release gate has passed. The governing project license
 is supplied separately as `LICENSE.txt`; third-party terms are reproduced in
 `THIRD_PARTY_NOTICES.txt`.
 
-## Current engineering profile — November 24
+## Verified engineering source bundle — November 29
 
 The explicit `frozen-raster-no-qtnetwork` profile uses Qt/PyQt 6.12.1,
-SIP 13.13.1 and the verified private Microsoft runtime stage. Clean checkpoint
-`1668606e2856296a757d2442d90fa226bdaae9eb` adds isolated native build recipes
-and an exact-commit engineering source bundle. See the
-[native compilation and delivery audit](../audits/NATIVE_COMPILATION_SOURCE_DELIVERY_2026-11-24.md)
-and [recipient recipe](ENGINEERING_SOURCE_REBUILD_2026-11-24.md) for hashes,
-commands and scoped verification. Earlier Qt adoption evidence remains in the
+SIP 13.13.1 and the verified private Microsoft runtime stage. The November 29
+[native rebuild and delivery audit](../audits/NATIVE_REBUILD_FOLLOWUP_2026-11-29.md)
+binds both application builds and the exact application/recipe source to clean
+checkpoint `ec83052e6f5610da5c0c6bfb06ce2aaf94741131`, using CPython 3.13.17.
+The [recipient recipe](ENGINEERING_SOURCE_REBUILD_2026-11-24.md) supplies commands
+and scoped verification. Earlier Qt adoption evidence remains in the
 [Qt audit](../audits/QT_6121_ADOPTION_2026-11-24.md).
 
-Repeated IUP and upstream Clumsy compilation produces identical outputs on
-this machine. IUP's inert control/image test passes; Clumsy was not executed.
-The application still contains the original managed native files. The source
-bundle retains 45 archives for 46 inventoried components, exact application
-source, notices and recipes. Its byte verification does not establish complete
-corresponding source, public delivery or historical binary reconstruction.
-Compat runtime remains pending. Canonical production locks and the default
-protected release path below remain unchanged. Full third-party source/relink
-delivery, native reconstruction and six distribution determinations remain open.
+Two separately verified local bundles contain identical bytes and retain
+52 source archives for 54 inventoried components, exact application source,
+notices and recipes. The archives total 292,219,039 bytes; each complete bundle
+is 321,926,857 bytes. The
+[source delivery record](../../packaging/license-evidence/qt-native-source-delivery-2026-11-29.json)
+binds their hashes and inputs. Microsoft runtime source remains uncollected for
+the separate `runtime-msvc` and `runtime-msvc-numpy` components.
+
+Repeated alternative-toolchain IUP, upstream Clumsy and QtCore compilation
+produces identical outputs on this machine. The fresh
+[IUP recipient rebuild](../../packaging/license-evidence/iup-recipient-rebuild-2026-11-29.json)
+uses the delivered application ZIP, recipes and pinned IUP source without a Git
+checkout or source fallback. It uses existing same-host compiler/interpreter
+inputs; their complete dependency closure is not newly delivered or attested.
+The earlier IUP inert control/image test passed, but the fresh recipient DLL and
+rebuilt QtCore were not loaded; Clumsy was not executed. No shipped native
+binary was replaced, historical MSVC binaries were not reproduced, and these
+results do not establish an independent-machine rebuild or application
+replacement compatibility.
+
+These bundles remain local; byte verification does not establish complete
+corresponding source or public delivery. Later application or dependency changes
+require fresh source/build receipts. Compat runtime remains pending. Canonical
+production locks and the default protected release path below remain unchanged.
+Full third-party source/relink delivery, native reconstruction and six
+distribution determinations remain open.
 
 ## Exact DupeZ source
 

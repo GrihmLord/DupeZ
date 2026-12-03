@@ -34,6 +34,12 @@ NETWORK_VALIDATION_SIGNAL = (
     "Safety dry-run controller started without scheduler, plugins, auto-scan, "
     "or packet engine"
 )
+DRY_RUN_BACKGROUND_SIGNALS = (
+    "Scanning network:",
+    "DeviceMonitor: started",
+    "PatchMonitor: background checking started",
+    "Tray hotkey registered:",
+)
 SHUTDOWN_DIAGNOSTIC_MARKERS = (
     ("controller-started", "Controller shutting down"),
     ("controller-complete", "Controller shutdown complete"),
@@ -1668,6 +1674,13 @@ def _wait_for_log(runtime_root: Path, patterns: Iterable[str], timeout: int) -> 
     return None
 
 
+def _check_dry_run_background_activity(runtime_root: Path) -> None:
+    text = _log_text(runtime_root)
+    for signal in DRY_RUN_BACKGROUND_SIGNALS:
+        if signal in text:
+            raise RuntimeError(f"Background service started during safety dry-run ({signal})")
+
+
 def _shutdown_diagnostic_summary(runtime_root: Path) -> str:
     """Return only fixed shutdown-state labels; never copy runtime log text."""
 
@@ -2079,6 +2092,7 @@ def _run_profile(
         )
         _wait_for_no_new_webengine_processes(baseline_webengine_identities)
         _wait_for_no_dupez_processes()
+        _check_dry_run_background_activity(runtime_root)
 
         crash_files = [
             path

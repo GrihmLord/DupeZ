@@ -244,6 +244,20 @@ def test_frozen_lifecycle_seeds_only_shipped_safety_dry_run_settings(
     assert "packet engine" in validator.NETWORK_VALIDATION_SIGNAL
 
 
+def test_dry_run_rejects_a_scan_that_started_after_controller_initialization(tmp_path: Path) -> None:
+    logs = tmp_path / "DupeZ" / "logs"
+    logs.mkdir(parents=True)
+    log = logs / "dupez_test.log"
+    log.write_text(validator.NETWORK_VALIDATION_SIGNAL + "\nController shutdown complete\n", encoding="utf-8")
+    validator._check_dry_run_background_activity(tmp_path)
+
+    with log.open("a", encoding="utf-8") as stream:
+        stream.write("Scanning network: private test detail\n")
+    with pytest.raises(RuntimeError, match="Background service started") as caught:
+        validator._check_dry_run_background_activity(tmp_path)
+    assert "private test detail" not in str(caught.value)
+
+
 def test_shutdown_diagnostics_emit_only_fixed_labels(
     monkeypatch,
     tmp_path: Path,

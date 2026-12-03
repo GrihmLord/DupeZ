@@ -1,12 +1,36 @@
 # DupeZ v5.8.0 release and launch plan
 
-Local engineering evidence checked: 2026-11-29. Disposition: **SOURCE CANDIDATE / PUBLIC RELEASE BLOCKED**.
+Plan updated: 2026-12-02. Disposition: **SOURCE CANDIDATE / PUBLIC RELEASE BLOCKED**.
 
 This is an execution plan, not a release approval. No public launch date is
 committed. Engineering builds and a source push do not establish that public
 release gates have passed.
 
-## Current functionality checkpoint — November 29
+## Current work — December 2
+
+PR 84 is merged at `73530b85cf98f82ad92be1725a845c745ddc9d57`, including the
+refreshed root README. Its one-time merge exception is complete and the original
+protections are restored. That exception does not authorize later bypasses.
+
+The next release remains **v5.8.0**; v5.7.9 is still the published release.
+The current branch prepares an isolated ordinary Windows x64 **CPython 3.14.10**
+and **Qt/PyQt 6.12.1** profile with Qt Network excluded. Interpreter-specific
+receipts, wheel selection and native source inventories prevent older 3.13
+evidence from being accepted for this target. The freezer build lock now selects
+**setuptools 84.2.1**. Clean builds, security regressions, full source tests,
+GPU safety tests and recipient source verification must establish these changes;
+this plan does not count their preparation as a passing result.
+
+Canonical release-target adoption remains a separate step after those checks.
+Keep existing interpreter and distribution gates active until the replacement
+artifacts and source evidence support changing them. **Compat runtime testing
+stays pending**; compiling or inspecting Compat does not satisfy that gate.
+Hosted checks remain subject to the billing restriction. Owner-dependent
+licensing questions are deferred at the owner's request and remain unresolved;
+continue technical source collection, notices and rebuild work without inventing
+the missing determinations.
+
+## Historical functionality checkpoint — November 29
 
 Code checkpoint `dd612b2c91725b49dc6bce005e3e1aec50494ce4` corrects map status
 reporting after the live GPU test. The full source suite passes **4,425 tests
@@ -16,7 +40,7 @@ view navigation and clean shutdown. The latest map-status build has separate
 native, import/TLS and dashboard safety-dry-run evidence; live acceptance is
 not transferred between artifacts. **Compat runtime remains pending.**
 
-The repository About text and topics now match the README. The development
+At this historical checkpoint, the repository About text and topics matched the README. The development
 branch and [PR 84](https://github.com/GrihmLord/DupeZ/pull/84) carry the new
 source; protected `main` remains at `77fb1d8`. Its active ruleset still requires
 14 strict checks with no bypass. Billing continues to prevent hosted checks

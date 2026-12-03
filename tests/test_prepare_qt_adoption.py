@@ -123,6 +123,20 @@ def test_wheelhouse_admits_only_hash_locked_target_wheels(tmp_path):
     assert approved.read_bytes() == (output / approved.name).read_bytes()
 
 
+def test_cp314_wheelhouse_excludes_old_and_free_threaded_abi(tmp_path):
+    cache, output = tmp_path / "cache", tmp_path / "output"
+    cache.mkdir()
+    output.mkdir()
+    entries = []
+    for name, tag in (("new", "cp314-cp314-win_amd64"), ("old", "cp313-cp313-win_amd64"),
+                      ("free", "cp314-cp314t-win_amd64"), ("stable", "cp310-abi3-win_amd64")):
+        path = cache / f"{name}-1.0-{tag}.whl"
+        entries.append(entry(name, checksum=wheel(path)))
+    staged, missing = adoption.stage_wheels(entries, [cache], output, adoption.python_targets.CP314_TARGET)
+    assert [row["name"] for row in staged] == ["new", "stable"]
+    assert missing == ["free", "old"]
+
+
 def test_runtime_build_conflict_is_not_silently_overlaid(tmp_path):
     with pytest.raises(ValueError, match="Conflicting"):
         adoption.stage_wheels([entry("packaging", "26.2"), entry("packaging", "26.3")], [], tmp_path)
@@ -466,6 +480,69 @@ def test_coordinated_profile_updates_only_binding_and_sip_and_stages_exact_sourc
     for row in result["python_source_inputs"].values():
         assert (output / row["path"]).read_bytes() == (source / "inputs" / row["filename"]).read_bytes()
     assert (output / "wheelhouse" / sip["filename"]).read_bytes() == (source / "inputs" / sip["filename"]).read_bytes()
+
+
+def _cp314_preparation_fixture(tmp_path, monkeypatch):
+    source, checksum, output, redist, manifest = _coordinated_preparation_fixture(tmp_path, monkeypatch)
+    target = adoption.python_targets.CP314_TARGET
+    manifest.update(schema=adoption.candidate.CP314_SCHEMA, python_target=target)
+    sip = next(row for row in manifest["inputs"] if row.get("role") == "runtime-wheel")
+    sip["filename"] = "pyqt6_sip-13.13.1-cp314-cp314-win_amd64.whl"
+    sip["url"] = "https://files.pythonhosted.org/" + sip["filename"]
+    path = source / "inputs" / sip["filename"]
+    wheel(path)
+    sip.update(adoption.input_pin(path))
+    monkeypatch.setattr(adoption.python_targets, "CP314_SIP_PIN",
+                        {key: sip[key] for key in ("filename", "url", "size", "sha256")})
+    manifest_path = tmp_path / "packaging/qt-raster-no-network-cp314-inputs.json"
+    manifest_path.write_text(json.dumps(manifest))
+    receipt_path = source / "preparation-receipt.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    receipt.update(schema=adoption.candidate.CP314_SCHEMA.replace("inputs", "preparation"),
+                   manifest_sha256=adoption.sha256(manifest_path), python_target=adoption.python_targets.metadata(target))
+    receipt_path.write_text(json.dumps(receipt))
+    inventory_path = tmp_path / "packaging/third-party-components.json"
+    inventory = json.loads(inventory_path.read_bytes())
+    inventory["additional_components"].append({"id": "cpython-runtime", "name": "CPython", "version": "3.13.17"})
+    inventory_path.write_text(json.dumps(inventory))
+    return source, checksum, output, redist
+
+
+def test_cp314_adoption_binds_target_inventory_and_sbom_without_canonical_mutation(tmp_path, monkeypatch):
+    source, checksum, output, redist = _cp314_preparation_fixture(tmp_path, monkeypatch)
+    inventory_path = tmp_path / "packaging/third-party-components.json"
+    original = inventory_path.read_bytes()
+    target = adoption.python_targets.CP314_TARGET
+    result = adoption.prepare(source, checksum, output, [], profile=adoption.candidate.NO_NETWORK_PROFILE,
+                              msvc_redist_root=redist, python_target=target)
+    assert result["python_target"] == adoption.python_targets.metadata(target)
+    assert result["release_approved"] is False and result["source_delivery_approved"] is False
+    assert inventory_path.read_bytes() == original
+    inventory = json.loads((output / "packaging/third-party-components.json").read_bytes())
+    assert next(row for row in inventory["additional_components"] if row["id"] == "cpython-runtime")["version"] == "3.14.10"
+    bom = json.loads((output / "engineering.sbom.json").read_bytes())
+    prop = next(row for row in bom["metadata"]["properties"] if row["name"] == adoption.sbom.RELEASE_TARGET_PROPERTY)
+    assert json.loads(prop["value"]) == adoption.python_targets.metadata(target)
+    assert any("source mapping" in line for line in result["limitations"])
+
+
+@pytest.mark.parametrize("change", ["missing", "cp313", "wrong-patch", "default-invocation"])
+def test_cp314_adoption_rejects_stale_or_cross_target_receipts_before_output(tmp_path, monkeypatch, change):
+    source, checksum, output, redist = _cp314_preparation_fixture(tmp_path, monkeypatch)
+    receipt_path = source / "preparation-receipt.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    if change == "missing":
+        receipt.pop("python_target")
+    elif change == "cp313":
+        receipt["python_target"] = adoption.python_targets.metadata(adoption.python_targets.DEFAULT_TARGET)
+    elif change == "wrong-patch":
+        receipt["python_target"]["pep508_environment"]["python_full_version"] = "3.14.9"
+    receipt_path.write_text(json.dumps(receipt))
+    kwargs = {} if change == "default-invocation" else {"python_target": adoption.python_targets.CP314_TARGET}
+    with pytest.raises(ValueError, match="receipt"):
+        adoption.prepare(source, checksum, output, [], profile=adoption.candidate.NO_NETWORK_PROFILE,
+                         msvc_redist_root=redist, **kwargs)
+    assert not output.exists()
 
 
 @pytest.mark.parametrize("relative", ["source-inputs/pyqt6-6.12.1.tar.gz", "source-inputs/pyqt6_sip-13.13.1.tar.gz",

@@ -33,6 +33,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app.logs.logger import log_error, log_info
+from app.core.safety_policy import is_safety_dry_run
 from app.network.npcap_check import check_npcap
 
 __all__ = ["LanCutPanel"]
@@ -56,7 +57,11 @@ class LanCutPanel(QWidget):
         self._scan_done.connect(self._on_scan_done)
         self._a2s_update.connect(self._on_a2s_snapshot)
         # Defer first scan so UI renders before the network thread runs
-        QTimer.singleShot(500, self._start_scan)
+        self._schedule_initial_scan()
+
+    def _schedule_initial_scan(self) -> None:
+        if not is_safety_dry_run(getattr(self._view, "controller", None)):
+            QTimer.singleShot(500, self._start_scan)
 
     # ------------------------------------------------------------------
     # UI
@@ -202,6 +207,8 @@ class LanCutPanel(QWidget):
     # Scanning
     # ------------------------------------------------------------------
     def _start_scan(self) -> None:
+        if is_safety_dry_run(getattr(self._view, "controller", None)):
+            return
         self.btn_scan.setEnabled(False)
         self.btn_scan.setText("SCANNING…")
 
