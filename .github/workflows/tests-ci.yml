@@ -2,29 +2,7 @@ name: tests-ci
 
 on:
   pull_request:
-    paths:
-      - 'app/**'
-      - 'bench/**'
-      - 'docs/**/*.py'
-      - 'packaging/**'
-      - 'plugins/**/*.py'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'tools/**/*.py'
-      - 'dupez.py'
-      - 'dupez_helper.py'
-      - 'dupez_single_instance.py'
-      - '.github/workflows/**'
-      - 'pytest.ini'
-      - 'ruff.toml'
-      - 'requirements.in'
-      - 'requirements.txt'
-      - 'requirements-locked.header'
-      - 'requirements-locked.txt'
-      - 'requirements-test.in'
-      - 'requirements-test-locked.txt'
-      - 'requirements-hardware-test.in'
-      - 'requirements-hardware-test-locked.txt'
+    # Required checks must report for every PR, including documentation changes.
   push:
     branches: [main]
     paths:

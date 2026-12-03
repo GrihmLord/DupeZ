@@ -25,18 +25,7 @@ on:
       - "scripts/verify_requirements_lock.py"
       - ".github/workflows/requirements-lock.yml"
   pull_request:
-    paths:
-      - "requirements.in"
-      - "requirements-locked.txt"
-      - "requirements-test.in"
-      - "requirements-test-locked.txt"
-      - "requirements-hardware-test.in"
-      - "requirements-hardware-test-locked.txt"
-      - "packaging/requirements-build.in"
-      - "packaging/requirements-build-locked.txt"
-      - "scripts/lock-requirements.*"
-      - "scripts/verify_requirements_lock.py"
-      - ".github/workflows/requirements-lock.yml"
+    # Required checks must report for every PR, including workflow-only changes.
 
 permissions:
   contents: read

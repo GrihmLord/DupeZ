@@ -4,6 +4,9 @@ import json
 
 from pathlib import Path
 
+import pytest
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,8 +15,50 @@ def _read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
-def test_tests_ci_triggers_for_every_python_source_area_and_configuration():
-    workflow = _read(".github/workflows/tests-ci.yml")
+def _workflow(filename: str) -> dict:
+    # BaseLoader preserves GitHub's "on" event key instead of treating it as
+    # the YAML 1.1 boolean True, and keeps matrix versions as strings.
+    return yaml.load(_read(f".github/workflows/{filename}"), Loader=yaml.BaseLoader)
+
+
+@pytest.mark.parametrize("filename, required_jobs", [
+    ("codeql.yml", {"analyze": "Analyze Python"}),
+    ("dependency-review.yml", {"dependency-review": "dependency-review"}),
+    ("frozen-smoke.yml", {"build-frozen-variants": "GPU and Compat frozen boundary"}),
+    ("requirements-lock.yml", {
+        "verify-lock": "Lockfile contract and installability",
+        "verify-build-lock": "Build-tool lock contract and installability",
+        "verify-test-lock": "Test-tool lock contract and installability",
+        "verify-hardware-test-lock": "verify-hardware-test-lock",
+    }),
+    ("secret-scan.yml", {name: name for name in ("gitleaks", "detect-secrets")}),
+    ("source-preflight.yml", {"source-preflight": "Exact-head source release policy"}),
+    ("tests-ci.yml", {"pytest": "pytest", "ruff": "ruff", "ast-lint": "ast-lint"}),
+])
+def test_required_checks_report_for_every_pull_request(filename, required_jobs):
+    workflow = _workflow(filename)
+    events = workflow["on"]
+    assert "pull_request" in events
+    assert "pull_request_target" not in events
+    trigger = events["pull_request"] or {}
+    # A skipped workflow never reports its required checks. This covers any
+    # changed path, including README-only and dependency-review-action PRs.
+    assert not set(trigger) - {"branches"}, filename
+    assert trigger.get("branches", ["main"]) == ["main"], filename
+    for job_id, check_name in required_jobs.items():
+        job = workflow["jobs"][job_id]
+        assert job.get("name", job_id) == check_name
+        assert "if" not in job, (filename, job_id)
+        assert "continue-on-error" not in job, (filename, job_id)
+        assert job["steps"], (filename, job_id)
+    if filename == "tests-ci.yml":
+        assert workflow["jobs"]["pytest"]["strategy"]["matrix"]["python-version"] == [
+            "3.12", "3.13",
+        ]
+
+
+def test_tests_ci_push_covers_every_python_source_area_and_configuration():
+    push_paths = _workflow("tests-ci.yml")["on"]["push"]["paths"]
 
     required_paths = (
         "app/**",
@@ -40,7 +85,7 @@ def test_tests_ci_triggers_for_every_python_source_area_and_configuration():
         "requirements-hardware-test-locked.txt",
     )
     for path in required_paths:
-        assert workflow.count(f"- '{path}'") == 2, path
+        assert path in push_paths, path
 
 
 def test_tests_ci_runs_pinned_ruff_and_parses_every_tracked_python_file():
@@ -90,22 +135,8 @@ def test_hardware_actions_share_the_node24_runner_contract():
     assert "GitHub Actions runner 2.327.1 or newer" in workflow
 
 
-def test_dependency_review_is_blocking_for_every_dependency_manifest():
+def test_dependency_review_is_blocking():
     workflow = _read(".github/workflows/dependency-review.yml")
-
-    for path in (
-        "requirements.in",
-        "requirements.txt",
-        "requirements-locked.header",
-        "requirements-locked.txt",
-        "requirements-test.in",
-        "requirements-test-locked.txt",
-        "requirements-hardware-test.in",
-        "requirements-hardware-test-locked.txt",
-        "packaging/requirements-build.in",
-        "packaging/requirements-build-locked.txt",
-    ):
-        assert f'- "{path}"' in workflow, path
 
     assert "actions/dependency-review-action@" in workflow
     assert "fail-on-severity: moderate" in workflow
@@ -115,6 +146,7 @@ def test_dependency_review_is_blocking_for_every_dependency_manifest():
 
 def test_lock_workflow_verifies_runtime_and_build_tool_graphs():
     workflow = _read(".github/workflows/requirements-lock.yml")
+    push_paths = _workflow("requirements-lock.yml")["on"]["push"]["paths"]
 
     for path in (
         "requirements.in",
@@ -126,7 +158,7 @@ def test_lock_workflow_verifies_runtime_and_build_tool_graphs():
         "packaging/requirements-build.in",
         "packaging/requirements-build-locked.txt",
     ):
-        assert workflow.count(f'- "{path}"') == 2, path
+        assert path in push_paths, path
 
     assert "--requirements requirements.in" in workflow
     assert "--lock requirements-locked.txt" in workflow
@@ -140,19 +172,6 @@ def test_lock_workflow_verifies_runtime_and_build_tool_graphs():
     assert "verify-test-lock:" in workflow
     assert "verify-hardware-test-lock:" in workflow
     assert "runs-on: windows-latest" in workflow
-    push_paths = workflow[
-        workflow.index("  push:") : workflow.index("  pull_request:")
-    ]
-    pull_paths = workflow[
-        workflow.index("  pull_request:") : workflow.index("\npermissions:")
-    ]
-    for path in (
-        "requirements-hardware-test.in",
-        "requirements-hardware-test-locked.txt",
-    ):
-        assert f'- "{path}"' in pull_paths
-        assert f'- "{path}"' in push_paths
-
     hardware_job = workflow[workflow.index("  verify-hardware-test-lock:") :]
     for token in (
         "runs-on: windows-latest",
