@@ -41,6 +41,7 @@ def test_opening_settings_does_not_apply_saved_appearance(appearance):
     assert dialog.theme_combo.currentText() == "light"
     assert dialog.rainbow_speed_slider.value() == 42
     assert dialog.speed_label.text() == "4.2"
+    assert dialog.rainbow_speed_slider.accessibleDescription() == "Current speed 4.2"
     assert manager.get_current_theme() == "dark"
     assert manager.get_rainbow_speed() == 2.0
 
@@ -83,6 +84,8 @@ def test_save_persists_rainbow_selection_and_speed(appearance, monkeypatch, tmp_
     monkeypatch.setattr(QMessageBox, "information", lambda *_args: None)
     dialog.start_rainbow_btn.click()
     dialog.rainbow_speed_slider.setValue(51)
+    assert dialog.rainbow_speed_slider.accessibleName() == "Rainbow animation speed in tenths"
+    assert dialog.rainbow_speed_slider.accessibleDescription() == "Current speed 5.1"
     assert dialog.theme_combo.currentText() == "rainbow"
     dialog.save_settings()
 

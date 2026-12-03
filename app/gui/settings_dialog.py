@@ -478,16 +478,19 @@ class SettingsDialog(QDialog):
 
         speed_row = QHBoxLayout()
         self.rainbow_speed_slider = QSlider(Qt.Orientation.Horizontal)
-        self.rainbow_speed_slider.setAccessibleName("Rainbow animation speed")
+        self.rainbow_speed_slider.setAccessibleName("Rainbow animation speed in tenths")
         self.rainbow_speed_slider.setRange(1, 100)
         self.rainbow_speed_slider.setValue(20)
         self.rainbow_speed_slider.valueChanged.connect(self.on_rainbow_speed_changed)
-        speed_row.addWidget(QLabel("Speed:"))
+        speed_caption = QLabel("Animation &speed:")
+        speed_caption.setBuddy(self.rainbow_speed_slider)
+        speed_row.addWidget(speed_caption)
         speed_row.addWidget(self.rainbow_speed_slider, 1)
 
-        self.speed_label = QLabel("2.0")
+        self.speed_label = QLabel()
         self.speed_label.setObjectName("speed_value")
         speed_row.addWidget(self.speed_label)
+        self._update_rainbow_speed_label(self.rainbow_speed_slider.value() / 10)
         r_lay.addLayout(speed_row)
 
         btn_row = QHBoxLayout()
@@ -794,7 +797,7 @@ class SettingsDialog(QDialog):
             elif isinstance(widget, QLineEdit):
                 widget.setText(str(val))
         self.rainbow_speed_slider.setValue(round(s.rainbow_speed * 10))
-        self.speed_label.setText(f"{self.rainbow_speed_slider.value() / 10:.1f}")
+        self._update_rainbow_speed_label(self.rainbow_speed_slider.value() / 10)
         if hasattr(s, 'whitelist') and s.whitelist:
             self.whitelist_edit.setPlainText('\n'.join(s.whitelist))
         cidrs = getattr(s, 'allowed_target_cidrs', None)
@@ -1015,10 +1018,15 @@ class SettingsDialog(QDialog):
         except Exception as e:
             log_error(f"Error applying theme {theme_name}: {e}")
 
+    def _update_rainbow_speed_label(self, speed: float) -> None:
+        display_speed = f"{speed:.1f}"
+        self.speed_label.setText(display_speed)
+        self.rainbow_speed_slider.setAccessibleDescription(f"Current speed {display_speed}")
+
     def on_rainbow_speed_changed(self, value: int) -> None:
         try:
             speed = value / 10.0
-            self.speed_label.setText(f"{speed:.1f}")
+            self._update_rainbow_speed_label(speed)
             theme = self._tm()
             if theme.get_rainbow_speed() != speed:
                 theme.set_rainbow_speed(speed)
