@@ -37,20 +37,20 @@ pywin32>=306; sys_platform == 'win32'
 # PyQt release bindings when both are frozen into one executable.
 requests>=2.34.2
 # Remove the compromised emSign trust chain; retain a reviewed October bundle.
-certifi>=2026.10.19,<2026.11
+certifi>=2026.11.20,<2026.12
 # Security floors for Requests' direct runtime dependencies. Narrow upper
 # bounds minimize release drift while clearing the v5.8.0 advisories.
 # 2.8.0 fixes the September 2026 proxy-TLS and chunked-streaming advisories.
 urllib3>=2.8.0,<2.9
-idna>=3.18,<3.19
+idna>=3.20,<3.21
 
 # mDNS hostname resolution — 4th-stage fallback in the hostname chain.
 # Stay on the patched 0.150.0 compatibility line for v5.8.0.
-zeroconf>=0.150.0,<0.150.1
+zeroconf>=0.154.0,<0.154.1
 
 # ── Data / Export ────────────────────────────────────────────────────
 openpyxl>=3.1.0
-numpy>=2.4.6
+numpy>=2.5.5
 
 # ── Cryptography ────────────────────────────────────────────────────
 # AES-256-GCM envelope encryption for secrets, Ed25519 for update
@@ -59,7 +59,7 @@ numpy>=2.4.6
 cryptography>=50.0.2,<50.1
 
 # ── Config ───────────────────────────────────────────────────────────
-PyYAML>=6.0.1
+PyYAML>=6.0.4
 
 # ── GPC / Cronus Device Bridge ─────────────────────────────────────
 pyserial>=3.5
@@ -69,4 +69,4 @@ pyserial>=3.5
 # it pulls torch/CUDA packages, bloats release artifacts, and is excluded by
 # PyInstaller. The voice UI degrades cleanly when whisper is absent; install it
 # manually on workstations that need local voice control.
-sounddevice>=0.4.6
+sounddevice>=0.5.6
