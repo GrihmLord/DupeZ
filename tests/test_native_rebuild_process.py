@@ -1,6 +1,7 @@
 """Inert Python children exercise Windows compiler job ownership."""
 import ctypes
 from ctypes import wintypes
+import inspect
 import json
 import os
 from pathlib import Path
@@ -76,21 +77,53 @@ def test_invalid_environment_rejected_before_launch(tmp_path):
         process.run_owned([sys.executable], cwd=tmp_path, env={"BAD=KEY": "value"}, stdout=None, timeout=1)
 
 
+def _file_handle_identity(handle):
+    # Keep this probe self-contained so the parent and child run the same query.
+    import ctypes
+    from ctypes import wintypes
+
+    class FileIdInfo(ctypes.Structure):
+        _fields_ = [("volume", ctypes.c_ulonglong), ("file_id", ctypes.c_ubyte * 16)]
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    query = kernel.GetFileInformationByHandleEx
+    query.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    info = FileIdInfo()
+    if not query(handle, 18, ctypes.byref(info), ctypes.sizeof(info)):  # FileIdInfo
+        return {"error": ctypes.get_last_error()}
+    return {"volume": info.volume, "file_id": bytes(info.file_id).hex()}
+
+
 def test_child_does_not_inherit_unlisted_handle(tmp_path, monkeypatch):
     import msvcrt
 
     env = environment(tmp_path, monkeypatch)
     with (tmp_path / "unrelated").open("xb") as other, (tmp_path / "output.log").open("xb") as stream:
         handle = msvcrt.get_osfhandle(other.fileno())
+        expected_identity = _file_handle_identity(handle)
+        assert "file_id" in expected_identity
         os.set_handle_inheritable(handle, True)
-        script = ("import ctypes,json;from ctypes import wintypes;k=ctypes.WinDLL('kernel32',use_last_error=True);"
-                  "k.GetHandleInformation.argtypes=[wintypes.HANDLE,ctypes.POINTER(wintypes.DWORD)];"
-                  "flags=wintypes.DWORD();print(json.dumps({'inherited':bool(k.GetHandleInformation(" + str(handle) + ",ctypes.byref(flags)))}))")
+        script = inspect.getsource(_file_handle_identity) + (
+            "\nimport json,sys\nprint(json.dumps(_file_handle_identity(int(sys.argv[1]))))\n"
+        )
+        command = [sys.executable, "-I", "-c", script, str(handle)]
         try:
-            assert process.run_owned([sys.executable, "-I", "-c", script], cwd=tmp_path, env=env, stdout=stream, timeout=10) == 0
+            # A valid child handle can reuse the same numeric value without
+            # referring to our file. First prove the probe detects this file
+            # when inheritance is explicitly allowed.
+            startup = subprocess.STARTUPINFO()
+            startup.lpAttributeList = {"handle_list": [handle]}
+            control = subprocess.run(
+                command, cwd=tmp_path, env=env, startupinfo=startup,
+                close_fds=True, capture_output=True, text=True, timeout=10,
+                check=True, creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+            assert json.loads(control.stdout) == expected_identity
+            assert process.run_owned(command, cwd=tmp_path, env=env, stdout=stream, timeout=10) == 0
         finally:
             os.set_handle_inheritable(handle, False)
-    assert json.loads((tmp_path / "output.log").read_text()) == {"inherited": False}
+    assert json.loads((tmp_path / "output.log").read_text()) != expected_identity
 
 
 @pytest.mark.parametrize("failed_api", ["AssignProcessToJobObject", "ResumeThread"])
