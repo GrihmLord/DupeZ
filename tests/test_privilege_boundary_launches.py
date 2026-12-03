@@ -1054,6 +1054,7 @@ def test_map_host_frozen_runtime_fails_before_listen_or_spawn(monkeypatch) -> No
 
     QCoreApplication.instance() or QCoreApplication([])
     monkeypatch.setattr(launcher.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(launcher, "qt_network_enabled", lambda: True)
     monkeypatch.setattr(
         launcher,
         "_spawn_unelevated",
