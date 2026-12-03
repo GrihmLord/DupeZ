@@ -4,13 +4,15 @@
 # DupeZ v5.8.0
 
   <p><strong>Network testing, diagnostics, and connection analysis for Windows.</strong></p>
+  <p>This checkout contains development source. The published release badge links to downloadable builds.</p>
 
   <p>
     <img src="https://img.shields.io/badge/platform-Windows_x64-0078D4?style=flat-square" alt="Platform: Windows x64">
     <img src="https://img.shields.io/badge/interface-PyQt6-41CD52?style=flat-square" alt="Interface: PyQt6">
     <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-green?style=flat-square" alt="Python: 3.12 or 3.13">
     <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0--only-00B8D9?style=flat-square" alt="License: GPL-3.0-only"></a>
-    <a href="#release-status"><img src="https://img.shields.io/badge/v5.8.0-in_preparation-D99A26?style=flat-square" alt="v5.8.0: in preparation"></a>
+    <a href="https://github.com/GrihmLord/DupeZ/releases/latest"><img src="https://img.shields.io/github/v/release/GrihmLord/DupeZ?style=flat-square&amp;label=published%20release" alt="Latest published GitHub release"></a>
+    <a href="#release-status"><img src="https://img.shields.io/badge/source_v5.8.0-in_preparation-D99A26?style=flat-square" alt="Development source v5.8.0: in preparation"></a>
   </p>
 
   <p>
@@ -33,9 +35,12 @@ It is designed for devices and networks you own or are explicitly authorized
 to test, including private-server and local lab environments.
 
 > [!NOTE]
-> **v5.8.0 is in preparation.** Local engineering builds and test records are
-> available, but public-release validation is incomplete. Files in `dist/`
-> are not evidence of an approved release. See [release status](#release-status).
+> **This checkout contains v5.8.0 development source.**
+> The [latest GitHub release](https://github.com/GrihmLord/DupeZ/releases/latest)
+> has downloadable assets and version-specific notes. Local engineering builds
+> and test records track progress toward public release.
+> Public-release validation for this source remains incomplete.
+> See [release status](#release-status).
 
 ## Features
 
@@ -59,6 +64,11 @@ does not establish that an effect reached its target. Live effect and hotkey
 acceptance remain part of release validation.
 
 ## Release status
+
+The **published release** badge links to downloadable GitHub release assets.
+The **source version** in this README and [`app/__version__.py`](app/__version__.py)
+identifies this checkout. Each published build is identified by its GitHub
+release tag.
 
 The refreshed application and README reached `main` through
 [merged PR #84](https://github.com/GrihmLord/DupeZ/pull/84). Remaining release work
