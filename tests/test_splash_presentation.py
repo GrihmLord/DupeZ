@@ -5,8 +5,9 @@ from __future__ import annotations
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QLabel
 
+from app.__version__ import __version__
 from app.gui.splash import DupeZSplash
 
 
@@ -40,6 +41,7 @@ def test_splash_keeps_status_and_progress_separate_in_a_narrow_window(splash):
     assert progress.value() == 65
     assert progress.accessibleName() == "Startup progress"
     assert splash._percent_label.text() == "65%"
+    assert splash.findChild(QLabel, "startup_version").text() == f"v{__version__}"
     assert not splash.grab().isNull()
 
 

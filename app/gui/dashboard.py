@@ -12,6 +12,7 @@ from __future__ import annotations
 import gc
 import html
 import os
+import platform
 import threading
 import webbrowser
 from typing import Any, List, Optional
@@ -1886,9 +1887,13 @@ class DupeZDashboard(QMainWindow):
                 elif clicked is btn_browser:
                     updater.open_download()
             else:
+                version = result.get("current_version") or CURRENT_VERSION
+                message = f"You're running DupeZ v{version}."
+                latest = result.get("latest_version")
+                if latest:
+                    message += f"\nThe latest published release is v{latest}."
                 QMessageBox.information(
-                    self, "Up to Date",
-                    f"DupeZ v{result['current_version']} is the latest version.",
+                    self, "Update Check", message,
                 )
         except Exception as exc:
             log_error(f"Update check error: {exc}")
@@ -2092,7 +2097,7 @@ class DupeZDashboard(QMainWindow):
 
     @staticmethod
     def _about_build_info_block(layout: QVBoxLayout) -> None:
-        """ENGINE / ARCH / PLATFORM / RUNTIME info rows."""
+        """Display the architecture, platform, and Python versions."""
         from app.firewall_helper.feature_flag import get_arch
 
         arch = get_arch()
@@ -2106,7 +2111,8 @@ class DupeZDashboard(QMainWindow):
             ("ENGINE", "WinDivert + Clumsy core"),
             ("ARCH", arch_label),
             ("PLATFORM", "Windows 11 / Windows 10 LTSC or ESU (x64)"),
-            ("RUNTIME", "Python 3.12\u20133.13 \u00b7 PyQt6"),
+            ("RUNTIME", f"Python {platform.python_version()} \u00b7 PyQt6"),
+            ("SOURCE", "Python 3.12\u20133.13 supported"),
         ]:
             row = QHBoxLayout()
             lbl = QLabel(label_text)

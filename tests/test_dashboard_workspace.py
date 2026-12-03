@@ -1,13 +1,15 @@
 """Exercise workspace navigation with inert views and no service startup."""
 
+import platform
 from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QTableWidget, QTableWidgetItem, QWidget
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox, QTableWidget, QTableWidgetItem, QWidget
 
+from app.__version__ import __version__
 from app.core.safety_policy import SafetyPolicy
 from app.core.state import AppSettings
 from app.gui import dashboard
@@ -112,6 +114,24 @@ def test_title_bar_displays_the_window_icon(workspace):
     assert mark.width() == mark.height() == 24
     assert not mark.pixmap().isNull()
     assert mark.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+
+def test_title_and_about_show_the_running_build_version(workspace, monkeypatch):
+    version = f"v{__version__}"
+    assert workspace.windowTitle() == f"DupeZ {version}"
+    assert workspace.title_bar.findChild(QLabel, "shell_version").text() == version
+    about = []
+
+    def read_about(dialog):
+        about.append(dialog.findChild(QLabel, "shell_version").text())
+        about.extend(label.text() for label in dialog.findChildren(QLabel))
+        return QDialog.DialogCode.Rejected
+
+    monkeypatch.setattr(QDialog, "exec", read_about)
+    workspace._show_about()
+    assert about[0] == version
+    assert f"Python {platform.python_version()} · PyQt6" in about
+    assert "Python 3.12–3.13 supported" in about
 
 
 @pytest.mark.parametrize("workspace", [AppSettings(theme="rainbow", rainbow_speed=4.5)], indirect=True)

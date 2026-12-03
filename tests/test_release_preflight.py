@@ -287,6 +287,28 @@ def test_release_source_preflight_rejects_fixed_pe_version_drift(
     )
 
 
+def test_release_source_preflight_rejects_stale_pe_product_version(monkeypatch):
+    original_read = release_preflight._read
+
+    def read_with_stale_product_version(relative):
+        text = original_read(relative)
+        if relative == "packaging/version_info.py":
+            text, replacements = re.subn(
+                r"(StringStruct\('ProductVersion',\s+')\d+\.\d+\.\d+\.0",
+                r"\g<1>0.0.0.0",
+                text,
+            )
+            assert replacements == 1
+        return text
+
+    monkeypatch.setattr(release_preflight, "_read", read_with_stale_product_version)
+
+    assert any(
+        "version mismatch: packaging/version_info.py ProductVersion: 0.0.0" in error
+        for error in check_source()
+    )
+
+
 @pytest.mark.parametrize(
     ("relative", "marker"),
     (
