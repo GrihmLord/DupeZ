@@ -27,6 +27,7 @@ QLabel#dialog_title { font-size: 24px; font-weight: 600; }
 QLabel#dialog_subtitle, QLabel#theme_info { font-size: 13px; }
 QLabel#speed_value { font-family: 'JetBrains Mono', Consolas, monospace; font-weight: 600; min-width: 32px; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { border-radius: 3px; padding: 7px 10px; min-height: 24px; font-size: 13px; }
+QSpinBox, QDoubleSpinBox { padding-right: 28px; }
 QCheckBox { spacing: 9px; min-height: 26px; }
 QTextEdit { border-radius: 3px; padding: 10px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; }
 QPushButton { border-radius: 3px; padding: 9px 16px; min-height: 20px; font-size: 13px; }

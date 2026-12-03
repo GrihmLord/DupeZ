@@ -393,9 +393,11 @@ class ClumsyControlView(QWidget):
         self.device_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.device_table.customContextMenuRequested.connect(self._device_context_menu)
         hdr = self.device_table.horizontalHeader()
-        _modes = [QHeaderView.ResizeMode.Fixed] + [QHeaderView.ResizeMode.Stretch]*4 + [QHeaderView.ResizeMode.ResizeToContents]*2
-        for i, mode in enumerate(_modes):
-            hdr.setSectionResizeMode(i, mode)
+        hdr.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        hdr.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
+        hdr.setStretchLastSection(True)
         self.device_table.setColumnWidth(0, 40)
         self.device_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.device_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
@@ -423,6 +425,8 @@ class ClumsyControlView(QWidget):
                 font-weight: 700; font-size: 11px; letter-spacing: 0.5px;
             }
         """)
+        for column, preferred_width in enumerate((112, 88, 96, 84), start=1):
+            hdr.resizeSection(column, max(preferred_width, hdr.sectionSizeHint(column)))
         left_layout.addWidget(self.device_table)
 
         # Device count
@@ -432,9 +436,9 @@ class ClumsyControlView(QWidget):
 
         # ---- RIGHT: Disruption Controls (scrollable) ----
         right_scroll = QScrollArea()
+        right_scroll.setObjectName("control_scroll")
         right_scroll.setWidgetResizable(True)
         right_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         right_scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
 
         right = QWidget()
@@ -864,7 +868,7 @@ class ClumsyControlView(QWidget):
         right_scroll.setMinimumWidth(300)
         splitter.addWidget(left)
         splitter.addWidget(right_scroll)
-        splitter.setSizes([480, 360])
+        splitter.setSizes([360, 390])
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 1)
         splitter.setStyleSheet(

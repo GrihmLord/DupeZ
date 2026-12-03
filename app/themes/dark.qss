@@ -208,6 +208,35 @@ QTextEdit:disabled, QPlainTextEdit:disabled {
     color: #8e9382;
     border-color: #414638;
 }
+QSpinBox, QDoubleSpinBox { padding-right: 28px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    width: 21px;
+    margin: 2px 2px 0px 0px;
+    border-left: 1px solid #414638;
+    background: #252b20;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+    width: 21px;
+    margin: 0px 2px 2px 0px;
+    border-left: 1px solid #414638;
+    background: #252b20;
+}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover { background: #333b2a; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url("@theme_dir@/step-up.svg");
+    width: 10px;
+    height: 6px;
+}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url("@theme_dir@/step-down.svg");
+    width: 10px;
+    height: 6px;
+}
 QComboBox { padding-right: 26px; }
 QComboBox QAbstractItemView {
     background: #1c2019;

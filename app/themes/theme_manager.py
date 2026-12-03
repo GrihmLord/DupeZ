@@ -7,6 +7,7 @@ Handles light, dark, and rainbow themes with dynamic color generation
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import time
 from typing import Dict, Optional
 from PyQt6.QtCore import QTimer, QObject, pyqtSignal
@@ -95,7 +96,9 @@ class ThemeManager(QObject):
             try:
                 if os.path.exists(filepath):
                     with open(filepath, 'r', encoding='utf-8') as f:
-                        self.theme_styles[theme_name] = f.read()
+                        self.theme_styles[theme_name] = f.read().replace(
+                            "@theme_dir@", Path(self.themes_dir).as_posix()
+                        )
                     log_info(f"Loaded theme: {theme_name}")
                 else:
                     log_info(f"Theme file not found (will use dynamic): {filepath}")
