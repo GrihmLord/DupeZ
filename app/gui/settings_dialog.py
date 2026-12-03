@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
                               QFrame)
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor
 from app.logs.logger import log_info, log_error
 from app.core.state import AppSettings
@@ -54,6 +54,7 @@ class SettingsDialog(QDialog):
         self.current_settings = current_settings
         self.new_settings = current_settings
         self.controller = controller
+        self._opening_appearance = self._appearance()
 
         self.setWindowTitle("DupeZ Settings")
         self.setModal(True)
@@ -441,27 +442,28 @@ class SettingsDialog(QDialog):
         t_lay = QVBoxLayout()
 
         row = QHBoxLayout()
-        row.addWidget(QLabel("Theme:"))
         self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["dark", "light", "hacker", "rainbow"])
-        self.theme_combo.currentTextChanged.connect(self.on_theme_selected)
+        available = self._tm().get_available_themes()
+        themes = [name for name in ("dark", "light", "hacker", "rainbow") if name in available]
+        self.theme_combo.addItems(themes)
+        self.theme_combo.currentTextChanged.connect(self.apply_theme)
+        theme_label = QLabel("&Theme:")
+        theme_label.setBuddy(self.theme_combo)
+        row.addWidget(theme_label)
         row.addWidget(self.theme_combo, 1)
-
-        self.apply_theme_btn = QPushButton("Apply")
-        self.apply_theme_btn.setObjectName("apply_theme_btn")
-        self.apply_theme_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.apply_theme_btn.clicked.connect(self.apply_selected_theme)
-        row.addWidget(self.apply_theme_btn)
         t_lay.addLayout(row)
+        hint = QLabel("Preview a theme here. Save changes to use it next time.")
+        hint.setWordWrap(True)
+        t_lay.addWidget(hint)
 
         # Quick theme buttons
         qrow = QHBoxLayout()
         qrow.setSpacing(6)
-        for name in ("Dark", "Light", "Hacker", "Rainbow"):
-            btn = QPushButton(name)
+        for name in themes:
+            btn = QPushButton(name.title())
             btn.setObjectName("quick_theme_btn")
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            btn.clicked.connect(lambda checked, n=name.lower(): self.apply_theme(n))
+            btn.clicked.connect(lambda checked, n=name: self.apply_theme(n))
             qrow.addWidget(btn)
             # Store references for later
             setattr(self, f"{name.lower()}_theme_btn", btn)
@@ -475,11 +477,12 @@ class SettingsDialog(QDialog):
         r_lay = QVBoxLayout()
 
         speed_row = QHBoxLayout()
-        speed_row.addWidget(QLabel("Speed:"))
         self.rainbow_speed_slider = QSlider(Qt.Orientation.Horizontal)
+        self.rainbow_speed_slider.setAccessibleName("Rainbow animation speed")
         self.rainbow_speed_slider.setRange(1, 100)
         self.rainbow_speed_slider.setValue(20)
         self.rainbow_speed_slider.valueChanged.connect(self.on_rainbow_speed_changed)
+        speed_row.addWidget(QLabel("Speed:"))
         speed_row.addWidget(self.rainbow_speed_slider, 1)
 
         self.speed_label = QLabel("2.0")
@@ -790,6 +793,8 @@ class SettingsDialog(QDialog):
                 widget.setCurrentText(str(val))
             elif isinstance(widget, QLineEdit):
                 widget.setText(str(val))
+        self.rainbow_speed_slider.setValue(round(s.rainbow_speed * 10))
+        self.speed_label.setText(f"{self.rainbow_speed_slider.value() / 10:.1f}")
         if hasattr(s, 'whitelist') and s.whitelist:
             self.whitelist_edit.setPlainText('\n'.join(s.whitelist))
         cidrs = getattr(s, 'allowed_target_cidrs', None)
@@ -815,6 +820,7 @@ class SettingsDialog(QDialog):
                 d[key] = widget.currentText()
             elif isinstance(widget, QLineEdit):
                 d[key] = widget.text()
+        d['rainbow_speed'] = self.rainbow_speed_slider.value() / 10
         d['whitelist'] = (self.whitelist_edit.toPlainText().split('\n')
                           if self.whitelist_edit.toPlainText() else [])
         d['allowed_target_cidrs'] = [
@@ -832,7 +838,8 @@ class SettingsDialog(QDialog):
     def _load_settings(self) -> None:
         """Populate all controls from current_settings."""
         try:
-            self._apply_settings_to_widgets(self.current_settings)
+            with QSignalBlocker(self.theme_combo), QSignalBlocker(self.rainbow_speed_slider):
+                self._apply_settings_to_widgets(self.current_settings)
         except Exception as e:
             log_error(f"Error loading settings: {e}")
 
@@ -860,8 +867,11 @@ class SettingsDialog(QDialog):
             if self.controller:
                 self.controller.update_settings(new_settings)
             self.new_settings = new_settings
+            self.on_rainbow_speed_changed(self.rainbow_speed_slider.value())
+            self.apply_theme(new_settings.theme)
+            self._opening_appearance = self._appearance()
             self.settings_changed.emit({k: d[k] for k in (
-                'theme', 'auto_refresh', 'refresh_interval', 'show_device_icons',
+                'theme', 'rainbow_speed', 'auto_refresh', 'refresh_interval', 'show_device_icons',
                 'show_status_indicators', 'compact_view', 'show_notifications', 'sound_alerts')})
             log_info("Settings saved")
 
@@ -979,31 +989,29 @@ class SettingsDialog(QDialog):
         from app.themes.theme_manager import get_theme_manager
         return get_theme_manager()
 
-    def on_theme_selected(self, theme_name: str) -> None:
-        """Apply theme immediately when the combo selection changes."""
-        try:
-            self.apply_theme(theme_name)
-        except Exception as e:
-            log_error(f"Error handling theme selection: {e}")
+    def _appearance(self) -> tuple[str, float, bool]:
+        theme = self._tm()
+        return theme.get_current_theme(), theme.get_rainbow_speed(), theme.is_rainbow_active()
 
-    def apply_selected_theme(self) -> None:
-        try:
-            self.apply_theme(self.theme_combo.currentText())
-        except Exception as e:
-            log_error(f"Error applying selected theme: {e}")
+    def done(self, result: int) -> None:
+        if result != QDialog.DialogCode.Accepted and self._appearance() != self._opening_appearance:
+            name, speed, animated = self._opening_appearance
+            theme = self._tm()
+            theme.set_rainbow_speed(speed)
+            theme.apply_theme(name)
+            if name == "rainbow" and not animated:
+                theme.stop_rainbow_mode()
+        super().done(result)
 
     def apply_theme(self, theme_name: str) -> None:
         try:
             tm = self._tm()
-            if tm.get_current_theme() == theme_name:
-                return
-            if tm.apply_theme(theme_name):
-                self.theme_combo.blockSignals(True)
-                self.theme_combo.setCurrentText(theme_name)
-                self.theme_combo.blockSignals(False)
-                self.setStyleSheet(SETTINGS_STYLE)
-                self.update_theme_info()
-                log_info(f"Theme applied: {theme_name}")
+            if theme_name == "rainbow":
+                self.on_rainbow_speed_changed(self.rainbow_speed_slider.value())
+            tm.apply_theme(theme_name)
+            with QSignalBlocker(self.theme_combo):
+                self.theme_combo.setCurrentText(tm.get_current_theme())
+            self.update_theme_info()
         except Exception as e:
             log_error(f"Error applying theme {theme_name}: {e}")
 
@@ -1011,28 +1019,17 @@ class SettingsDialog(QDialog):
         try:
             speed = value / 10.0
             self.speed_label.setText(f"{speed:.1f}")
-            self._tm().set_rainbow_speed(speed)
+            theme = self._tm()
+            if theme.get_rainbow_speed() != speed:
+                theme.set_rainbow_speed(speed)
         except Exception as e:
             log_error(f"Error changing rainbow speed: {e}")
 
     def start_rainbow_mode(self) -> None:
-        try:
-            self._tm().start_rainbow_mode()
-            self.setStyleSheet(SETTINGS_STYLE)
-            self.update_theme_info()
-        except Exception as e:
-            log_error(f"Error starting rainbow mode: {e}")
+        self.apply_theme("rainbow")
 
     def stop_rainbow_mode(self) -> None:
-        try:
-            tm = self._tm()
-            tm.stop_rainbow_mode()
-            tm.apply_theme("dark")
-            self.theme_combo.setCurrentText("dark")
-            self.setStyleSheet(SETTINGS_STYLE)
-            self.update_theme_info()
-        except Exception as e:
-            log_error(f"Error stopping rainbow mode: {e}")
+        self.apply_theme("dark")
 
     def update_theme_info(self) -> None:
         try:
@@ -1040,11 +1037,7 @@ class SettingsDialog(QDialog):
             current = tm.get_current_theme()
             rainbow = tm.is_rainbow_active()
 
-            text = f"Current Theme: {current.title()}"
-            if rainbow:
-                text += f"  •  Rainbow Active (Speed {tm.get_rainbow_speed():.1f})"
-
-            self.theme_info_label.setText(text)
+            self.theme_info_label.setText(f"Current theme: {current.title()}")
             self.start_rainbow_btn.setEnabled(not rainbow)
             self.stop_rainbow_btn.setEnabled(rainbow)
         except Exception as e:

@@ -105,6 +105,7 @@ class AppSettings:
 
     # UI
     theme: str = "dark"
+    rainbow_speed: float = field(default=2.0, kw_only=True)
     auto_refresh: bool = True
     refresh_interval: int = 120
     show_device_icons: bool = True
@@ -155,6 +156,13 @@ class AppSettings:
     def __post_init__(self) -> None:
         if self.whitelist is None:
             self.whitelist = []
+        theme = self.theme.strip().lower() if isinstance(self.theme, str) else ""
+        self.theme = theme if theme in {"dark", "light", "hacker", "rainbow"} else "dark"
+        speed = self.rainbow_speed
+        if type(speed) in (int, float) and 0.1 <= speed <= 10.0:
+            self.rainbow_speed = float(speed)
+        else:
+            self.rainbow_speed = 2.0
         renderer = (
             self.map_renderer.strip().lower()
             if isinstance(self.map_renderer, str)

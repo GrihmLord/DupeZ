@@ -18,6 +18,7 @@ from typing import Any, List, Optional
 
 from PyQt6.QtCore import (
     Q_ARG,
+    QEvent,
     QMetaObject,
     QPoint,
     QSize,
@@ -207,7 +208,11 @@ class DupeZDashboard(QMainWindow):
             w, h,
         )
         self.setMinimumSize(900, 600)
-        self._apply_theme()
+        settings = getattr(getattr(self.controller, "state", None), "settings", None)
+        self._apply_theme(
+            getattr(settings, "theme", "dark"),
+            rainbow_speed=getattr(settings, "rainbow_speed", 2.0),
+        )
 
         # Central widget
         central = QWidget()
@@ -710,7 +715,11 @@ class DupeZDashboard(QMainWindow):
 
     def _tray_show_window(self) -> None:
         """Restore window from tray."""
-        self.showNormal()
+        if self.isMaximized():
+            self.showMaximized()
+        else:
+            self.showNormal()
+        self._sync_maximize_button()
         self.activateWindow()
         self.raise_()
         if self.tray_icon:
@@ -759,11 +768,13 @@ class DupeZDashboard(QMainWindow):
 
     # ── Theme ───────────────────────────────────────────────────────
 
-    def _apply_theme(self, theme_name: str = "dark") -> None:
+    def _apply_theme(self, theme_name: str = "dark", *, rainbow_speed: float = 2.0) -> None:
         """Apply the shared theme to the entire workspace."""
         try:
             from app.themes.theme_manager import get_theme_manager
-            if get_theme_manager().apply_theme(theme_name):
+            theme = get_theme_manager()
+            theme.set_rainbow_speed(rainbow_speed)
+            if theme.apply_theme(theme_name) or theme.apply_theme("dark"):
                 if self.styleSheet():
                     self.setStyleSheet("")
                 return
@@ -2131,6 +2142,12 @@ class DupeZDashboard(QMainWindow):
         layout.addWidget(support_text)
 
     # ── Frameless window: drag & resize ─────────────────────────────
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802
+        """Keep the title-bar action in sync with native window changes."""
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "btn_maximize"):
+            self._sync_maximize_button()
 
     def _toggle_maximize(self) -> None:
         """Toggle between maximised and normal window state."""

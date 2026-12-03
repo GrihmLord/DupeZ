@@ -145,6 +145,8 @@ class ThemeManager(QObject):
 
             # Prevent infinite loops by checking if theme is already applied
             if self._theme_applied and self.current_theme == theme_name:
+                if theme_name == "rainbow":
+                    self._ensure_rainbow_timer()
                 log_info(f"Theme {theme_name} is already applied")
                 return True
 

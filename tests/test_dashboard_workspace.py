@@ -9,6 +9,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QLabel, QWidget
 
 from app.core.safety_policy import SafetyPolicy
+from app.core.state import AppSettings
 from app.gui import dashboard
 from app.themes import theme_manager
 
@@ -27,7 +28,7 @@ class _MapView(QWidget):
 
 
 @pytest.fixture
-def workspace(monkeypatch):
+def workspace(monkeypatch, request):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])
     old_style = app.styleSheet()
@@ -40,7 +41,8 @@ def workspace(monkeypatch):
     monkeypatch.setattr(dashboard, "NetworkToolsView", lambda **_kwargs: QWidget())
     monkeypatch.setattr(dashboard, "HelpPanel", QWidget)
     monkeypatch.setattr(dashboard, "_get_is_admin", lambda: False)
-    for method in ("_setup_tray", "_setup_tray_hotkey", "_setup_disruption_hotkeys",
+    monkeypatch.setattr(dashboard.DupeZDashboard, "_setup_tray", lambda self: setattr(self, "tray_icon", None))
+    for method in ("_setup_tray_hotkey", "_setup_disruption_hotkeys",
                    "_register_gui_toast", "_check_npcap_on_startup"):
         monkeypatch.setattr(dashboard.DupeZDashboard, method, lambda _self: None)
 
@@ -52,6 +54,7 @@ def workspace(monkeypatch):
         ),
     )
     controller = SimpleNamespace(
+        state=SimpleNamespace(settings=getattr(request, "param", AppSettings())),
         safety_policy=SafetyPolicy(dry_run=True),
         get_startup_health=lambda: {},
         plugin_loader=SimpleNamespace(get_ui_panel_plugins=lambda: [extension]),
@@ -66,6 +69,7 @@ def workspace(monkeypatch):
         yield window
     finally:
         sip.delete(window)
+        theme.stop_rainbow_mode()
         app.setStyleSheet(old_style)
         app.processEvents()
 
@@ -100,3 +104,38 @@ def test_title_bar_displays_the_window_icon(workspace):
     assert mark.width() == mark.height() == 24
     assert not mark.pixmap().isNull()
     assert mark.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+
+@pytest.mark.parametrize("workspace", [AppSettings(theme="rainbow", rainbow_speed=4.5)], indirect=True)
+def test_dashboard_starts_with_saved_appearance(workspace):
+    theme = theme_manager.get_theme_manager()
+    assert theme.get_current_theme() == "rainbow"
+    assert theme.get_rainbow_speed() == 4.5
+    assert theme.is_rainbow_active()
+
+
+@pytest.mark.parametrize("maximized", [False, True])
+@pytest.mark.parametrize("hide_method", ["_minimize_to_tray_action", "showMinimized"])
+def test_tray_restore_preserves_the_window_state(workspace, maximized, hide_method):
+    if maximized:
+        workspace.showMaximized()
+    getattr(workspace, hide_method)()
+    workspace._tray_show_window()
+    QApplication.processEvents()
+
+    assert workspace.isVisible()
+    assert not workspace.isMinimized()
+    assert workspace.isMaximized() is maximized
+    label = "Restore window" if maximized else "Maximize window"
+    assert workspace.btn_maximize.accessibleName() == label
+    assert workspace.btn_maximize.toolTip() == label
+
+
+def test_native_window_state_changes_update_the_maximize_button(workspace):
+    workspace.showMaximized()
+    QApplication.processEvents()
+    assert workspace.btn_maximize.accessibleName() == "Restore window"
+
+    workspace.showNormal()
+    QApplication.processEvents()
+    assert workspace.btn_maximize.accessibleName() == "Maximize window"
