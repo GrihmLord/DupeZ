@@ -49,6 +49,7 @@ from app.gui.clumsy_control import ClumsyControlView
 from app.gui.dayz_account_tracker import DayZAccountTracker
 from app.gui.dayz_map_gui_new import DayZMapGUI, consume_prewarmed_map_gui
 from app.gui.disruption_hotkeys import DisruptionHotkeys
+from app.core.safety_policy import is_safety_dry_run
 from app.gui.network_tools import NetworkToolsView
 from app.gui.panels.help_panel import HelpPanel
 from app.gui.settings_dialog import SettingsDialog
@@ -651,6 +652,8 @@ class DupeZDashboard(QMainWindow):
 
     def _setup_tray_hotkey(self) -> None:
         """Register Ctrl+Shift+D to toggle window visibility."""
+        if is_safety_dry_run(getattr(self, "controller", None)):
+            return
         if not self._minimize_to_tray:
             return
         if os.environ.get("QT_QPA_PLATFORM", "").strip().lower() == "offscreen":
@@ -695,6 +698,14 @@ class DupeZDashboard(QMainWindow):
     def _apply_disruption_hotkeys(self) -> None:
         if getattr(self, "_hotkeys_closing", False):
             return
+        if is_safety_dry_run(getattr(self, "controller", None)):
+            # Never register hooks for a dry-run session. If a live session
+            # changes mode, cancel Starts while retaining emergency cleanup.
+            self._disruption_hotkeys.cancel_pending_starts()
+            if hotkey_manager is not None:
+                hotkey_manager.remove_listener("tray_toggle")
+            self._sync_panic_shortcut()
+            return
         settings = getattr(getattr(self.controller, "state", None), "settings", None)
         if not self._disruption_hotkeys.configure(settings):
             self.statusBar().showMessage(
@@ -714,7 +725,8 @@ class DupeZDashboard(QMainWindow):
     def _start_disruption_hotkey(self) -> None:
         """Use the normal selected-target action, only in a ready GUI session."""
         if (
-            getattr(self, "_hotkeys_closing", False)
+            is_safety_dry_run(getattr(self, "controller", None))
+            or getattr(self, "_hotkeys_closing", False)
             or getattr(self, "_update_launch_in_flight", False)
             or getattr(self, "_update_cleanup_confirmed", False)
             or not self.isEnabled()
@@ -746,6 +758,8 @@ class DupeZDashboard(QMainWindow):
 
     def _hotkey_toggle_visibility(self) -> None:
         """Thread-safe visibility toggle triggered from hotkey."""
+        if is_safety_dry_run(getattr(self, "controller", None)):
+            return
         try:
             from PyQt6.QtCore import QMetaObject
             QMetaObject.invokeMethod(
@@ -758,7 +772,8 @@ class DupeZDashboard(QMainWindow):
     @pyqtSlot()
     def _toggle_visibility_slot(self) -> None:
         """Slot for thread-safe visibility toggle."""
-        if getattr(self, "_hotkeys_closing", False):
+        if (getattr(self, "_hotkeys_closing", False)
+                or is_safety_dry_run(getattr(self, "controller", None))):
             return
         if self.isVisible() and not self.isMinimized():
             self._minimize_to_tray_action()
@@ -1859,6 +1874,8 @@ class DupeZDashboard(QMainWindow):
 
     def _check_for_updates(self) -> None:
         """Check asynchronously, allowing only one update interaction at once."""
+        if is_safety_dry_run(getattr(self, "controller", None)):
+            return
         if (
             self._update_check_in_flight
             or self._update_download_in_flight

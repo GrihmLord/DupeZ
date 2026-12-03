@@ -18,6 +18,11 @@ DEFAULT_MAX_OPERATION_SECONDS = 300
 HARD_MAX_OPERATION_SECONDS = 3600
 
 
+def is_safety_dry_run(controller: object) -> bool:
+    """Read the active controller policy, including injected validation modes."""
+    return bool(getattr(getattr(controller, "safety_policy", None), "dry_run", False))
+
+
 @dataclass(frozen=True)
 class SafetyPolicy:
     """Validated scope and deadline policy for active operations."""

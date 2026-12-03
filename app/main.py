@@ -20,6 +20,7 @@ from app.core.qt_startup import (
     sanitize_frozen_qt_graphics_environment,
     shared_opengl_contexts_enabled,
 )
+from app.core.safety_policy import is_safety_dry_run
 
 # Keep the direct module entry point behind the same pre-import boundary.
 sanitize_frozen_qt_graphics_environment()
@@ -540,6 +541,7 @@ def main() -> None:
             )
             sys.exit(1)
 
+        dry_run = is_safety_dry_run(controller)
         startup_health = (
             controller.get_startup_health()
             if controller is not None
@@ -577,7 +579,7 @@ def main() -> None:
         # Construct Chromium only after controller recovery is known-good.
         # Capable systems retain prewarming; constrained systems defer the
         # QWebEngineView and Chromium renderer until the Map tab is opened.
-        if resource_profile.prewarm_map:
+        if resource_profile.prewarm_map and not dry_run:
             try:
                 from app.gui.dayz_map_gui_new import (
                     DayZMapGUI,
@@ -608,12 +610,13 @@ def main() -> None:
         log_info("DupeZ started successfully")
 
         # --- Phase 4: Background Services ---
-        try:
-            from app.core.patch_monitor import start_background_monitoring
-            start_background_monitoring()
-            log_info("Patch monitor started")
-        except Exception as e:
-            log_warning(f"Patch monitor failed to start (non-fatal): {e}")
+        if not dry_run:
+            try:
+                from app.core.patch_monitor import start_background_monitoring
+                start_background_monitoring()
+                log_info("Patch monitor started")
+            except Exception as e:
+                log_warning(f"Patch monitor failed to start (non-fatal): {e}")
 
         # --- Phase 4b: v5.7.4 startup maintenance + service wiring ---
         # The v5.7.0/v5.7.1 feature backends (episode rotation, audit
@@ -631,54 +634,56 @@ def main() -> None:
         except Exception as e:
             log_warning(f"Episode rotation failed (non-fatal): {e}")
 
-        try:
+        if not dry_run:
             # Audit webhook sinks: register any sink the operator
             # configured so audit_event fan-out has a destination.  The URL
             # is a bearer credential and is resolved only from the OS-backed
             # secret store; legacy plaintext settings are migrated before a
             # sink can be registered.
-            from app.core.data_persistence import settings_manager
-            from app.core.audit_webhook_config import resolve_audit_webhook
+            try:
+                from app.core.data_persistence import settings_manager
+                from app.core.audit_webhook_config import resolve_audit_webhook
 
-            _wh = resolve_audit_webhook(manager=settings_manager)
-            if _wh is not None:
-                from app.core.audit_webhook import (
-                    DiscordWebhookSink, GenericWebhookSink, register_sink,
-                )
-                kind = _wh.kind
-                sink_cls = (DiscordWebhookSink if kind == "discord"
-                            else GenericWebhookSink)
-                register_sink(sink_cls(
-                    _wh.url,
-                    rate_limit_per_min=_wh.rate_limit_per_min,
-                ))
-                log_info(f"Audit webhook sink registered ({kind})")
-        except Exception as e:
-            log_warning(f"Audit webhook setup failed (non-fatal): {e}")
+                _wh = resolve_audit_webhook(manager=settings_manager)
+                if _wh is not None:
+                    from app.core.audit_webhook import (
+                        DiscordWebhookSink, GenericWebhookSink, register_sink,
+                    )
+                    kind = _wh.kind
+                    sink_cls = (DiscordWebhookSink if kind == "discord"
+                                else GenericWebhookSink)
+                    register_sink(sink_cls(
+                        _wh.url,
+                        rate_limit_per_min=_wh.rate_limit_per_min,
+                    ))
+                    log_info(f"Audit webhook sink registered ({kind})")
+            except Exception as e:
+                log_warning(f"Audit webhook setup failed (non-fatal): {e}")
 
-        try:
+        if not dry_run:
             # OBS overlay HTTP server: auto-start when enabled in
             # settings. The Tools menu also exposes a manual toggle.
-            from app.core.data_persistence import settings_manager
-            if settings_manager.get_setting("obs_overlay_enabled", False):
-                overlay_owner = window.overlay_server_owner
-                if overlay_owner.start():
-                    log_info(
-                        f"OBS overlay server started at "
-                        f"{overlay_owner.base_url}/overlay.html"
-                    )
-                else:
-                    retained = (
-                        " Cleanup ownership was retained for shutdown."
-                        if overlay_owner.owned
-                        else ""
-                    )
-                    log_warning(
-                        "OBS overlay autostart failed — overlay is not "
-                        f"running this session (check port 4778).{retained}"
-                    )
-        except Exception as e:
-            log_warning(f"OBS overlay autostart failed (non-fatal): {e}")
+            try:
+                from app.core.data_persistence import settings_manager
+                if settings_manager.get_setting("obs_overlay_enabled", False):
+                    overlay_owner = window.overlay_server_owner
+                    if overlay_owner.start():
+                        log_info(
+                            f"OBS overlay server started at "
+                            f"{overlay_owner.base_url}/overlay.html"
+                        )
+                    else:
+                        retained = (
+                            " Cleanup ownership was retained for shutdown."
+                            if overlay_owner.owned
+                            else ""
+                        )
+                        log_warning(
+                            "OBS overlay autostart failed — overlay is not "
+                            f"running this session (check port 4778).{retained}"
+                        )
+            except Exception as e:
+                log_warning(f"OBS overlay autostart failed (non-fatal): {e}")
 
         shutdown_state = {"done": False}
 

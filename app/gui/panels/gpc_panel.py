@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSlot
 
 from app.logs.logger import log_info, log_error
+from app.core.safety_policy import is_safety_dry_run
 
 # GPC / CronusZEN integration — optional
 try:
@@ -148,6 +149,12 @@ class GPCPanel(QWidget):
         # State
         self._gpc_generator = GPCGenerator()
         self._gpc_last_source = ""
+        self._start_device_discovery()
+
+    def _start_device_discovery(self) -> None:
+        # Validation sessions must not inspect attached hardware or own a monitor.
+        if is_safety_dry_run(getattr(self._view, "controller", None)):
+            return
 
         # Device monitor
         self._gpc_monitor = DeviceMonitor(
