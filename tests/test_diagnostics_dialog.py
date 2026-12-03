@@ -38,7 +38,7 @@ def results() -> list[CheckResult]:
         CheckResult(
             name="Network",
             status=CheckStatus.WARN,
-            message="target 192.168.1.55 uses aa:bb:cc:dd:ee:ff",
+            message="target 192.168.1.55 uses aa:bb:cc:dd:ee:ff via [fe80::5%adapter-label]",
             fix_hint="review https://example.test/private?token=value",
         )
     ]
@@ -68,6 +68,9 @@ def test_dialog_actions_are_accessible_and_report_is_redacted(
         assert "192.168.1.55" not in report
         assert "192.168.1.x" in report
         assert "aa:bb:cc:dd:ee:ff" not in report
+        assert "fe80::5" not in report
+        assert "adapter-label" not in report
+        assert "[IPv6-redacted]" in report
         assert "token=value" not in report
     finally:
         dialog.close()
@@ -86,7 +89,7 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
             "schema": "dupez.support_bundle.v1",
             "message": (
                 "target 192.168.1.55 aa:bb:cc:dd:ee:ff "
-                "https://example.test/private?token=value"
+                "https://[2001:db8::5]:8443/private?token=value"
             ),
         }
 
@@ -107,6 +110,8 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
         assert json.loads(copied)["schema"] == "dupez.support_bundle.v1"
         assert "192.168.1.55" not in copied
         assert "aa:bb:cc:dd:ee:ff" not in copied
+        assert "2001:db8::5" not in copied
+        assert "https://ipv6-redacted.invalid:8443/[REDACTED]" in copied
         assert "token=value" not in copied
         assert "Copied" in dialog.action_status.text()
     finally:

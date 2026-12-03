@@ -106,14 +106,25 @@ def test_support_bundle_keeps_storage_health_without_absolute_paths(monkeypatch,
 def test_write_support_bundle_creates_json_file(monkeypatch, tmp_path: Path) -> None:
     from app.core import support_bundle
 
-    monkeypatch.setattr(support_bundle, "run_all_checks", lambda: [])
+    checks = [
+        CheckResult(
+            name="Network",
+            status=CheckStatus.WARN,
+            message="Observed endpoint [fe80::5%adapter-label]:8443",
+        ),
+    ]
+    monkeypatch.setattr(support_bundle, "run_all_checks", lambda: checks)
     result = write_support_bundle(output_dir=tmp_path, data_dir=tmp_path)
 
     assert result.path is not None
     assert result.path.exists()
-    loaded = json.loads(result.path.read_text(encoding="utf-8"))
+    rendered = result.path.read_text(encoding="utf-8")
+    loaded = json.loads(rendered)
     assert loaded["schema"] == "dupez.support_bundle.v1"
     assert loaded == result.payload
+    assert "[IPv6-redacted]:8443" in rendered
+    assert "fe80::5" not in rendered
+    assert "adapter-label" not in rendered
 
 
 def test_explicit_support_bundle_path_is_json_and_never_overwritten(
@@ -255,6 +266,50 @@ def test_support_sanitizer_removes_webhook_bearer_path() -> None:
     assert sanitized["diagnostic_message"] == (
         "transport failed for https://discord.com/[REDACTED]"
     )
+
+
+@pytest.mark.parametrize("address", (
+    "2001:0db8:0000:0001:0002:0003:0004:1234",
+    "2001:db8::1234",
+    "::ffff:192.0.2.17",
+    "::1",
+    "fe80::a%12",
+    "fe80::a%adapter-label",
+))
+def test_support_bundle_masks_ipv6_literals_without_losing_log_punctuation(address):
+    payload = {"message": f"At 12:34:56 got a reply from {address}."}
+    sanitized = sanitize_support_value(payload)
+
+    assert sanitized["message"] == "At 12:34:56 got a reply from IPv6-redacted."
+    assert sanitize_support_value(sanitized) == sanitized
+
+
+def test_support_bundle_masks_ipv6_before_a_sentence_colon():
+    message = "At 12:34:56: peer 2001:db8::5: timed out, gateway fe80::: unreachable"
+
+    assert sanitize_support_value(message) == (
+        "At 12:34:56: peer IPv6-redacted: timed out, gateway IPv6-redacted: unreachable"
+    )
+
+
+def test_support_bundle_masks_ipv6_url_hosts_and_skips_address_keys():
+    payload = {
+        "endpoint_url": "https://[fe80::a%2512]:8443/private?request=fixture",
+        "message": (
+            "connected to [2001:db8::5]:8080 using 192.0.2.3 "
+            "and aa:bb:cc:dd:ee:ff"
+        ),
+        "counts": {"2001:db8::5": 24, "total": 1},
+    }
+    sanitized = sanitize_support_value(payload)
+
+    assert sanitized["endpoint_url"] == "https://ipv6-redacted.invalid:8443/[REDACTED]"
+    assert sanitized["message"] == (
+        "connected to [IPv6-redacted]:8080 using 192.0.2.x "
+        "and aa:bb:cc:**:**:**"
+    )
+    assert sanitized["counts"] == {"total": 1}
+    assert sanitize_support_value(sanitized) == sanitized
 
 
 def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(

@@ -15,6 +15,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from ipaddress import AddressValueError, IPv6Address
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 from urllib.parse import urlsplit
@@ -141,20 +142,48 @@ def _redact_url(value: str) -> str:
     """Remove path/query bearer material from a URL-shaped value."""
     try:
         parsed = urlsplit(value)
-        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        host = parsed.hostname
+        if parsed.scheme not in {"http", "https"} or not host:
             return "[REDACTED URL]"
         port = f":{parsed.port}" if parsed.port is not None else ""
     except ValueError:
         return "[REDACTED URL]"
-    return f"{parsed.scheme}://{parsed.hostname}{port}/[REDACTED]"
+    if ":" in host:
+        host = "ipv6-redacted.invalid"
+    return f"{parsed.scheme}://{host}{port}/[REDACTED]"
 
 
 _URL_IN_TEXT_RE = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
+_IPV6_TOKEN_RE = re.compile(r"(?<![\w.])[0-9a-f:.]+(?:%[\w.~%-]+)?(?![\w.])", re.IGNORECASE)
 
 
 def _redact_urls_in_text(value: str) -> str:
     """Redact path/query material from URLs embedded in diagnostics text."""
     return _URL_IN_TEXT_RE.sub(lambda match: _redact_url(match.group(0)), value)
+
+
+def _redact_ipv6_addresses(value: str) -> str:
+    """Mask full IPv6 literals, including device-local scope names."""
+    if ":" not in value:
+        return value
+
+    def redact(match: re.Match[str]) -> str:
+        token = match.group(0)
+        text = token.rstrip(".")
+        # A colon after an unbracketed address can introduce the next clause.
+        candidates = (text, text[:-1]) if text.endswith(":") else (text,)
+        for candidate in candidates:
+            address = candidate.partition("%")[0]
+            if address.count(":") < 2:
+                break
+            try:
+                IPv6Address(address)
+            except AddressValueError:
+                continue
+            return "IPv6-redacted" + token[len(candidate):]
+        return token
+
+    return _IPV6_TOKEN_RE.sub(redact, value)
 
 
 def _redact_labeled_secret(match: re.Match[str]) -> str:
@@ -204,14 +233,17 @@ def _sanitize(value: Any, *, field_name: str = "") -> Any:
         else:
             value = _redact_urls_in_text(value)
         value = _redact_local_paths(value)
+        value = _redact_ipv6_addresses(value)
         value = mask_ips_in_text(value)
         value = mask_macs_in_text(value)
         return value
     if isinstance(value, dict):
-        return {
-            str(k): _sanitize(v, field_name=str(k))
-            for k, v in value.items()
-        }
+        sanitized = {}
+        for key, item in value.items():
+            name = str(key)
+            if _redact_ipv6_addresses(name) == name:
+                sanitized[name] = _sanitize(item, field_name=name)
+        return sanitized
     if isinstance(value, list):
         return [_sanitize(v, field_name=field_name) for v in value]
     if isinstance(value, tuple):
