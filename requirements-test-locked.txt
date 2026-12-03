@@ -4,6 +4,9 @@
 #
 #    pip-compile --allow-unsafe --generate-hashes --no-emit-options --output-file=requirements-test-locked.txt --pip-args='--only-binary=:all:' --strip-extras requirements-test.in
 #
+colorama==0.4.6 \
+    --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+    # via pytest
 coverage==7.15.4 \
     --hash=sha256:002a438859f7b430bc99afeaf01a6d187dad1d0dc907b64cdeffc632a5db8fd8 \
     --hash=sha256:050467a7983b8e2fe7dd41a78bb30c3e7f8c0b8cafda14b1c46f8b5e3cf2dd3c \
