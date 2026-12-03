@@ -9,7 +9,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QFileDialog
 
 from app.core.diagnostics import CheckResult, CheckStatus
 from app.core.support_bundle import SupportBundleResult
@@ -139,6 +139,57 @@ def test_copy_failure_does_not_replace_clipboard_or_expose_error(
         assert "failed" in feedback.lower()
         assert "private" not in feedback
         assert "Example" not in feedback
+    finally:
+        dialog.close()
+
+
+def test_copy_reports_uncertainty_if_clipboard_read_back_fails(
+    qapp: QApplication,
+    results: list[CheckResult],
+) -> None:
+    class WriteOnlyClipboard(_Clipboard):
+        def text(self) -> str:
+            raise OSError("clipboard read failed")
+
+    clipboard = WriteOnlyClipboard()
+    dialog = DiagnosticsDialog(
+        results, bundle_builder=lambda **_kwargs: {"sample": True}, clipboard=clipboard,
+    )
+    try:
+        assert dialog.copy_support_bundle() is False
+        assert json.loads(clipboard.value) == {"sample": True}
+        assert dialog.action_status.text() == (
+            "Could not verify the clipboard contents. Try copying again."
+        )
+    finally:
+        dialog.close()
+
+
+def test_save_picker_does_not_offer_to_overwrite_a_bundle(
+    qapp: QApplication,
+    results: list[CheckResult],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    requested = tmp_path / "existing.json"
+    requested.write_text('{"keep": true}', encoding="utf-8")
+    selected = {}
+
+    def choose_file(_parent, _caption, _initial, _filter, *, options):
+        selected["options"] = options
+        return str(requested), _filter
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", choose_file)
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path / "profile"))
+    monkeypatch.setenv("DUPEZ_FORCE_USER_DATA", "1")
+    dialog = DiagnosticsDialog(results, default_save_path=requested)
+    try:
+        assert dialog.save_support_bundle() is False
+        assert selected["options"] & QFileDialog.Option.DontConfirmOverwrite
+        assert requested.read_text(encoding="utf-8") == '{"keep": true}'
+        assert dialog.action_status.text() == (
+            "A file with that name already exists. Choose a different filename."
+        )
     finally:
         dialog.close()
 

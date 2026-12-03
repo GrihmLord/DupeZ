@@ -303,6 +303,7 @@ class DiagnosticsDialog(QDialog):
             "Save Redacted Support Bundle",
             initial_path,
             "JSON files (*.json)",
+            options=QFileDialog.Option.DontConfirmOverwrite,
         )
         return selected
 
@@ -327,6 +328,7 @@ class DiagnosticsDialog(QDialog):
         """Build, re-sanitize, and copy JSON without exposing raw failures."""
         if not self._results_ready:
             return False
+        failure_message = "Copy failed. Try again."
         try:
             payload = self._bundle_builder(**self._bundle_kwargs())
             safe_payload = sanitize_support_value(payload)
@@ -339,6 +341,7 @@ class DiagnosticsDialog(QDialog):
                 ensure_ascii=False,
             )
             clipboard = self._clipboard or QApplication.clipboard()
+            failure_message = "Could not verify the clipboard contents. Try copying again."
             clipboard.setText(rendered)
             read_text = getattr(clipboard, "text", None)
             if callable(read_text) and read_text() != rendered:
@@ -349,7 +352,7 @@ class DiagnosticsDialog(QDialog):
                 f"({type(exc).__name__})"
             )
             self._set_action_status(
-                "Copy failed. No support bundle was copied; try again.",
+                failure_message,
                 success=False,
             )
             return False
@@ -392,6 +395,12 @@ class DiagnosticsDialog(QDialog):
             saved_path = Path(result.path) if result.path is not None else None
             if saved_path is None or not saved_path.is_file():
                 raise OSError("support bundle writer did not create a file")
+        except FileExistsError:
+            self._set_action_status(
+                "A file with that name already exists. Choose a different filename.",
+                success=False,
+            )
+            return False
         except Exception as exc:
             log_error(
                 "Support bundle save failed "
