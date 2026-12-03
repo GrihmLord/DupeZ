@@ -2,15 +2,7 @@ name: Frozen Variant Smoke
 
 on:
   pull_request:
-    paths:
-      - 'app/**'
-      - 'packaging/**'
-      - 'scripts/**'
-      - 'dupez.py'
-      - 'dupez_helper.py'
-      - 'dupez_single_instance.py'
-      - 'requirements-locked.txt'
-      - '.github/workflows/frozen-smoke.yml'
+    # Required checks must report for every PR, including workflow-only changes.
   workflow_dispatch:
 
 permissions:

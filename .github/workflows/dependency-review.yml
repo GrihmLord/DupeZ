@@ -2,18 +2,7 @@ name: Dependency Review
 
 on:
   pull_request:
-    paths:
-      - "requirements.in"
-      - "requirements.txt"
-      - "requirements-locked.header"
-      - "requirements-locked.txt"
-      - "requirements-test.in"
-      - "requirements-test-locked.txt"
-      - "requirements-hardware-test.in"
-      - "requirements-hardware-test-locked.txt"
-      - "packaging/requirements-build.in"
-      - "packaging/requirements-build-locked.txt"
-      - ".github/workflows/**"
+    # Required checks must report for every PR, including documentation changes.
 
 permissions:
   contents: read
