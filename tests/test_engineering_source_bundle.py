@@ -1,4 +1,5 @@
 """Engineering source delivery binds exact bytes while keeping unresolved gaps."""
+import argparse
 from contextlib import ExitStack
 import copy
 import hashlib
@@ -151,6 +152,153 @@ def test_public_metadata_allows_urls_and_rejects_private_paths():
             review.public_metadata({"nested": [value]})
 
 
+def layout_args(tmp_path, *, explicit):
+    checkout = tmp_path / "checkout" if explicit else tmp_path / "runtime-checkout"
+    build_root = checkout / "build/r" if explicit else tmp_path
+    profile = checkout / ("build/q" if explicit else "build/qt-profile")
+    build_root.mkdir(parents=True, exist_ok=True)
+    profile.mkdir(parents=True)
+    application = build_root / "DupeZ-v5.8.0-source.zip"
+    application.write_bytes(b"pinned later against the adoption receipt")
+    return argparse.Namespace(build_root=build_root, checkout=checkout if explicit else None,
+                              profile_dir=profile if explicit else None,
+                              application_source=application if explicit else None)
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_build_layout_preserves_legacy_and_accepts_confined_short_paths(tmp_path, explicit):
+    args = layout_args(tmp_path, explicit=explicit)
+    result = review.selected_layout(args)
+    assert result["checkout"] == (args.checkout if explicit else tmp_path / "runtime-checkout")
+    assert result["profile"] == result["checkout"] / ("build/q" if explicit else "build/qt-profile")
+    assert result["application"] == args.application_source
+
+
+@pytest.mark.parametrize("missing", ["checkout", "profile_dir", "application_source"])
+def test_explicit_layout_rejects_incomplete_inputs(tmp_path, missing):
+    args = layout_args(tmp_path, explicit=True)
+    setattr(args, missing, None)
+    with pytest.raises(source.SourceInputError, match="together"):
+        review.selected_layout(args)
+
+
+@pytest.mark.parametrize("escaped", ["build_root", "profile_dir", "application_source"])
+def test_explicit_layout_rejects_sibling_inputs(tmp_path, escaped):
+    args = layout_args(tmp_path, explicit=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    if escaped == "application_source":
+        outside = outside / "DupeZ-v5.8.0-source.zip"
+        outside.write_bytes(b"unrelated archive")
+    setattr(args, escaped, outside)
+    with pytest.raises(source.SourceInputError, match="inside"):
+        review.selected_layout(args)
+
+
+def test_explicit_layout_rejects_a_linked_profile(tmp_path, monkeypatch):
+    args = layout_args(tmp_path, explicit=True)
+    original = source._is_reparse
+    expected = args.profile_dir.stat()
+    monkeypatch.setattr(source, "_is_reparse", lambda metadata: metadata == expected or original(metadata))
+    with pytest.raises(source.SourceInputError, match="reparse"):
+        review.selected_layout(args)
+
+
+@pytest.mark.parametrize("target,suffix", [
+    (review.python_targets.DEFAULT_TARGET, ""), (review.python_targets.CP314_TARGET, "-cp314"),
+])
+def test_python_target_selects_separate_checkpoint_owned_inputs(target, suffix):
+    assert review.target_inputs(target) == {
+        "manifest": f"packaging/engineering-source-inputs{suffix}.json",
+        "candidate": f"packaging/qt-raster-no-network{suffix}-inputs.json",
+        "transitive": f"packaging/native-transitive-source-inputs{suffix}.json",
+    }
+    with pytest.raises(ValueError, match="Unreviewed"):
+        review.target_inputs("windows-cpython-3.15.0-x64")
+
+
+def target_records(target):
+    metadata = review.python_targets.metadata(target)
+    return ({"python_target": metadata}, {"python_target": metadata},
+            {"additional_components": [{"id": "cpython-runtime", "version": ".".join(
+                map(str, review.python_targets.version(target)))}]}, {"python_target": target})
+
+
+@pytest.mark.parametrize("target", list(review.python_targets.TARGET_VERSIONS))
+def test_python_target_agrees_across_all_input_records(target):
+    review.validate_python_target(*target_records(target), target)
+
+
+def test_historical_python_records_can_omit_explicit_default_target():
+    _, _, inventory, _ = target_records(review.python_targets.DEFAULT_TARGET)
+    review.validate_python_target({}, {}, inventory, {}, review.python_targets.DEFAULT_TARGET)
+
+
+@pytest.mark.parametrize("changed", ["adoption", "profile", "candidate", "inventory", "duplicate"])
+def test_cp314_target_rejects_mixed_or_missing_metadata(changed):
+    adoption, profile, inventory, candidate = target_records(review.python_targets.CP314_TARGET)
+    if changed == "adoption":
+        adoption.clear()
+    elif changed == "profile":
+        profile["python_target"] = review.python_targets.metadata(review.python_targets.DEFAULT_TARGET)
+    elif changed == "candidate":
+        candidate.clear()
+    elif changed == "inventory":
+        inventory["additional_components"][0]["version"] = "3.13.17"
+    else:
+        inventory["additional_components"] *= 2
+    with pytest.raises(source.SourceInputError, match="target"):
+        review.validate_python_target(adoption, profile, inventory, candidate, review.python_targets.CP314_TARGET)
+
+
+@pytest.mark.parametrize("target,abi", [
+    (review.python_targets.DEFAULT_TARGET, "313"), (review.python_targets.CP314_TARGET, "314"),
+])
+def test_frozen_python_target_and_mypyc_mapping_follow_selected_abi(target, abi):
+    extension = f"81d243bd2c585b0f4821__mypyc.cp{abi}-win_amd64.pyd"
+    rows = [{"destination": f"python{abi}.dll", "origin": "verified-base-python"},
+            {"destination": extension, "origin": "locked-build-venv"}]
+    review.validate_native_python_target(rows, target)
+    assert review.native_component(rows[1], python_target=target) == "charset-normalizer"
+    opposite = review.python_targets.CP314_TARGET if abi == "313" else review.python_targets.DEFAULT_TARGET
+    with pytest.raises(source.SourceInputError, match="mapping"):
+        review.native_component(rows[1], python_target=opposite)
+
+
+@pytest.mark.parametrize("change", ["core", "origin", "missing", "extra", "nested-core", "nested-extra",
+                                   "extension", "free-threaded", "debug", "win32", "arm64"])
+def test_cp314_frozen_inventory_rejects_wrong_runtime_or_extension(change):
+    rows = [{"destination": "python314.dll", "origin": "verified-base-python"},
+            {"destination": "PyQt6/sip.cp314-win_amd64.pyd", "origin": "locked-build-venv"}]
+    if change == "core":
+        rows[0]["destination"] = "python313.dll"
+    elif change == "origin":
+        rows[0]["origin"] = "locked-build-venv"
+    elif change == "missing":
+        rows.pop(0)
+    elif change == "extra":
+        rows.append({"destination": "python313.dll", "origin": "verified-base-python"})
+    elif change == "nested-core":
+        rows[0]["destination"] = "other/python314.dll"
+    elif change == "nested-extra":
+        rows.append({"destination": "other/python313.dll", "origin": "verified-base-python"})
+    else:
+        names = {"extension": "sip.cp313-win_amd64.pyd", "free-threaded": "sip.cp314t-win_amd64.pyd",
+                 "debug": "sip.cp314d-win_amd64.pyd", "win32": "sip.cp314-win32.pyd",
+                 "arm64": "sip.cp314-win_arm64.pyd"}
+        rows[1]["destination"] = names[change]
+    with pytest.raises(source.SourceInputError, match="target"):
+        review.validate_native_python_target(rows, review.python_targets.CP314_TARGET)
+
+
+def test_cp314_frozen_target_allows_stable_abi_dependencies():
+    rows = [{"destination": "python314.dll", "origin": "verified-base-python"},
+            {"destination": "python3.dll", "origin": "verified-base-python"},
+            {"destination": "cryptography/hazmat/bindings/_rust.abi3.pyd", "origin": "locked-build-venv"},
+            {"destination": "PyQt6/QtCore.pyd", "origin": "locked-build-venv"}]
+    review.validate_native_python_target(rows, review.python_targets.CP314_TARGET)
+
+
 @pytest.mark.parametrize("name,origin,expected", [
     ("PyQt6/Qt6/bin/Qt6Core.dll", "locked-build-venv", "qtbase-native"),
     ("PyQt6/Qt6/plugins/imageformats/qwebp.dll", "locked-build-venv", "qtimageformats-native"),
@@ -177,7 +325,8 @@ def test_unmapped_native_files_fail_closed(name, origin):
         review.native_component({"destination": name, "origin": origin})
 
 
-def test_engineering_manifest_exactly_covers_profile_and_build_tools(tmp_path):
+@pytest.mark.parametrize("python_target", list(review.python_targets.TARGET_VERSIONS))
+def test_engineering_manifest_exactly_covers_profile_and_build_tools(tmp_path, python_target):
     root = Path(__file__).resolve().parents[1]
     inventory = json.loads((root / "packaging/third-party-components.json").read_text(encoding="utf-8"))
     inventory["runtime_components"] = [r for r in inventory["runtime_components"] if r["name"] not in {
@@ -187,13 +336,16 @@ def test_engineering_manifest_exactly_covers_profile_and_build_tools(tmp_path):
             row["version"] = "6.12.1" if row["name"] == "pyqt6" else "13.13.1"
     inventory["additional_components"].extend({"id": name + "-native", "version": "6.12.1"}
                                                for name in ("qtbase", "qtsvg", "qtimageformats", "qttranslations"))
-    candidate = json.loads((root / "packaging/qt-raster-no-network-inputs.json").read_text(encoding="utf-8"))
+    next(row for row in inventory["additional_components"] if row["id"] == "cpython-runtime")["version"] = ".".join(
+        map(str, review.python_targets.version(python_target)))
+    paths = review.target_inputs(python_target)
+    candidate = json.loads((root / paths["candidate"]).read_text(encoding="utf-8"))
     msvc = json.loads((root / "packaging/msvc-redist-inputs.json").read_text(encoding="utf-8"))
     build_lock = (root / "packaging/requirements-build-locked.txt").read_text(encoding="utf-8")
     effective = review.expected_inventory(inventory, build_lock, candidate, msvc)
     target = tmp_path / "expected.json"
     target.write_bytes(source.canonical_json(effective))
-    manifest = source.load_manifest(root / "packaging/engineering-source-inputs.json", target)
+    manifest = source.load_manifest(root / paths["manifest"], target)
     assert len(manifest["components"]) == 48
     assert sum(len(c["artifacts"]) for c in manifest["components"]) == 46
     assert [c["id"] for c in manifest["components"] if not c["artifacts"]] == ["runtime-msvc", "runtime-msvc-numpy"]
@@ -350,3 +502,30 @@ def test_transitive_versions_must_match_interpreter_build_metadata(tmp_path, mon
     with ExitStack() as stack, pytest.raises(source.SourceInputError, match="version"):
         review.cpython_transitive_manifest(stack, interpreter, tmp_path)
     assert requested_archives == [interpreter]
+
+
+def test_cp314_transitive_manifest_uses_explicit_target_and_separate_path(tmp_path, monkeypatch, read_lock):
+    from scripts import verify_cpython_native_sources as cpython
+
+    archive = tmp_path / "dependency.zip"
+    archive.write_bytes(b"source archive placeholder; metadata check does not open it")
+    manifest = source_manifest_for("cpython-zstd", archive)
+    packaging = tmp_path / "packaging"
+    packaging.mkdir()
+    (packaging / "native-transitive-source-inputs-cp314.json").write_bytes(source.canonical_json(manifest))
+    (packaging / "native-transitive-source-inputs.json").write_bytes(b"legacy manifest must not be opened")
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    requested = []
+
+    def interpreter_inventory(path, *, python_target):
+        requested.append((path, python_target))
+        return {"runtime_components": [], "additional_components": [{"id": "cpython-zstd", "version": "1.0"}]}
+
+    monkeypatch.setattr(cpython, "expected_inventory", interpreter_inventory)
+    interpreter = tmp_path / "Python-3.14.10.tar.xz"
+    with ExitStack() as stack:
+        result, expected = review.cpython_transitive_manifest(
+            stack, interpreter, tmp_path, python_target=review.python_targets.CP314_TARGET)
+    assert result == manifest
+    assert expected["additional_components"] == [{"id": "cpython-zstd", "version": "1.0"}]
+    assert requested == [(interpreter, review.python_targets.CP314_TARGET)]

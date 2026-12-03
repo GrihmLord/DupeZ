@@ -7,3 +7,5 @@
 #     packaging/requirements-build.in
 
 pyinstaller==6.22.2
+# GHSA-xmj3-9gf7-h52w is fixed in 84.1.0; match the reviewed Qt builder.
+setuptools==84.2.1

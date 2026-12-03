@@ -60,8 +60,10 @@ acceptance remain part of release validation.
 
 ## Release status
 
-The current work is tracked in [draft PR #84](https://github.com/GrihmLord/DupeZ/pull/84)
-and the [v5.8.0 launch plan](docs/release-notes/LAUNCH_PLAN_5.8.0.md).
+The refreshed application and README reached `main` through
+[merged PR #84](https://github.com/GrihmLord/DupeZ/pull/84). Remaining release work
+is tracked in the [v5.8.0 launch plan](docs/release-notes/LAUNCH_PLAN_5.8.0.md)
+and [release runbook](docs/release-notes/BLOCKED_RELEASE_GATES_RUNBOOK_5.8.0.md).
 
 | Area | Latest recorded state |
 | --- | --- |

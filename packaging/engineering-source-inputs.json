@@ -328,21 +328,21 @@
     },
     {
       "id": "freeze-setuptools",
-      "version": "83.0.0",
+      "version": "84.2.1",
       "source_status": "upstream-source-pinned",
       "artifacts": [
         {
-          "filename": "setuptools-83.0.0.tar.gz",
-          "url": "https://files.pythonhosted.org/packages/34/26/f5d29e25ffdb535afef2d35cdb55b325298f96debd670da4c325e08d70f4/setuptools-83.0.0.tar.gz",
-          "size": 1154254,
-          "sha256": "025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef"
+          "filename": "freeze-setuptools-84.2.1.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz",
+          "size": 1230289,
+          "sha256": "3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"
         }
       ],
       "evidence_urls": [
-        "https://pypi.org/pypi/setuptools/83.0.0/json"
+        "https://pypi.org/pypi/setuptools/84.2.1/json"
       ],
       "gaps": [
-        "Build-tool source retained; this does not establish the native toolchain or complete offline reconstruction of upstream wheels."
+        "Build-tool source retained under a role-specific filename; its URL, size and SHA-256 match the unchanged bundle-setuptools upstream archive. This does not establish the native toolchain or complete offline reconstruction of upstream wheels."
       ]
     },
     {
@@ -753,7 +753,7 @@
         "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz.sha256"
       ],
       "gaps": [
-        "Source for the reviewed translation compiler is supplied; the compiler and QtCore were not independently rebuilt. Rebuilding catalogs used exact publisher binaries and private MSVC runtime inputs."
+        "Source for the reviewed translation compiler is supplied. Two same-host alternative-toolchain QtCore builds produced identical outputs, but the retained publisher/MSVC QtCore and translation compiler have not been independently rebuilt, and application replacement compatibility remains unproven. Rebuilding catalogs used exact publisher binaries and private MSVC runtime inputs."
       ]
     },
     {

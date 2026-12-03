@@ -21,6 +21,27 @@ def test_repository_runtime_lock_contract_passes() -> None:
     ) == []
 
 
+def test_repository_build_lock_contract_passes() -> None:
+    assert verify(
+        Path("packaging/requirements-build.in"),
+        Path("packaging/requirements-build-locked.txt"),
+    ) == []
+
+
+def test_build_setuptools_excludes_namespace_path_traversal_advisory() -> None:
+    # GHSA-xmj3-9gf7-h52w is fixed in 84.1.0. The freeze and Qt builder
+    # select the reviewed 84.2.1 release; keep unsafe resolution excluded.
+    requirement = next(
+        req for _line, req in parse_direct_requirements(Path("packaging/requirements-build.in"))
+        if req.name == "setuptools"
+    )
+    assert "83.0.0" not in requirement.specifier
+    assert "84.0.0" not in requirement.specifier
+    assert "84.2.1" in requirement.specifier
+    locked = parse_lock(Path("packaging/requirements-build-locked.txt"))["setuptools"]
+    assert locked.version in requirement.specifier
+
+
 def test_runtime_urllib3_floor_excludes_september_2026_advisories() -> None:
     # GHSA-8988-9cw3-xx77, GHSA-gh4c-6fx4-qh6g and GHSA-vxq7-64xx-v4gw
     # are fixed in 2.8.0. Keep source resolution and the release pin aligned.

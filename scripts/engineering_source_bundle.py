@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts import corresponding_source as source
+from scripts import engineering_python_target as python_targets
 from scripts import native_build_evidence as native
 from scripts import validate_frozen_runtime as runtime
 
@@ -50,6 +51,7 @@ HISTORICAL_WINDIVERT = {
 }
 RECIPES = (
     "scripts/engineering_source_bundle.py", "scripts/corresponding_source.py",
+    "scripts/engineering_python_target.py",
     "scripts/prepare_qt_candidate.py", "scripts/prepare_qt_adoption.py",
     "scripts/verify_qt_source_correspondence.py", "scripts/verify_qt6121_translation_sources.py",
     "scripts/verify_qt_translation_sources.py", "scripts/validate_frozen_runtime.py",
@@ -114,6 +116,60 @@ def json_bytes(data: bytes) -> dict:
 def child(root: Path, name: str) -> Path:
     source._member_path(name)
     return source.checked_path(root / name)
+
+
+def target_inputs(python_target: str) -> dict[str, str]:
+    python_targets.version(python_target)
+    suffix = "-cp314" if python_target == python_targets.CP314_TARGET else ""
+    return {
+        "manifest": f"packaging/engineering-source-inputs{suffix}.json",
+        "candidate": f"packaging/qt-raster-no-network{suffix}-inputs.json",
+        "transitive": f"packaging/native-transitive-source-inputs{suffix}.json",
+    }
+
+
+def selected_layout(args: argparse.Namespace) -> dict[str, Path | None]:
+    """Resolve an explicit confined build layout or the unchanged legacy layout."""
+    build_root = source.checked_path(args.build_root, directory=True)
+    explicit = (args.checkout, args.profile_dir, args.application_source)
+    require(not any(value is not None for value in explicit) or all(value is not None for value in explicit),
+            "Explicit layout requires checkout, profile directory and application source together")
+    checkout = source.checked_path(args.checkout or build_root / "runtime-checkout", directory=True)
+    profile = source.checked_path(args.profile_dir or checkout / "build/qt-profile", directory=True)
+    require(build_root.is_dir() and checkout.is_dir() and profile.is_dir(), "Build layout directories are unavailable")
+    application = None
+    if args.checkout is not None:
+        application = source.checked_path(args.application_source)
+        require(build_root.is_relative_to(checkout / "build") and profile.is_relative_to(checkout / "build")
+                and profile != checkout / "build" and application.is_relative_to(build_root)
+                and application.is_file(), "Explicit build inputs must remain inside their checkout build directories")
+    return {"build_root": build_root, "checkout": checkout, "profile": profile, "application": application}
+
+
+def validate_python_target(adoption: dict, profile: dict, inventory: dict, candidate: dict,
+                           python_target: str) -> None:
+    expected = python_targets.metadata(python_target)
+    default = python_targets.metadata(python_targets.DEFAULT_TARGET)
+    require(adoption.get("python_target", default) == expected and profile.get("python_target", default) == expected,
+            "Adoption or profile Python target differs")
+    require(candidate.get("python_target", python_targets.DEFAULT_TARGET) == python_target,
+            "Candidate Python target differs")
+    versions = [row["version"] for row in inventory["additional_components"] if row["id"] == "cpython-runtime"]
+    require(versions == [".".join(map(str, python_targets.version(python_target)))],
+            "Interpreter inventory differs from the selected Python target")
+
+
+def validate_native_python_target(rows: list[dict], python_target: str) -> None:
+    major, minor, _ = python_targets.version(python_target)
+    expected_core = f"python{major}{minor}.dll"
+    cores = [row for row in rows if re.fullmatch(r"python[0-9]+(?:t|_d)?\.dll", row["destination"].rsplit("/", 1)[-1], re.I)
+             and row["destination"].rsplit("/", 1)[-1].casefold() != "python3.dll"]
+    require(len(cores) == 1 and cores[0]["destination"].casefold() == expected_core
+            and cores[0]["origin"] == "verified-base-python", "Frozen interpreter differs from the selected Python target")
+    for row in rows:
+        abi = re.search(r"\.(cp[0-9]+[a-z]*)-([^/]+)\.pyd$", row["destination"], re.I)
+        require(abi is None or (abi.group(1) == f"cp{major}{minor}" and abi.group(2) == "win_amd64"),
+                "Frozen extension ABI differs from the selected Python target")
 
 
 def public_metadata(value: object) -> None:
@@ -222,7 +278,8 @@ def historical_windivert_role(manifest: dict, clumsy_recipe: bytes) -> dict:
     }
 
 
-def native_component(row: dict) -> str:
+def native_component(row: dict, *, python_target: str = python_targets.DEFAULT_TARGET) -> str:
+    major, minor, _ = python_targets.version(python_target)
     name, origin = row["destination"], row["origin"]
     source._member_path(name)
     if origin == "pinned-msvc-redist":
@@ -259,7 +316,7 @@ def native_component(row: dict) -> str:
     for prefix, component in prefixes.items():
         if name.startswith(prefix):
             return component
-    if re.fullmatch(r"[0-9a-f]{20}__mypyc\.cp313-win_amd64\.pyd", name):
+    if re.fullmatch(rf"[0-9a-f]{{20}}__mypyc\.cp{major}{minor}-win_amd64\.pyd", name):
         return "charset-normalizer"
     raise source.SourceInputError("Native file has no source component mapping")
 
@@ -295,17 +352,19 @@ def collect_manifest_sources(stack: ExitStack, caches: list[Path], manifest: dic
     return source.make_receipt(manifest, selected, local_inspections)
 
 
-def cpython_transitive_manifest(stack: ExitStack, cpython_archive: Path, output: Path) -> tuple[dict, dict]:
+def cpython_transitive_manifest(stack: ExitStack, cpython_archive: Path, output: Path,
+                               *, python_target: str = python_targets.DEFAULT_TARGET) -> tuple[dict, dict]:
     # Versions come from the pinned interpreter build files, not from the
     # supplemental manifest asserting its own expected component inventory.
     from scripts import verify_cpython_native_sources as cpython
 
-    expected = cpython.expected_inventory(cpython_archive)
+    expected = (cpython.expected_inventory(cpython_archive) if python_target == python_targets.DEFAULT_TARGET
+                else cpython.expected_inventory(cpython_archive, python_target=python_target))
     expected_path = output / "expected-native-transitives.json"
     with expected_path.open("xb") as stream:
         stream.write(source.canonical_json(expected))
     lock(stack, expected_path)
-    manifest_path = ROOT / "packaging/native-transitive-source-inputs.json"
+    manifest_path = ROOT / target_inputs(python_target)["transitive"]
     lock(stack, manifest_path)
     return source.load_manifest(manifest_path, expected_path), expected
 
@@ -402,12 +461,13 @@ def verify_bundle(path: Path, expected: dict) -> dict:
 
 def assemble(args: argparse.Namespace) -> dict:
     require(sys.platform == "win32", "Held Windows input locks are required")
+    targets = target_inputs(args.python_target)
+    layout = selected_layout(args)
     git_environment = local_git_environment()
     output = source.checked_path(args.output, directory=True)
     require(not output.exists(), "Use a fresh output directory")
     output.mkdir(parents=True)
-    checkout = source.checked_path(args.build_root / "runtime-checkout", directory=True)
-    profile = source.checked_path(checkout / "build/qt-profile", directory=True)
+    checkout, profile = layout["checkout"], layout["profile"]
     files, metadata = {}, {}
     with ExitStack() as stack:
         def add(name: str, path: Path, expected: dict | None = None) -> bytes | None:
@@ -433,17 +493,25 @@ def assemble(args: argparse.Namespace) -> dict:
         inventory = json_bytes(inventory_bytes)
         runtime_lock = add("context/requirements-locked.txt", profile / "requirements-locked.txt")
         require(hashlib.sha256(runtime_lock).hexdigest() == profile_record["effective_runtime_lock_sha256"], "Runtime lock changed")
-        for name in RECIPES:
+        recipe_paths = [targets["candidate"] if name == "packaging/qt-raster-no-network-inputs.json"
+                        else targets["transitive"] if name == "packaging/native-transitive-source-inputs.json"
+                        else name for name in RECIPES]
+        for name in recipe_paths:
             add("recipes/" + name, child(ROOT, name))
-        require(source.checked_path(args.manifest) == source.checked_path(ROOT / "packaging/engineering-source-inputs.json"),
+        manifest_path = source.checked_path(args.manifest or ROOT / targets["manifest"])
+        require(manifest_path == source.checked_path(ROOT / targets["manifest"]),
                 "Engineering manifest must use its checkpoint-owned path")
-        add("recipes/packaging/engineering-source-inputs.json", args.manifest)
+        add("recipes/" + targets["manifest"], manifest_path)
         verify_checkpoint_files(checkpoint, files, git_environment)
         for name in EVIDENCE:
+            if args.python_target != python_targets.DEFAULT_TARGET and name == "cpython-native-source-mapping-2026-11-24.json":
+                continue
             add("evidence/" + name, child(ROOT / "packaging/license-evidence", name))
-        candidate = json_bytes((ROOT / "packaging/qt-raster-no-network-inputs.json").read_bytes())
-        require(hashlib.sha256((ROOT / "packaging/qt-raster-no-network-inputs.json").read_bytes()).hexdigest()
+        candidate_bytes = (ROOT / targets["candidate"]).read_bytes()
+        candidate = json_bytes(candidate_bytes)
+        require(hashlib.sha256(candidate_bytes).hexdigest()
                 == profile_record["candidate_manifest_sha256"], "Candidate manifest changed")
+        validate_python_target(adoption, profile_record, inventory, candidate, args.python_target)
         build_lock = (ROOT / "packaging/requirements-build-locked.txt").read_text(encoding="utf-8")
         require(files["recipes/packaging/requirements-build-locked.txt"][1]["sha256"] == profile_record["base_inputs"]["packaging/requirements-build-locked.txt"],
                 "Build lock changed")
@@ -452,8 +520,8 @@ def assemble(args: argparse.Namespace) -> dict:
         expected_path = output / "expected-components.json"
         expected_path.write_bytes(source.canonical_json(effective))
         lock(stack, expected_path)
-        lock(stack, args.manifest)
-        manifest = source.load_manifest(args.manifest, expected_path)
+        lock(stack, manifest_path)
+        manifest = source.load_manifest(manifest_path, expected_path)
         historical_role = historical_windivert_role(
             manifest, (ROOT / "scripts/native_rebuild/build_clumsy.py").read_bytes())
         metadata["source-inputs.json"] = source.canonical_json(manifest)
@@ -464,7 +532,8 @@ def assemble(args: argparse.Namespace) -> dict:
         interpreter = next(row for row in manifest["components"] if row["id"] == "cpython-runtime")
         require(len(interpreter["artifacts"]) == 1, "Unexpected interpreter source selection")
         interpreter_archive = files["archives/" + interpreter["artifacts"][0]["filename"]][0]
-        transitive_manifest, transitive_expected = cpython_transitive_manifest(stack, interpreter_archive, output)
+        transitive_manifest, transitive_expected = cpython_transitive_manifest(
+            stack, interpreter_archive, output, python_target=args.python_target)
         direct_ids = {row["id"] for row in manifest["components"]}
         transitive_ids = {row["id"] for row in transitive_manifest["components"]}
         require(not direct_ids.intersection(transitive_ids), "Direct and transitive components overlap")
@@ -473,7 +542,9 @@ def assemble(args: argparse.Namespace) -> dict:
         metadata["native-transitive-source-receipt.json"] = source.canonical_json(transitive_receipt)
         metadata["context/expected-native-transitives.json"] = source.canonical_json(transitive_expected)
         source_pin = adoption["source_archive"]
-        application = args.build_root / Path(source_pin["path"]).name
+        source._member_path(source_pin["path"])
+        application = layout["application"] or layout["build_root"] / Path(source_pin["path"]).name
+        require(application.name == Path(source_pin["path"]).name, "Application source filename differs from adoption record")
         add("application/" + application.name, application, source_pin)
         archived = git_bytes(["archive", "--format=zip", "--prefix=DupeZ-v5.8.0/", checkpoint], git_environment)
         require(len(archived) == source_pin["size"] and hashlib.sha256(archived).hexdigest() == source_pin["sha256"],
@@ -492,9 +563,10 @@ def assemble(args: argparse.Namespace) -> dict:
             require(actual == observed["observation"], "Fresh frozen native inspection differs")
             rows = json_bytes(collection.read_bytes())["binaries"]
             require(len({r["destination"] for r in rows}) == len(rows), "Duplicate native mapping")
+            validate_native_python_target(rows, args.python_target)
             normalized = []
             for row in rows:
-                component = native_component(row)
+                component = native_component(row, python_target=args.python_target)
                 require(component in components, "Mapped native component has no source inventory")
                 normalized.append({"path": row["destination"], "sha256": row["sha256"], "origin": row["origin"],
                                    "source_component": component, "source_mapping_complete": False})
@@ -514,6 +586,7 @@ def assemble(args: argparse.Namespace) -> dict:
         file_pins = [{"path": name, **pin} for name, (_, pin) in files.items()]
         file_pins.extend({"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()} for name, data in metadata.items())
         receipt = {"schema": SCHEMA, "profile": PROFILE, "application_checkpoint": checkpoint,
+                   "python_target": python_targets.metadata(args.python_target),
                    "recipe_and_manifest_checkpoint": checkpoint, "all_recipe_files_match_application_checkpoint": True,
                    "supporting_evidence_scope": "Hash-bound observations supplied separately; not asserted to be files from the application checkpoint.",
                    "files": sorted(file_pins, key=lambda r: r["path"]),
@@ -543,9 +616,13 @@ def assemble(args: argparse.Namespace) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("create", "verify"))
-    parser.add_argument("--manifest", type=Path, default=ROOT / "packaging/engineering-source-inputs.json")
+    parser.add_argument("--manifest", type=Path, help="Checkpoint-owned source manifest for the selected Python target")
     parser.add_argument("--adoption-evidence", type=Path, default=ROOT / "packaging/license-evidence/qt-6121-adoption-2026-11-24.json")
     parser.add_argument("--build-root", type=Path)
+    parser.add_argument("--checkout", type=Path, help="Explicit checkout; requires profile-dir and application-source")
+    parser.add_argument("--profile-dir", type=Path, help="Explicit profile under the checkout's build directory")
+    parser.add_argument("--application-source", type=Path, help="Exact application ZIP inside build-root")
+    parser.add_argument("--python-target", choices=tuple(python_targets.TARGET_VERSIONS), default=python_targets.DEFAULT_TARGET)
     parser.add_argument("--python-base", type=Path)
     parser.add_argument("--cache", type=Path, action="append", default=[])
     parser.add_argument("--output", type=Path)

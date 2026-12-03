@@ -600,6 +600,63 @@ def test_no_network_manifest_coordinates_runtime_and_excludes_all_native_depende
     assert local["translation_locales"] == raster["translation_locales"]
 
 
+def test_cp314_manifest_has_separate_identity_and_exact_sip_pin():
+    historical = candidate.load_manifest(candidate.NO_NETWORK_MANIFEST)
+    manifest = candidate.load_manifest(candidate.CP314_MANIFEST)
+    assert candidate.manifest_python_target(historical) == candidate.python_targets.DEFAULT_TARGET
+    assert candidate.manifest_python_target(manifest) == candidate.python_targets.CP314_TARGET
+    assert manifest["schema"] == candidate.CP314_SCHEMA
+    sip = candidate.coordinated_runtime(manifest)
+    assert all(sip[key] == value for key, value in candidate.python_targets.CP314_SIP_PIN.items())
+    assert manifest["retained_bindings"] == historical["retained_bindings"]
+    assert manifest["retained_plugins"] == historical["retained_plugins"]
+
+
+@pytest.mark.parametrize("change", ["hash", "size", "url", "cp313", "free-threaded", "target", "schema"])
+def test_cp314_manifest_rejects_unreviewed_target_or_sip_artifact(tmp_path, change):
+    manifest = candidate.load_manifest(candidate.CP314_MANIFEST)
+    sip = next(row for row in manifest["inputs"] if row["role"] == "runtime-wheel")
+    if change == "hash":
+        sip["sha256"] = "a" * 64
+    elif change == "size":
+        sip["size"] += 1
+    elif change == "url":
+        sip["url"] = "https://files.pythonhosted.org/unreviewed.whl"
+    elif change == "cp313":
+        sip["filename"] = sip["filename"].replace("cp314", "cp313")
+    elif change == "free-threaded":
+        sip["filename"] = sip["filename"].replace("cp314-cp314", "cp314-cp314t")
+    elif change == "target":
+        manifest["python_target"] = candidate.python_targets.DEFAULT_TARGET
+    else:
+        manifest["schema"] = candidate.COORDINATED_SCHEMA
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError):
+        candidate.load_manifest(path)
+
+
+def test_cp314_preparation_receipt_is_bound_to_explicit_target(tmp_path, monkeypatch):
+    monkeypatch.setattr(candidate, "ROOT", tmp_path)
+    monkeypatch.setattr(candidate.python_targets, "require_runtime", lambda target: None)
+    monkeypatch.setattr(candidate, "fetch", lambda *_args: None)
+    receipt = candidate.prepare(tmp_path / "build/cp314", None, True, False,
+                                profile=candidate.NO_NETWORK_PROFILE,
+                                python_target=candidate.python_targets.CP314_TARGET)
+    assert receipt["schema"] == candidate.CP314_SCHEMA.replace("inputs", "preparation")
+    assert receipt["python_target"] == candidate.python_targets.metadata(candidate.python_targets.CP314_TARGET)
+    assert receipt["production_locks_changed"] is False
+    assert receipt["native_payload_executed"] is False
+
+
+@pytest.mark.parametrize("requested", ["review", "frozen-raster"])
+def test_cp314_cannot_prepare_other_qt_profiles(tmp_path, requested):
+    with pytest.raises(ValueError, match="QtNetwork-free"):
+        candidate.prepare(tmp_path / "build/out", None, True, False, profile=requested,
+                          python_target=candidate.python_targets.CP314_TARGET)
+    assert not (tmp_path / "build").exists()
+
+
 def test_no_network_restriction_removes_dependents_and_preserves_retained_bytes(tmp_path):
     manifest = candidate.load_manifest(candidate.NO_NETWORK_MANIFEST)
     payloads = _profile_payloads(manifest)

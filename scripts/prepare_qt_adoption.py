@@ -25,9 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from packaging.tags import compatible_tags, cpython_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
+from scripts import engineering_python_target as python_targets
 from scripts import license_payload, msvc_runtime_stage, prepare_qt_candidate as candidate, sbom
 from scripts.verify_requirements_lock import LockedEntry, parse_release_lock_entries
 
@@ -52,9 +52,12 @@ def profile_limitations(profile: str, manifest: dict | None = None) -> list[str]
     if profile == candidate.NO_NETWORK_PROFILE:
         limitations[1] = ("The affected QtNetwork payload is excluded, not patched; upstream Qt 6.11.3 "
                           "and source-development environments remain affected. Other native/source gaps remain open.")
-    if manifest is not None and manifest.get("schema") == candidate.COORDINATED_SCHEMA:
+    if manifest is not None and candidate.is_coordinated_manifest(manifest):
         limitations[1] = ("Qt 6.12.1 is the reviewed upstream candidate; QtNetwork remains excluded. "
                           "Canonical source-development locks are unchanged. Native/source and release gaps remain open.")
+    if manifest is not None and manifest.get("schema") == candidate.CP314_SCHEMA:
+        limitations.append("CPython 3.14.10 is an isolated engineering target; its native source mapping, "
+                           "rebuild equivalence and release adoption remain unproven. Historical CPython 3.13 evidence is not reused.")
     return limitations
 
 
@@ -94,7 +97,7 @@ def effective_runtime(entries: list[LockedEntry], version: str, wheel_hash: str,
     by_name = {entry.name: entry for entry in entries}
     if not REMOVED <= by_name.keys() or by_name.get("pyqt6") is None:
         raise ValueError("Canonical runtime Qt distribution set changed")
-    if manifest is not None and manifest.get("schema") == candidate.COORDINATED_SCHEMA:
+    if manifest is not None and candidate.is_coordinated_manifest(manifest):
         sip = candidate.coordinated_runtime(manifest)
         if version != manifest["binding_version"] or "pyqt6-sip" not in by_name:
             raise ValueError("Coordinated runtime lacks binding/SIP identities")
@@ -184,7 +187,8 @@ def copy_inventory_documents(inventory: dict, source: Path, output: Path) -> Non
             target.write(original.read_bytes())
 
 
-def stage_wheels(entries: list[LockedEntry], caches: list[Path], wheelhouse: Path) -> tuple[list[dict], list[str]]:
+def stage_wheels(entries: list[LockedEntry], caches: list[Path], wheelhouse: Path,
+                 python_target: str = python_targets.DEFAULT_TARGET) -> tuple[list[dict], list[str]]:
     """Admit one compatible, hash-locked wheel per distribution; never resolve online."""
     expected = {}
     for entry in entries:
@@ -193,8 +197,7 @@ def stage_wheels(entries: list[LockedEntry], caches: list[Path], wheelhouse: Pat
             if (entry.version, entry.hashes) != (prior.version, prior.hashes):
                 raise ValueError(f"Conflicting runtime/build locks for {entry.name}")
         expected[entry.name] = entry
-    tags = set(cpython_tags((3, 13), abis=["cp313"], platforms=["win_amd64"]))
-    tags.update(compatible_tags((3, 13), interpreter="cp313", platforms=["win_amd64"]))
+    tags = python_targets.wheel_tags(python_target)
     staged = {}
     for directory in [wheelhouse, *caches]:
         candidate.ordinary_path(directory)
@@ -220,13 +223,17 @@ def stage_wheels(entries: list[LockedEntry], caches: list[Path], wheelhouse: Pat
 
 
 def profile_sbom(entries: list[LockedEntry], manifest: dict, wheel_hash: str, product_version: str,
-                 *, msvc_manifest: dict | None = None) -> dict:
+                 *, msvc_manifest: dict | None = None,
+                 python_target: str = python_targets.DEFAULT_TARGET) -> dict:
     result = sbom.build_sbom(entries, product_version=product_version)
+    for prop in result["metadata"]["properties"]:
+        if prop["name"] == sbom.RELEASE_TARGET_PROPERTY:
+            prop["value"] = json.dumps(python_targets.metadata(python_target), sort_keys=True, separators=(",", ":"))
     result["metadata"]["properties"].append({"name": "dupez:engineering-only", "value": "true"})
     result["metadata"]["properties"].append({"name": "dupez:qt-profile", "value": manifest["profile"]})
     if manifest["profile"] == candidate.NO_NETWORK_PROFILE:
         result["metadata"]["properties"].append({"name": "dupez:qt-network-payload", "value": "excluded" if
-            manifest.get("schema") == candidate.COORDINATED_SCHEMA else "excluded-not-patched"})
+            candidate.is_coordinated_manifest(manifest) else "excluded-not-patched"})
     for component in result["components"]:
         if component["name"] == "pyqt6":
             component["externalReferences"] = [{"type": "build-meta", "url": "https://github.com/GrihmLord/DupeZ"}]
@@ -257,9 +264,9 @@ def profile_sbom(entries: list[LockedEntry], manifest: dict, wheel_hash: str, pr
     return result
 
 
-def install_environment(output: Path, product_version: str) -> dict:
-    if sys.platform != "win32" or sys.version_info[:3] != (3, 13, 17) or sys.maxsize <= 2**32:
-        raise ValueError("Installation requires the reviewed Windows x64 CPython 3.13.17 interpreter")
+def install_environment(output: Path, product_version: str,
+                        python_target: str = python_targets.DEFAULT_TARGET) -> dict:
+    python_targets.require_runtime(python_target)
     environment = candidate.child_environment(output / "private")
     build = output / "build-venv"
     log = output / "install.log"
@@ -305,15 +312,21 @@ print('Engineering notice payload verified:',len(payload['documents']),'document
         for command in commands:
             subprocess.run(command, cwd=output, env=environment, stdout=target, stderr=subprocess.STDOUT,
                            check=True, timeout=600)
-    return {"build_venv": "build-venv", "pip_check": "passed", "installed_wheel_payload": "verified",
-            "notice_payload": "verified", "log_sha256": sha256(log)}
+    result = {"build_venv": "build-venv", "pip_check": "passed", "installed_wheel_payload": "verified",
+              "notice_payload": "verified", "log_sha256": sha256(log)}
+    if python_target == python_targets.CP314_TARGET:
+        result["python_target"] = python_targets.metadata(python_target)
+    return result
 
 
 def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches: list[Path],
             *, install: bool = False, product_version: str = "5.8.0", profile: str = "frozen-raster",
-            msvc_redist_root: Path | None = None) -> dict:
+            msvc_redist_root: Path | None = None, python_target: str = python_targets.DEFAULT_TARGET) -> dict:
     if profile not in {"frozen-raster", candidate.NO_NETWORK_PROFILE}:
         raise ValueError("Unreviewed engineering Qt profile")
+    python_targets.version(python_target)
+    if python_target == python_targets.CP314_TARGET and profile != candidate.NO_NETWORK_PROFILE:
+        raise ValueError("The CPython 3.14 engineering target requires the QtNetwork-free profile")
     candidate_root = candidate.ordinary_path(candidate_root)
     output = candidate.ordinary_path(output, missing=True)
     if not output.is_relative_to(ROOT / "build") or output.exists():
@@ -324,6 +337,8 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
         raise ValueError("Invalid engineering product version")
     manifest_path = ROOT / "packaging" / ("qt-raster-no-network-inputs.json" if profile == candidate.NO_NETWORK_PROFILE
                                         else "qt-raster-inputs.json")
+    if python_target == python_targets.CP314_TARGET:
+        manifest_path = ROOT / "packaging/qt-raster-no-network-cp314-inputs.json"
     manifest, manifest_hash = candidate.load_manifest_snapshot(manifest_path)
     receipt_path = candidate.ordinary_path(candidate_root / "preparation-receipt.json", file=True)
     if receipt_path.stat().st_size > 2 * 1024 * 1024:
@@ -336,7 +351,10 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
     if (manifest.get("profile") != profile or receipt.get("profile") != profile
             or receipt.get("schema") != expected_receipt_schema
             or receipt.get("status") != "candidate-wheel-prepared" or receipt.get("manifest_sha256") != manifest_hash
-            or receipt.get("wheel", {}).get("sha256") != expected_wheel_hash):
+            or receipt.get("wheel", {}).get("sha256") != expected_wheel_hash
+            or candidate.manifest_python_target(manifest) != python_target
+            or (python_target == python_targets.CP314_TARGET
+                and receipt.get("python_target") != python_targets.metadata(python_target))):
         raise ValueError("Unreviewed frozen raster preparation receipt")
     if profile == candidate.NO_NETWORK_PROFILE:
         if msvc_redist_root is None:
@@ -369,14 +387,15 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
                 or msvc_manifest.get("release_approved") is not False):
             raise ValueError("Unreviewed Microsoft runtime source mapping")
     canonical_runtime = parse_release_lock_entries(runtime_path)
-    runtime = effective_runtime(canonical_runtime, manifest["binding_version"], expected_wheel_hash, manifest=manifest)
-    build_entries = parse_release_lock_entries(build_path)
+    selected_runtime = python_targets.parse_lock_entries(runtime_path, python_target)
+    runtime = effective_runtime(selected_runtime, manifest["binding_version"], expected_wheel_hash, manifest=manifest)
+    build_entries = python_targets.parse_lock_entries(build_path, python_target)
     inventory = json.loads(inventory_path.read_bytes())
     if {row["name"]: row["version"] for row in inventory["runtime_components"]} != {
             entry.name: entry.version for entry in canonical_runtime}:
         raise ValueError("Canonical inventory differs from runtime lock")
     inventory["runtime_components"] = [row for row in inventory["runtime_components"] if row["name"] not in REMOVED]
-    coordinated = manifest.get("schema") == candidate.COORDINATED_SCHEMA
+    coordinated = candidate.is_coordinated_manifest(manifest)
     if coordinated:
         versions = {entry.name: entry.version for entry in runtime}
         for row in inventory["runtime_components"]:
@@ -385,6 +404,11 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
                 row["homepage"] = f"https://pypi.org/project/{row['name']}/{row['version']}/"
     if {row["name"]: row["version"] for row in inventory["runtime_components"]} != {entry.name: entry.version for entry in runtime}:
         raise ValueError("Engineering runtime inventory differs from effective lock")
+    if python_target == python_targets.CP314_TARGET:
+        cpython = [row for row in inventory["additional_components"] if row.get("id") == "cpython-runtime"]
+        if len(cpython) != 1 or cpython[0].get("version") != "3.13.17":
+            raise ValueError("Canonical CPython inventory differs from the reviewed transition")
+        cpython[0].update(version="3.14.10", homepage="https://www.python.org/downloads/release/python-31410/")
     pins = {item["id"]: item for item in manifest["inputs"]}
     source_ids = (*SOURCE_IDS, "binding-source", "sip-source") if coordinated else SOURCE_IDS
     for source_id in source_ids:
@@ -436,7 +460,10 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
                            + "\n\nExact input archives and copied notice digests are recorded in engineering-profile.json.\n",
                            encoding="utf-8")
     license_payload._load_inventory(output, output / "packaging/third-party-components.json")
-    staged, missing = stage_wheels([*runtime, *build_entries], caches, output / "wheelhouse")
+    if python_target == python_targets.DEFAULT_TARGET:
+        staged, missing = stage_wheels([*runtime, *build_entries], caches, output / "wheelhouse")
+    else:
+        staged, missing = stage_wheels([*runtime, *build_entries], caches, output / "wheelhouse", python_target)
     verify_unchanged_inputs(input_pins)
     if coordinated:
         verify_unchanged_inputs({output / row["path"]: row for row in python_sources.values()})
@@ -453,6 +480,8 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
               "effective_runtime_lock_sha256": sha256(output / "requirements-locked.txt"),
               "effective_inventory_sha256": sha256(output / "packaging/third-party-components.json"),
               "source_notices": source_notices, "wheelhouse": staged, "missing_wheels": missing}
+    if python_target == python_targets.CP314_TARGET:
+        result["python_target"] = python_targets.metadata(python_target)
     if coordinated:
         result["python_source_inputs"] = python_sources
         result["binding_sip_requirement"] = manifest["binding_sip_requirement"]
@@ -470,7 +499,7 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
         }
     write_json(output / "engineering-profile.json", result)
     write_json(output / "engineering.sbom.json", profile_sbom(runtime, manifest, expected_wheel_hash, product_version,
-                                                             msvc_manifest=msvc_manifest))
+                                                             msvc_manifest=msvc_manifest, python_target=python_target))
     if install:
         if missing:
             raise ValueError("Offline wheel cache is incomplete: " + ", ".join(missing))
@@ -486,7 +515,8 @@ def prepare(candidate_root: Path, expected_wheel_hash: str, output: Path, caches
             generated_pins[sip_output] = input_pin(sip_output)
         if runtime_stage is not None:
             generated_pins.update({path: input_pin(path) for path in (output / "msvc-runtime").iterdir()})
-        installed = install_environment(output, product_version)
+        installed = (install_environment(output, product_version) if python_target == python_targets.DEFAULT_TARGET
+                     else install_environment(output, product_version, python_target))
         verify_unchanged_inputs({**input_pins, **generated_pins})
         if runtime_stage is not None:
             msvc_runtime_stage.validate_stage(output / "msvc-runtime", msvc_path)
@@ -503,12 +533,13 @@ def main() -> int:
     parser.add_argument("--install-build-env", action="store_true")
     parser.add_argument("--product-version", default="5.8.0")
     parser.add_argument("--profile", choices=("frozen-raster", candidate.NO_NETWORK_PROFILE), default="frozen-raster")
+    parser.add_argument("--python-target", choices=tuple(python_targets.TARGET_VERSIONS), default=python_targets.DEFAULT_TARGET)
     parser.add_argument("--msvc-redist-root", type=Path,
                         help="Verified Microsoft package output; required for the QtNetwork-free profile")
     args = parser.parse_args()
     result = prepare(args.candidate_root, args.expected_wheel_sha256, args.output, args.wheel_cache,
                      install=args.install_build_env, product_version=args.product_version, profile=args.profile,
-                     msvc_redist_root=args.msvc_redist_root)
+                     msvc_redist_root=args.msvc_redist_root, python_target=args.python_target)
     print(json.dumps({"runtime_distributions": result["runtime_distribution_count"],
                       "missing_wheels": result["missing_wheels"], "release_approved": False}))
     return 0

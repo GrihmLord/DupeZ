@@ -4,7 +4,23 @@ This runbook completes the protected v5.8.0 artifact gates in strict order.
 Source tests and a clean merge are prerequisites, not substitutes for testing
 the exact frozen files that will be published.
 
-## Current status — November 29
+## Current status — December 2
+
+PR 84 and the refreshed README are on `main` at
+`73530b85cf98f82ad92be1725a845c745ddc9d57`. Original protections were restored
+after the expressly approved one-time exception; it provides no permission for
+another bypass while billing is blocked.
+
+The next candidate remains v5.8.0. An isolated CPython 3.14.10 / Qt 6.12.1
+profile and setuptools 84.2.1 build lock are being validated. Keep its exact
+target, wheel, native-source and artifact evidence separate from the historical
+3.13 results below. Preparation alone does not clear canonical release gates.
+Build and statically inspect both variants, run GPU safety checks, and leave
+**Compat runtime testing pending**. The owner has deferred the remaining
+licensing questions; keep those determinations unresolved while completing
+technical source-delivery work.
+
+## Historical status — November 29
 
 GPL-3.0-only with corresponding source and the disclosed unsigned/manual-install
 route remain selected. No new license-route or signing-route choice is needed.

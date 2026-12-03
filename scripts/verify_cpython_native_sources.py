@@ -20,10 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts import corresponding_source as source
+from scripts import engineering_python_target as python_targets
 from scripts import validate_frozen_runtime as runtime
 
 CPYTHON_VERSION = "3.13.17"
 CPYTHON_PIN = {"size": 23233336, "sha256": "6020bd10aff3bf4821be16f088ebb1591beb7b811dcd8fab1da8f7c22a7b27e7"}
+CP314_VERSION = "3.14.10"
+CP314_PIN = {"size": 24240392, "sha256": "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"}
 XML_NS = {"ms": "http://schemas.microsoft.com/developer/msbuild/2003"}
 SHA1 = re.compile(r"[0-9a-f]{40}\Z")
 SPECS = {
@@ -47,6 +50,19 @@ SPECS = {
              "commit": "4dc98e1909830e2bdc2a9cc2236e3c5d5037335b", "tree": "7a0132f74b8152a3c8cab5cdaaac42234181d5b5",
              "projects": ["PCbuild/pythoncore.vcxproj"], "native_files": ["python313.dll"]},
 }
+CP314_SPECS = {
+    **{name: dict(spec) for name, spec in SPECS.items() if name != "zlib"},
+    "zlib-ng": {"property": "zlibNgDir", "tag_prefix": "zlib-ng", "version": "2.2.4",
+                "commit": "a502e047655c31db29601def76ad6539acacf43d", "tree": "897870eecd4dd0e8cc94db018ddb09bc01348671",
+                "projects": ["PCbuild/pythoncore.vcxproj", "PCbuild/zlib-ng.vcxproj"], "native_files": ["python314.dll"]},
+    "zstd": {"property": "zstdDir", "tag_prefix": "zstd", "version": "1.5.7",
+             "commit": "eef946ae8cf1591c0e5cc5f43486210768647c2e", "tree": "65df13bfb803791fd5d2073f3ce86a8743dd05ff",
+             "projects": ["PCbuild/_zstd.vcxproj"], "native_files": ["_zstd.pyd"],
+             "symlink_blobs": {
+                 path: {"sha": "613f917fd7cc85716e148ab41b695e43f96c2fde", "size": 4}
+                 for path in ("tests/cli-tests/bin/unzstd", "tests/cli-tests/bin/zstdcat")
+             }},
+}
 BINARY_SPECS = {
     "openssl": {"commit": "ddb46a415b4995440723183e644f8d2c346567a2", "tree": "edb0e9ca0159dccac995a8601c4b58a52c7e2c37",
                 "tag": "openssl-bin-3.5.9", "dlls": ["amd64/libcrypto-3.dll", "amd64/libssl-3.dll"]},
@@ -59,6 +75,17 @@ REQUIRED = frozenset({
     "PCbuild/pyexpat.vcxproj", "PCbuild/_elementtree.vcxproj",
     *(path for row in SPECS.values() for path in row["projects"]),
 })
+CP314_REQUIRED = frozenset({*REQUIRED, *(path for row in CP314_SPECS.values() for path in row["projects"]),
+                            "PC/zconf.h", "PC/zconf-ng.h"})
+
+
+def target_configuration(python_target: str) -> tuple[str, dict, dict, frozenset]:
+    """Select exact source identities; unknown or free-threaded targets fail closed."""
+    require(python_target in {python_targets.DEFAULT_TARGET, python_targets.CP314_TARGET},
+            "Unreviewed CPython native source target")
+    if python_target == python_targets.CP314_TARGET:
+        return CP314_VERSION, CP314_PIN, CP314_SPECS, CP314_REQUIRED
+    return CPYTHON_VERSION, CPYTHON_PIN, SPECS, REQUIRED
 
 
 def require(condition: bool, message: str) -> None:
@@ -70,19 +97,20 @@ def pin_bytes(raw: bytes) -> dict:
     return {"size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def cpython_members(path: Path) -> dict[str, bytes]:
+def cpython_members(path: Path, *, python_target: str = python_targets.DEFAULT_TARGET) -> dict[str, bytes]:
     """Read only needed regular members while the exact release archive is locked."""
     path = source.checked_path(path)
     result = {}
-    prefix = "Python-" + CPYTHON_VERSION + "/"
-    with runtime._locked_release_executable(path, expected_hash=CPYTHON_PIN["sha256"], expected_size=CPYTHON_PIN["size"]):
+    version, pin, _specs, required = target_configuration(python_target)
+    prefix = "Python-" + version + "/"
+    with runtime._locked_release_executable(path, expected_hash=pin["sha256"], expected_size=pin["size"]):
         with tarfile.open(path, mode="r:xz", tarinfo=source._BoundedTarInfo) as archive:
             for member in archive:
                 if member.name == prefix.rstrip("/") and member.isdir():
                     continue
                 require(member.name.startswith(prefix), "Unexpected CPython source root")
                 relative = member.name.removeprefix(prefix)
-                if relative not in REQUIRED and not relative.startswith("Modules/expat/"):
+                if relative not in required and not relative.startswith("Modules/expat/"):
                     continue
                 source._member_path(relative)
                 if member.isdir():
@@ -97,7 +125,7 @@ def cpython_members(path: Path) -> dict[str, bytes]:
                 result[relative] = raw
                 require(sum(len(value) for value in result.values()) <= 8 * 1024 * 1024,
                         "CPython metadata exceeds bound")
-    require(REQUIRED <= result.keys() and "Modules/expat/expat.h" in result, "Required CPython source metadata is missing")
+    require(required <= result.keys() and "Modules/expat/expat.h" in result, "Required CPython source metadata is missing")
     return result
 
 
@@ -113,15 +141,16 @@ def xml(raw: bytes) -> ET.Element:
     return result
 
 
-def declared_metadata(members: dict[str, bytes]) -> dict:
+def declared_metadata(members: dict[str, bytes], *, python_target: str = python_targets.DEFAULT_TARGET) -> dict:
     """Cross-check release defaults and selected source edges; never evaluate MSBuild."""
-    require(REQUIRED <= members.keys(), "Required build metadata is missing")
+    cpython_version, _pin, specs, required = target_configuration(python_target)
+    require(required <= members.keys(), "Required build metadata is missing")
     props = xml(members["PCbuild/python.props"])
     fetch_lines = members["PCbuild/get_externals.bat"].decode("utf-8-sig").splitlines()
     external_lines = [line for line in fetch_lines if "set libraries=" in line]
     binary_lines = [line for line in fetch_lines if "set binaries=" in line]
     declarations = {}
-    for name, spec in SPECS.items():
+    for name, spec in specs.items():
         nodes = props.findall(".//ms:" + spec["property"], XML_NS)
         require(len(nodes) == 1, "Duplicate or missing external property")
         text = nodes[0].text or ""
@@ -158,7 +187,7 @@ def declared_metadata(members: dict[str, bytes]) -> dict:
         tags = [tag for line in binary_lines for tag in re.findall(r"\b" + re.escape(spec["tag"].rsplit("-", 1)[0]) + r"-[0-9.]+\b", line)]
         require(tags == [spec["tag"]], "Binary fetch default differs from reviewed dependency")
         declarations[name]["binary_tag"] = spec["tag"]
-    for key, expected in (("opensslOutDir", "$(ExternalsDir)openssl-bin-" + SPECS["openssl"]["version"] + "\\$(ArchName)\\"),
+    for key, expected in (("opensslOutDir", "$(ExternalsDir)openssl-bin-" + specs["openssl"]["version"] + "\\$(ArchName)\\"),
                           ("libffiOutDir", "$(libffiDir)$(ArchName)\\")):
         nodes = props.findall(".//ms:" + key, XML_NS)
         require(len(nodes) == 1 and nodes[0].text == expected, "Binary output directory default differs")
@@ -167,33 +196,69 @@ def declared_metadata(members: dict[str, bytes]) -> dict:
                 "OpenSSL project import is missing")
     require(any(node.attrib.get("Project") == "libffi.props" for node in xml(members["PCbuild/_ctypes.vcxproj"]).findall(".//ms:Import", XML_NS)),
             "libffi project import is missing")
+    if python_target == python_targets.CP314_TARGET:
+        core = xml(members["PCbuild/pythoncore.vcxproj"])
+        require(any(node.attrib.get("Include") == "zlib-ng.vcxproj" for node in core.findall(".//ms:ProjectReference", XML_NS))
+                and any("zlib-ng$(PyDebugExt).lib" in (node.text or "") for node in core.findall(".//ms:AdditionalDependencies", XML_NS)),
+                "CPython 3.14 zlib-ng static linkage differs")
+        require(any("ZLIB_COMPAT" in (node.text or "").split(";") for node in core.findall(".//ms:PreprocessorDefinitions", XML_NS)),
+                "CPython 3.14 zlib compatibility definition is missing")
+        zlib_project = xml(members["PCbuild/zlib-ng.vcxproj"])
+        generators = []
+        for name, filename in (("_EnsureZlibH", "zlib.h"), ("_EnsureZlibNgH", "zlib-ng.h")):
+            nodes = [node for node in zlib_project.findall("ms:Target", XML_NS) if node.attrib.get("Name") == name]
+            require(len(nodes) == 1 and nodes[0].attrib.get("Inputs") == "$(zlibNgDir)\\" + filename + ".in"
+                    and nodes[0].attrib.get("Outputs") == "$(IntDir)" + filename,
+                    "CPython 3.14 zlib-ng generated header declaration differs")
+            generators.append({"source_member": filename + ".in", "output": "$(IntDir)" + filename, "target": name})
+        declarations["zlib-ng"]["generated_headers"] = generators
+        declarations["zlib-ng"]["cpython_headers"] = [
+            {"member": name, **pin_bytes(members[name])} for name in ("PC/zconf.h", "PC/zconf-ng.h")]
+        declarations["zlib-ng"]["legacy_header_reference"] = {
+            "project": "PCbuild/zlib-ng.vcxproj", "include": "..\\PC\\zlib.h",
+            "source_archive_member_present": False,
+            "note": "The project retains this IDE header listing; zlib.h is declared as an IntDir generated output instead. Actual compiler resolution is not proven.",
+        }
+        declarations["zlib-ng"]["generated_outputs_rebuilt"] = False
     expat = members.get("Modules/expat/expat.h", b"").decode("utf-8-sig")
     numbers = [re.findall(r"^\s*#\s*define\s+XML_" + part + r"_VERSION\s+(\d+)\s*$", expat, re.M)
                for part in ("MAJOR", "MINOR", "MICRO")]
     require(all(len(values) == 1 for values in numbers), "Vendored Expat version macros differ")
+    expat_version = ".".join(values[0] for values in numbers)
+    require(expat_version == ("2.9.0" if python_target == python_targets.CP314_TARGET else "2.8.5"),
+            "Vendored Expat version differs from the exact reviewed target")
     for project in ("PCbuild/pyexpat.vcxproj", "PCbuild/_elementtree.vcxproj"):
         compiled = {node.attrib.get("Include") for node in xml(members[project]).findall(".//ms:ClCompile", XML_NS)}
         require({"..\\Modules\\expat\\" + name for name in ("xmlparse.c", "xmlrole.c", "xmltok.c")} <= compiled,
                 "Vendored Expat source selection differs")
-    return {"cpython_version": CPYTHON_VERSION, "external_defaults": declarations,
-            "expat": {"version": ".".join(values[0] for values in numbers), "source_subtree": "Modules/expat/",
+    result = {"cpython_version": cpython_version, "external_defaults": declarations,
+            "expat": {"version": expat_version, "source_subtree": "Modules/expat/",
                       "native_files": ["pyexpat.pyd", "_elementtree.pyd"],
                       "files": [{"member": name, **pin_bytes(raw)} for name, raw in sorted(members.items()) if name.startswith("Modules/expat/")]},
-            "build_metadata": [{"member": name, **pin_bytes(members[name])} for name in sorted(REQUIRED)],
+            "build_metadata": [{"member": name, **pin_bytes(members[name])} for name in sorted(required)],
             "default_metadata_only": True, "original_build_overrides_proven": False}
+    if python_target == python_targets.CP314_TARGET:
+        result["python_target"] = python_targets.metadata(python_target)
+    return result
 
 
-def expected_inventory(cpython_archive: Path) -> dict:
+def expected_inventory(cpython_archive: Path, *, python_target: str = python_targets.DEFAULT_TARGET) -> dict:
     """Semantic inventory API used by the engineering source bundle collector."""
-    metadata = declared_metadata(cpython_members(cpython_archive))
+    if python_target == python_targets.DEFAULT_TARGET:
+        metadata = declared_metadata(cpython_members(cpython_archive))
+    else:
+        metadata = declared_metadata(cpython_members(cpython_archive, python_target=python_target), python_target=python_target)
     return {"runtime_components": [], "additional_components": [
         {"id": "cpython-" + name, "version": row["version"]}
         for name, row in sorted(metadata["external_defaults"].items())]}
 
 
-def git_capture(data: dict, name: str, *, binary: bool = False) -> dict[str, dict]:
+def git_capture(data: dict, name: str, *, binary: bool = False,
+                python_target: str = python_targets.DEFAULT_TARGET) -> dict[str, dict]:
     """Bind complete Git tree metadata to the independently captured commit/tree."""
-    spec = (BINARY_SPECS if binary else SPECS)[name]
+    _version, _pin, specs, _required = target_configuration(python_target)
+    require(name in (BINARY_SPECS if binary else specs), "Unreviewed CPython external component")
+    spec = (BINARY_SPECS if binary else specs)[name]
     repository = "python/cpython-" + ("bin" if binary else "source") + "-deps"
     tag = spec["tag"] if binary else spec["tag_prefix"] + "-" + spec["version"]
     require(data["repository"] == repository and data["tag"] == tag and data["commit"]["sha"] == spec["commit"]
@@ -214,7 +279,10 @@ def git_capture(data: dict, name: str, *, binary: bool = False) -> dict[str, dic
         path = source._member_path(row["path"])
         require(path.casefold() not in folded and SHA1.fullmatch(row["sha"]) is not None,
                 "Duplicate or invalid Git tree entry")
-        require((row["type"], row["mode"]) in {("tree", "040000"), ("blob", "100644"), ("blob", "100755")},
+        reviewed_link = spec.get("symlink_blobs", {}).get(path)
+        allowed_link = ((row["type"], row["mode"]) == ("blob", "120000") and reviewed_link is not None
+                        and all(row.get(key) == value for key, value in reviewed_link.items()))
+        require((row["type"], row["mode"]) in {("tree", "040000"), ("blob", "100644"), ("blob", "100755")} or allowed_link,
                 "Unsupported Git entry kind")
         if row["type"] == "blob":
             require(type(row.get("size")) is int and 0 <= row["size"] <= 32 * 1024 * 1024, "Git blob exceeds bounds")
@@ -234,13 +302,15 @@ def git_capture(data: dict, name: str, *, binary: bool = False) -> dict[str, dic
     return {path: row for path, row in paths.items() if row["type"] == "blob"}
 
 
-def verify_git_archive(path: Path, artifact: dict, name: str, capture: dict) -> dict:
-    """Verify every regular source file against its immutable Git blob identity."""
-    expected = git_capture(capture, name)
+def verify_git_archive(path: Path, artifact: dict, name: str, capture: dict,
+                       *, python_target: str = python_targets.DEFAULT_TARGET) -> dict:
+    """Verify source blobs, including exact reviewed links as data; never extract."""
+    _version, _pin, specs, _required = target_configuration(python_target)
+    expected = git_capture(capture, name, python_target=python_target)
     path = source.checked_path(path)
     with runtime._locked_release_executable(path, expected_hash=artifact["sha256"], expected_size=artifact["size"]):
         inspection = source.verify_artifact(path, artifact)
-        prefix = "cpython-source-deps-" + SPECS[name]["commit"] + "/"
+        prefix = "cpython-source-deps-" + specs[name]["commit"] + "/"
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
             require(len({entry.filename.casefold() for entry in entries}) == len(entries), "Case-aliased source archive")
@@ -251,8 +321,11 @@ def verify_git_archive(path: Path, artifact: dict, name: str, capture: dict) -> 
                 if entry.is_dir():
                     continue
                 relative = entry.filename.removeprefix(prefix)
-                require(relative in expected and entry.file_size == expected[relative]["size"]
-                        and stat.S_IFMT(entry.external_attr >> 16) in {0, stat.S_IFREG}, "Source archive differs from regular Git tree files")
+                require(relative in expected and entry.file_size == expected[relative]["size"],
+                        "Source archive differs from Git tree files")
+                allowed_kinds = {stat.S_IFLNK} if expected[relative]["mode"] == "120000" else {0, stat.S_IFREG}
+                require(stat.S_IFMT(entry.external_attr >> 16) in allowed_kinds,
+                        "Source archive entry kind differs from the reviewed Git blob")
                 files[relative] = entry
             require(set(files) == set(expected), "Source archive and Git file inventories differ")
             for relative, entry in files.items():
@@ -261,8 +334,12 @@ def verify_git_archive(path: Path, artifact: dict, name: str, capture: dict) -> 
                     for block in iter(lambda: stream.read(1024 * 1024), b""):
                         digest.update(block)
                 require(digest.hexdigest() == expected[relative]["sha"], "Source bytes differ from immutable Git blob")
-    return {**inspection, "source_files": len(expected), "all_git_blob_ids_matched": True,
-            "git_commit": SPECS[name]["commit"], "git_tree": SPECS[name]["tree"], "native_rebuild_proven": False}
+    result = {**inspection, "source_files": len(expected), "all_git_blob_ids_matched": True,
+              "git_commit": specs[name]["commit"], "git_tree": specs[name]["tree"], "native_rebuild_proven": False}
+    if python_target == python_targets.CP314_TARGET:
+        result["python_target"] = python_targets.metadata(python_target)
+        result["symlink_blobs_verified_as_data"] = sum(row["mode"] == "120000" for row in expected.values())
+    return result
 
 
 def verify_git_blob(path: Path, row: dict) -> dict:

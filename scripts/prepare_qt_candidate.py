@@ -28,9 +28,15 @@ from email.parser import Parser
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts import engineering_python_target as python_targets
+
 MANIFEST = ROOT / "packaging/qt-candidate-inputs.json"
 RASTER_MANIFEST = ROOT / "packaging/qt-raster-inputs.json"
 NO_NETWORK_MANIFEST = ROOT / "packaging/qt-raster-no-network-inputs.json"
+CP314_MANIFEST = ROOT / "packaging/qt-raster-no-network-cp314-inputs.json"
+CP314_SCHEMA = "dupez.qt-candidate-inputs.v6"
 NO_NETWORK_PROFILE = "frozen-raster-no-qtnetwork"
 PROFILE_SCHEMAS = {"review": "dupez.qt-candidate-inputs.v2",
                    "frozen-raster": "dupez.qt-candidate-inputs.v3",
@@ -179,9 +185,10 @@ def load_manifest_snapshot(path: Path | None = None) -> tuple[dict, str]:
         raise ValueError("Unknown candidate manifest")
     profile = manifest_profile(manifest)
     raster = profile in {"frozen-raster", NO_NETWORK_PROFILE}
-    coordinated = manifest.get("schema") == COORDINATED_SCHEMA
+    coordinated = is_coordinated_manifest(manifest)
     if (set(manifest) != MANIFEST_FIELDS | ({"profile"} if raster else set())
             | ({"binding_sip_requirement"} if coordinated else set())
+            | ({"python_target"} if manifest.get("schema") == CP314_SCHEMA else set())
             or profile is None or (raster and manifest.get("profile") != profile)):
         raise ValueError("Unknown candidate manifest")
     for field in ("qt_version", "binding_version"):
@@ -253,23 +260,42 @@ def load_manifest_snapshot(path: Path | None = None) -> tuple[dict, str]:
 
 
 def manifest_profile(manifest: dict) -> str | None:
-    if manifest.get("schema") == LEGACY_NO_NETWORK_SCHEMA:
+    if manifest.get("schema") in {LEGACY_NO_NETWORK_SCHEMA, CP314_SCHEMA}:
         return NO_NETWORK_PROFILE
     return next((name for name, schema in PROFILE_SCHEMAS.items() if schema == manifest.get("schema")), None)
 
 
+def is_coordinated_manifest(manifest: dict) -> bool:
+    return manifest.get("schema") in {COORDINATED_SCHEMA, CP314_SCHEMA}
+
+
+def manifest_python_target(manifest: dict) -> str:
+    if manifest.get("schema") == CP314_SCHEMA:
+        if manifest.get("python_target") != python_targets.CP314_TARGET:
+            raise ValueError("Unreviewed coordinated engineering Python target")
+        return python_targets.CP314_TARGET
+    if "python_target" in manifest:
+        raise ValueError("Historical manifest cannot declare another Python target")
+    return python_targets.DEFAULT_TARGET
+
+
 def coordinated_runtime(manifest: dict) -> dict:
     """Admit only the reviewed binding/SIP transition, never arbitrary overrides."""
-    if (manifest.get("schema") != COORDINATED_SCHEMA or manifest.get("profile") != NO_NETWORK_PROFILE
+    if (not is_coordinated_manifest(manifest) or manifest.get("profile") != NO_NETWORK_PROFILE
             or manifest.get("qt_version") != "6.12.1" or manifest.get("binding_version") != "6.12.1"
             or manifest.get("binding_sip_requirement") != COORDINATED_SIP_REQUIREMENT):
         raise ValueError("Unreviewed coordinated Qt/SIP contract")
     runtimes = [row for row in manifest["inputs"] if row.get("role") == "runtime-wheel"]
+    target = manifest_python_target(manifest)
+    abi = "cp314" if target == python_targets.CP314_TARGET else "cp313"
     if (len(runtimes) != 1 or runtimes[0].get("package") != "PyQt6-sip"
             or runtimes[0].get("version") != "13.13.1"
-            or runtimes[0].get("filename", "").lower() != "pyqt6_sip-13.13.1-cp313-cp313-win_amd64.whl"
+            or runtimes[0].get("filename", "").lower() != f"pyqt6_sip-13.13.1-{abi}-{abi}-win_amd64.whl"
             or not re.fullmatch(r"[0-9a-f]{64}", runtimes[0].get("sha256", ""))):
-        raise ValueError("Coordinated candidate requires one pinned Windows CPython 3.13 SIP wheel")
+        raise ValueError("Coordinated candidate requires one pinned SIP wheel matching its Python target")
+    if target == python_targets.CP314_TARGET and any(
+            runtimes[0].get(key) != value for key, value in python_targets.CP314_SIP_PIN.items()):
+        raise ValueError("Coordinated CPython 3.14 SIP artifact differs from the reviewed pin")
     for source_id, filename in (("binding-source", "pyqt6-6.12.1.tar.gz"), ("sip-source", "pyqt6_sip-13.13.1.tar.gz")):
         sources = [row for row in manifest["inputs"] if row.get("id") == source_id]
         if len(sources) != 1 or sources[0].get("role") != "source" or sources[0].get("filename") != filename:
@@ -404,7 +430,7 @@ def _wheel_record(archive: zipfile.ZipFile) -> str:
 
 def validate_candidate_wheel(path: Path, manifest: dict) -> dict:
     """Inspect bytes without importing Qt; reject undeclared native/browser payload."""
-    if manifest.get("schema") == COORDINATED_SCHEMA:
+    if is_coordinated_manifest(manifest):
         coordinated_runtime(manifest)
     inspect_wheel(path)
     expected_bindings = {f"PyQt6/{name}.pyd" for name in manifest["retained_bindings"]}
@@ -568,10 +594,15 @@ def run(argv: list[str], cwd: Path, log: Path) -> None:
 
 
 def prepare(output: Path, cache: Path | None, download_only: bool, install_runtime: bool,
-            *, profile: str = "review") -> dict:
+            *, profile: str = "review", python_target: str = python_targets.DEFAULT_TARGET) -> dict:
     if profile not in PROFILE_SCHEMAS:
         raise ValueError("Unknown reviewed Qt profile")
-    if sys.platform != "win32" or sys.version_info[:2] != (3, 13) or struct.calcsize("P") != 8:
+    python_targets.version(python_target)
+    if python_target == python_targets.CP314_TARGET:
+        if profile != NO_NETWORK_PROFILE:
+            raise ValueError("The CPython 3.14 engineering target requires the QtNetwork-free profile")
+        python_targets.require_runtime(python_target)
+    elif sys.platform != "win32" or sys.version_info[:2] != (3, 13) or struct.calcsize("P") != 8:
         raise ValueError("Use the reviewed Windows x64 CPython 3.13 interpreter")
     output = ordinary_path(output, missing=True)
     cache = ordinary_path(cache) if cache else None
@@ -580,10 +611,13 @@ def prepare(output: Path, cache: Path | None, download_only: bool, install_runti
             or not output.is_relative_to(build_root) or output.exists()):
         raise ValueError("Output must be a fresh directory below this checkout's build/")
     manifest_path = NO_NETWORK_MANIFEST if profile == NO_NETWORK_PROFILE else RASTER_MANIFEST if profile == "frozen-raster" else None
+    if python_target == python_targets.CP314_TARGET:
+        manifest_path = CP314_MANIFEST
     manifest, manifest_sha256 = load_manifest_snapshot(manifest_path)
     expected_schema = manifest["schema"]
     if (manifest_profile(manifest) != profile
-            or manifest.get("profile", "review") != profile):
+            or manifest.get("profile", "review") != profile
+            or manifest_python_target(manifest) != python_target):
         raise ValueError("Requested Qt profile does not match manifest")
     output.mkdir(parents=True)
     inputs = output / "inputs"
@@ -596,6 +630,8 @@ def prepare(output: Path, cache: Path | None, download_only: bool, install_runti
                "inputs": manifest["inputs"], "scope": manifest["scope"]}
     if profile != "review":
         receipt.update(schema=expected_schema.replace("inputs", "preparation"), profile=profile)
+    if python_target == python_targets.CP314_TARGET:
+        receipt["python_target"] = python_targets.metadata(python_target)
     if not download_only:
         tar = ordinary_path(system_directory() / "tar.exe", file=True)
         env = child_environment(output / "private")
@@ -677,8 +713,10 @@ def main() -> int:
     parser.add_argument("--download-only", action="store_true")
     parser.add_argument("--install-runtime", action="store_true", help="Create a separate candidate venv; do not run Qt")
     parser.add_argument("--profile", choices=tuple(PROFILE_SCHEMAS), default="review")
+    parser.add_argument("--python-target", choices=tuple(python_targets.TARGET_VERSIONS), default=python_targets.DEFAULT_TARGET)
     args = parser.parse_args()
-    print(json.dumps(prepare(args.output, args.cache, args.download_only, args.install_runtime, profile=args.profile), indent=2))
+    print(json.dumps(prepare(args.output, args.cache, args.download_only, args.install_runtime,
+                             profile=args.profile, python_target=args.python_target), indent=2))
     return 0
 
 
