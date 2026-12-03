@@ -28,8 +28,9 @@ class _MapView(QWidget):
 
 
 @pytest.fixture
-def workspace(monkeypatch, request):
+def workspace(monkeypatch, request, tmp_path):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path))
     app = QApplication.instance() or QApplication([])
     old_style = app.styleSheet()
     theme = theme_manager.ThemeManager()
@@ -139,3 +140,15 @@ def test_native_window_state_changes_update_the_maximize_button(workspace):
     workspace.showNormal()
     QApplication.processEvents()
     assert workspace.btn_maximize.accessibleName() == "Maximize window"
+
+
+def test_window_geometry_is_saved_only_after_close_is_accepted(workspace, monkeypatch):
+    saved = []
+    monkeypatch.setattr(dashboard, "save_window_geometry", saved.append)
+    monkeypatch.setattr(workspace, "_release_owned_resources", lambda: False)
+    assert not workspace.close()
+    assert saved == []
+
+    monkeypatch.setattr(workspace, "_release_owned_resources", lambda: True)
+    assert workspace.close()
+    assert saved == [workspace]

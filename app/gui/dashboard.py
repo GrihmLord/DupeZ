@@ -58,6 +58,7 @@ from app.core.safety_policy import is_safety_dry_run
 from app.gui.network_tools import NetworkToolsView
 from app.gui.panels.help_panel import HelpPanel
 from app.gui.settings_dialog import SettingsDialog
+from app.gui.window_placement import restore_window_geometry, save_window_geometry
 from app.logs.logger import log_error, log_info, log_warning
 from app.utils.helpers import is_admin
 
@@ -171,6 +172,7 @@ class DupeZDashboard(QMainWindow):
         self._apply_startup_health()
         self._setup_menu()
         self._setup_status_bar()
+        restore_window_geometry(self)
         self._setup_tray()
         self._setup_tray_hotkey()
         self._setup_disruption_hotkeys()
@@ -2275,6 +2277,7 @@ class DupeZDashboard(QMainWindow):
             gc.collect()
         except Exception as exc:
             log_error(f"Close garbage collection failed: {exc}")
+        save_window_geometry(self)
         event.accept()
 
     def _release_owned_resources(self) -> bool:
