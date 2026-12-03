@@ -334,6 +334,8 @@ class DiagnosticsDialog(QDialog):
             safe_payload = sanitize_support_value(payload)
             if not isinstance(safe_payload, dict):
                 raise TypeError("support bundle payload must be an object")
+            if not safe_payload:
+                raise ValueError("Support bundle contains no exportable fields after redaction")
             rendered = json.dumps(
                 safe_payload,
                 indent=2,

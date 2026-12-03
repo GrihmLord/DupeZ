@@ -241,7 +241,8 @@ def _sanitize(value: Any, *, field_name: str = "") -> Any:
         sanitized = {}
         for key, item in value.items():
             name = str(key)
-            if _redact_ipv6_addresses(name) == name:
+            # Omit unsafe names so different keys cannot collide after redaction.
+            if _sanitize(name) == name:
                 sanitized[name] = _sanitize(item, field_name=name)
         return sanitized
     if isinstance(value, list):
@@ -369,9 +370,11 @@ def write_support_bundle(
         raise ValueError("support bundle destination must name a file")
     if path.suffix.lower() != ".json":
         path = path.with_name(path.name + ".json")
+    safe_payload = sanitize_support_value(payload)
+    if not safe_payload:
+        raise ValueError("Support bundle contains no exportable fields after redaction")
     root = path.parent
     root.mkdir(parents=True, exist_ok=True)
-    safe_payload = sanitize_support_value(payload)
     import json
     rendered = json.dumps(
         safe_payload,

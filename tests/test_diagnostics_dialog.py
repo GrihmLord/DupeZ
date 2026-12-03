@@ -91,6 +91,7 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
                 "target 192.168.1.55 aa:bb:cc:dd:ee:ff "
                 "https://[2001:db8::5]:8443/private?token=value"
             ),
+            "counts": {"192.0.2.31": 2, "total": 2},
         }
 
     dialog = DiagnosticsDialog(
@@ -107,7 +108,9 @@ def test_copy_uses_redacted_data_light_bundle_and_reports_success(
         assert received["include_account_data"] is False
         assert received["include_file_list"] is False
         assert received["diagnostic_results"] == results
-        assert json.loads(copied)["schema"] == "dupez.support_bundle.v1"
+        copied_data = json.loads(copied)
+        assert copied_data["schema"] == "dupez.support_bundle.v1"
+        assert copied_data["counts"] == {"total": 2}
         assert "192.168.1.55" not in copied
         assert "aa:bb:cc:dd:ee:ff" not in copied
         assert "2001:db8::5" not in copied
@@ -139,6 +142,19 @@ def test_copy_failure_does_not_replace_clipboard_or_expose_error(
         assert "failed" in feedback.lower()
         assert "private" not in feedback
         assert "Example" not in feedback
+    finally:
+        dialog.close()
+
+
+def test_copy_leaves_clipboard_untouched_if_redaction_removes_every_field(qapp, results):
+    clipboard = _Clipboard("keep me")
+    dialog = DiagnosticsDialog(
+        results, bundle_builder=lambda **_kwargs: {"192.0.2.31": 2}, clipboard=clipboard,
+    )
+    try:
+        assert dialog.copy_support_bundle() is False
+        assert clipboard.text() == "keep me"
+        assert "failed" in dialog.action_status.text().lower()
     finally:
         dialog.close()
 

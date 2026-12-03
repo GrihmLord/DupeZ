@@ -312,6 +312,49 @@ def test_support_bundle_masks_ipv6_url_hosts_and_skips_address_keys():
     assert sanitize_support_value(sanitized) == sanitized
 
 
+def test_support_sanitizer_omits_dynamic_keys_containing_private_data():
+    from app.core.secrets_manager import get_scrubber
+
+    fixture = "".join(("fixture-", "opaque-", "mapping-name"))
+    scrubber = get_scrubber()
+    scrubber.register(fixture)
+    try:
+        payload = {
+            "schema": "dupez.support_bundle.v1",
+            "counts": [{
+                "192.0.2.31": 1,
+                "192.0.2.32": 2,
+                "aa:bb:cc:dd:ee:ff": 3,
+                r"C:\Users\DiagnosticFixture\report.json": 4,
+                "https://example.test/private?ref=case-fixture": 5,
+                f"password={fixture}": 6,
+                fixture: 7,
+                "total": 8,
+                "api_key": fixture,
+            }],
+        }
+        sanitized = sanitize_support_value(payload)
+    finally:
+        scrubber.unregister(fixture)
+
+    assert sanitized == {
+        "schema": "dupez.support_bundle.v1",
+        "counts": [{"total": 8, "api_key": "[REDACTED]"}],
+    }
+    assert sanitize_support_value(sanitized) == sanitized
+
+
+def test_write_support_bundle_does_not_publish_an_empty_redacted_report(monkeypatch, tmp_path):
+    from app.core import support_bundle
+
+    target = tmp_path / "exports" / "support.json"
+    monkeypatch.setattr(support_bundle, "build_support_bundle", lambda **_kwargs: {"192.0.2.31": 2})
+
+    with pytest.raises(ValueError, match="no exportable fields"):
+        write_support_bundle(output_path=target)
+    assert not target.parent.exists()
+
+
 def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(
     monkeypatch,
 ) -> None:
@@ -323,10 +366,10 @@ def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(
     monkeypatch.setattr(secrets_manager, "scrub_message", _raise)
     canary = "".join(("support-", "failure-", "canary"))
 
-    sanitized = sanitize_support_value({"message": f"diagnostic {canary}"})
-
-    assert canary not in sanitized["message"]
-    assert sanitized["message"] == "[REDACTED: secret scrubber unavailable]"
+    assert sanitize_support_value(f"diagnostic {canary}") == (
+        "[REDACTED: secret scrubber unavailable]"
+    )
+    assert sanitize_support_value({"message": canary, canary: 1}) == {}
 
 
 def test_support_sanitizer_uses_builtin_path_fallback_when_redactor_raises(
