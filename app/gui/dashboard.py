@@ -20,12 +20,13 @@ from PyQt6.QtCore import (
     Q_ARG,
     QMetaObject,
     QPoint,
+    QSize,
     Qt,
     QTimer,
     pyqtSignal,
     pyqtSlot,
 )
-from PyQt6.QtGui import QAction, QCursor, QIcon
+from PyQt6.QtGui import QAction, QCursor
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -47,6 +48,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app.core.updater import CURRENT_VERSION
+from app.gui.app_icon import load_app_icon
 from app.gui.clumsy_control import ClumsyControlView
 from app.gui.dayz_account_tracker import DayZAccountTracker
 from app.gui.dayz_map_gui_new import DayZMapGUI, consume_prewarmed_map_gui
@@ -77,20 +79,6 @@ def _get_is_admin() -> bool:
     if _IS_ADMIN is None:
         _IS_ADMIN = is_admin()
     return _IS_ADMIN
-
-
-# ── Icon discovery ──────────────────────────────────────────────────
-
-_ICON_PATHS: List[str] = [
-    "app/resources/dupez.ico",
-    "app/resources/dupez.png",
-    "app/assets/icon.ico",
-]
-
-
-def _find_icon() -> str:
-    """Return first existing icon path, or empty string."""
-    return next((p for p in _ICON_PATHS if os.path.exists(p)), "")
 
 
 # View order is shared with the existing menu and keyboard shortcuts.
@@ -204,9 +192,9 @@ class DupeZDashboard(QMainWindow):
         """Build the complete UI hierarchy."""
         admin_text = "ADMIN " if _get_is_admin() else ""
         self.setWindowTitle(f"{admin_text}DupeZ v{CURRENT_VERSION}")
-        icon_path = _find_icon()
-        if icon_path:
-            self.setWindowIcon(QIcon(icon_path))
+        icon = load_app_icon()
+        if not icon.isNull():
+            self.setWindowIcon(icon)
 
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
@@ -245,6 +233,15 @@ class DupeZDashboard(QMainWindow):
         tb = QHBoxLayout(self.title_bar)
         tb.setContentsMargins(16, 0, 8, 0)
         tb.setSpacing(6)
+
+        icon = self.windowIcon()
+        if not icon.isNull():
+            brand_icon = QLabel()
+            brand_icon.setObjectName("shell_icon")
+            brand_icon.setFixedSize(24, 24)
+            brand_icon.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            brand_icon.setPixmap(icon.pixmap(QSize(24, 24), self.devicePixelRatioF()))
+            tb.addWidget(brand_icon)
 
         brand = QLabel("DupeZ")
         brand.setObjectName("shell_brand")
@@ -548,8 +545,7 @@ class DupeZDashboard(QMainWindow):
             return
 
         self.tray_icon = QSystemTrayIcon(self)
-        icon_path = _find_icon()
-        self.tray_icon.setIcon(QIcon(icon_path) if icon_path else self.windowIcon())
+        self.tray_icon.setIcon(self.windowIcon())
         self.tray_icon.setToolTip("DupeZ \u2014 No active disruptions")
 
         tray_menu = QMenu(self)

@@ -6,7 +6,7 @@ import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QWidget
 
 from app.core.safety_policy import SafetyPolicy
 from app.gui import dashboard
@@ -91,3 +91,12 @@ def test_keyboard_can_open_a_labelled_view_and_see_safety_state(workspace):
     assert workspace._section_title.text() == "Map"
     assert workspace.status_indicator.text() == "Dry run"
     assert workspace._gpu_tier_label.text().strip() == "Map: Manual URL"
+
+
+def test_title_bar_displays_the_window_icon(workspace):
+    assert not workspace.windowIcon().isNull()
+    mark = workspace.title_bar.findChild(QLabel, "shell_icon")
+    assert mark is not None
+    assert mark.width() == mark.height() == 24
+    assert not mark.pixmap().isNull()
+    assert mark.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
