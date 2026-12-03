@@ -44,6 +44,7 @@ from PyQt6.QtWidgets import (
     QStackedWidget,
     QStatusBar,
     QSystemTrayIcon,
+    QTableWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -228,6 +229,7 @@ class DupeZDashboard(QMainWindow):
         self._build_title_bar(main_layout)
         self._build_menubar(main_layout)
         self._build_content_area(main_layout)
+        self._apply_compact_rows(getattr(settings, "compact_view", False))
 
         self.switch_view(0)
 
@@ -1077,6 +1079,31 @@ class DupeZDashboard(QMainWindow):
 
     # ── User actions ────────────────────────────────────────────────
 
+    def _apply_compact_rows(self, compact: bool) -> None:
+        """Apply the saved row density to the built-in workspace tables."""
+        for view in (self.clumsy_view, self.accounts_view, self.nettools_view):
+            for table in view.findChildren(QTableWidget):
+                header = table.verticalHeader()
+                regular_style = table.property("regularRowStyle")
+                if compact:
+                    if regular_style is None:
+                        regular_style = table.styleSheet()
+                        table.setProperty("regularRowStyle", regular_style)
+                        table.setProperty("regularRowWordWrap", table.wordWrap())
+                        table.setWordWrap(False)
+                        table.setStyleSheet(
+                            regular_style
+                            + "\nQTableWidget::item { padding-top: 2px; padding-bottom: 2px; }"
+                        )
+                    content_height = max(table.fontMetrics().height(), table.iconSize().height())
+                    header.setDefaultSectionSize(max(header.minimumSectionSize(), content_height + 6))
+                elif regular_style is not None:
+                    table.setStyleSheet(regular_style)
+                    table.setWordWrap(table.property("regularRowWordWrap"))
+                    header.resetDefaultSectionSize()
+                    table.setProperty("regularRowStyle", None)
+                    table.setProperty("regularRowWordWrap", None)
+
     def _open_settings(self) -> None:
         """Launch the settings dialog."""
         try:
@@ -1089,6 +1116,7 @@ class DupeZDashboard(QMainWindow):
                 controller=self.controller,
             )
             if dialog.exec() == QDialog.DialogCode.Accepted:
+                self._apply_compact_rows(self.controller.state.settings.compact_view)
                 self._apply_disruption_hotkeys()
         except Exception as exc:
             log_error(f"Settings error: {exc}")

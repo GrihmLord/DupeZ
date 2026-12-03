@@ -6,7 +6,7 @@ import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QLabel, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QTableWidget, QTableWidgetItem, QWidget
 
 from app.core.safety_policy import SafetyPolicy
 from app.core.state import AppSettings
@@ -27,6 +27,13 @@ class _MapView(QWidget):
     manual_url_ready = True
 
 
+class _AccountsView(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.table = QTableWidget(2, 1, self)
+        self.table.setItem(0, 0, QTableWidgetItem("Sample account"))
+
+
 @pytest.fixture
 def workspace(monkeypatch, request, tmp_path):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
@@ -38,7 +45,7 @@ def workspace(monkeypatch, request, tmp_path):
     monkeypatch.setattr(dashboard, "ClumsyControlView", _ControlView)
     monkeypatch.setattr(dashboard, "DayZMapGUI", _MapView)
     monkeypatch.setattr(dashboard, "consume_prewarmed_map_gui", lambda: None)
-    monkeypatch.setattr(dashboard, "DayZAccountTracker", QWidget)
+    monkeypatch.setattr(dashboard, "DayZAccountTracker", _AccountsView)
     monkeypatch.setattr(dashboard, "NetworkToolsView", lambda **_kwargs: QWidget())
     monkeypatch.setattr(dashboard, "HelpPanel", QWidget)
     monkeypatch.setattr(dashboard, "_get_is_admin", lambda: False)
@@ -113,6 +120,59 @@ def test_dashboard_starts_with_saved_appearance(workspace):
     assert theme.get_current_theme() == "rainbow"
     assert theme.get_rainbow_speed() == 4.5
     assert theme.is_rainbow_active()
+
+
+@pytest.mark.parametrize("workspace", [AppSettings(compact_view=True)], indirect=True)
+def test_saved_compact_view_applies_to_existing_and_new_rows(workspace):
+    table = workspace.accounts_view.table
+    regular_table = QTableWidget()
+    regular_height = regular_table.verticalHeader().defaultSectionSize()
+
+    assert table.sizeHintForRow(0) <= table.rowHeight(0) < regular_height
+    assert not table.wordWrap()
+    table.insertRow(2)
+    assert table.rowHeight(2) == table.rowHeight(0)
+
+
+def test_compact_view_changes_only_when_settings_are_saved(workspace, monkeypatch):
+    table = workspace.accounts_view.table
+    table.setStyleSheet("QTableWidget { border: 1px solid gray; }")
+    regular_style = table.styleSheet()
+    regular_height = table.rowHeight(0)
+    regular_wrap = table.wordWrap()
+    table.setCurrentCell(0, 0)
+    state = workspace.controller.state
+    state.load_settings = lambda: None
+    workspace.controller.update_settings = lambda settings: setattr(state, "settings", settings)
+    monkeypatch.setattr(workspace, "_apply_disruption_hotkeys", lambda: None)
+    monkeypatch.setattr(QMessageBox, "information", lambda *_args: QMessageBox.StandardButton.Ok)
+    choices = iter(((True, True), (False, False), (False, True)))
+
+    def run_dialog(dialog):
+        compact, save = next(choices)
+        dialog.compact_view_checkbox.setChecked(compact)
+        if save:
+            dialog.save_settings()
+        else:
+            dialog.reject()
+        return dialog.result()
+
+    monkeypatch.setattr(dashboard.SettingsDialog, "exec", run_dialog)
+    workspace._open_settings()
+    compact_height = table.rowHeight(0)
+    assert state.settings.compact_view is True
+    assert table.sizeHintForRow(0) <= compact_height < regular_height
+
+    workspace._open_settings()
+    assert state.settings.compact_view is True
+    assert table.rowHeight(0) == compact_height
+
+    workspace._open_settings()
+    assert state.settings.compact_view is False
+    assert table.rowHeight(0) == regular_height
+    assert table.styleSheet() == regular_style
+    assert table.wordWrap() is regular_wrap
+    assert table.currentItem().text() == "Sample account"
 
 
 @pytest.mark.parametrize("maximized", [False, True])

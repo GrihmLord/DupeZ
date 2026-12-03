@@ -521,7 +521,7 @@ class SettingsDialog(QDialog):
             ("auto_refresh_checkbox", "Auto-refresh device list", "Auto-Refresh:"),
             ("show_device_icons_checkbox", "Show device type icons", "Device Icons:"),
             ("show_status_indicators_checkbox", "Show status indicators", "Status Indicators:"),
-            ("compact_view_checkbox", "Compact row height", "Compact View:"),
+            ("compact_view_checkbox", "Use shorter table rows", "Compact View:"),
         ]:
             cb = QCheckBox(label); setattr(self, attr, cb); fl3.addRow(row_label, cb)
 
