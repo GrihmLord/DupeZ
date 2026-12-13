@@ -651,14 +651,10 @@ def test_support_bundle_json_reports_path(monkeypatch, tmp_path, capsys) -> None
     )
     monkeypatch.setattr(support_bundle, "write_support_bundle", lambda **_kw: result)
 
-    cli.cmd_support(
-        None,
-        argparse_namespace(
-            support_command="bundle",
-            json=True,
-            output_dir=str(tmp_path),
-        ),
-    )
+    monkeypatch.setattr(sys, "argv", [
+        "dupez-cli", "support", "bundle", "--json", "--output-dir", str(tmp_path),
+    ])
+    assert cli.main() == 0
 
     out = json.loads(capsys.readouterr().out)
     assert out["schema"] == "dupez.cli.support_bundle.v1"
@@ -667,7 +663,8 @@ def test_support_bundle_json_reports_path(monkeypatch, tmp_path, capsys) -> None
     assert out["path"].endswith("support-bundle-test.json")
 
 
-def test_support_bundle_json_reports_write_error(monkeypatch, capsys) -> None:
+@pytest.mark.parametrize("json_mode", [True, False])
+def test_support_bundle_reports_write_error(monkeypatch, capsys, json_mode) -> None:
     from app import cli
     import app.core.support_bundle as support_bundle
 
@@ -679,17 +676,53 @@ def test_support_bundle_json_reports_write_error(monkeypatch, capsys) -> None:
         ),
     )
 
-    cli.cmd_support(
-        None,
-        argparse_namespace(support_command="bundle", json=True),
-    )
+    argv = ["dupez-cli", "support", "bundle"]
+    if json_mode:
+        argv.append("--json")
+    monkeypatch.setattr(sys, "argv", argv)
+    assert cli.main() == 1
 
-    out = json.loads(capsys.readouterr().out)
-    rendered = json.dumps(out)
-    assert out["schema"] == "dupez.cli.support_bundle.v1"
-    assert out["ok"] is False
-    assert out["path"] is None
-    assert r"C:\Users\ExampleUser" not in rendered
+    rendered = capsys.readouterr().out
+    assert "ExampleUser" not in rendered
+    if json_mode:
+        out = json.loads(rendered)
+        assert out["schema"] == "dupez.cli.support_bundle.v1"
+        assert out["ok"] is False
+        assert out["path"] is None
+    else:
+        assert "Failed to write support bundle" in rendered
+
+
+def test_support_requires_a_subcommand(monkeypatch, capsys) -> None:
+    from app import cli
+
+    monkeypatch.setattr(sys, "argv", ["dupez-cli", "support"])
+    assert cli.main() == 2
+    assert "support bundle" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("option", ["--json", "--show-commands"])
+def test_cli_diagnostics_redacts_each_displayed_field(monkeypatch, capsys, option):
+    from app import cli
+    from app.core import diagnostics
+
+    sample = diagnostics.CheckResult(
+        name="Report 192.0.2.42",
+        status=diagnostics.CheckStatus.WARN,
+        message='details {"token": "sample value"}',
+        fix_hint=r"Review C:\Users\ExampleUser\log.txt",
+        fix_command="view https://example.org/private-details",
+    )
+    monkeypatch.setattr(diagnostics, "run_all_checks", lambda: [sample])
+    monkeypatch.setattr(sys, "argv", ["dupez-cli", "diagnostics", option])
+    assert cli.main() == 0
+    output = capsys.readouterr().out
+    assert "192.0.2.x" in output
+    assert "192.0.2.42" not in output
+    assert "sample value" not in output
+    assert "ExampleUser" not in output
+    assert "private-details" not in output
+    assert "view https://example.org/[REDACTED]" in output
 
 
 def test_diagnostics_json_reports_summary(monkeypatch, capsys) -> None:

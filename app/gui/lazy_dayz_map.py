@@ -58,8 +58,7 @@ class LazyDayZMapGUI(QWidget):
             | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
         self._status.setStyleSheet(
-            "color: #94a3b8; font-size: 14px; background: #0a0e1a; "
-            "padding: 28px; border-radius: 8px;"
+            "font-size: 14px; padding: 18px; border: 1px solid #75816a; border-radius: 6px;"
         )
         self._layout.addStretch(1)
         self._layout.addWidget(self._status)
@@ -110,12 +109,14 @@ class LazyDayZMapGUI(QWidget):
             return str(
                 getattr(self._map_widget, "webengine_status", fallback)
             )
-        if self._loading:
-            return "initializing"
         if self._security_blocked_reason:
             return "unavailable"
+        # The dashboard reads this property while the failure signal is delivered,
+        # before load_now() releases its reentrancy guard.
         if self._load_failed:
             return "failed"
+        if self._loading:
+            return "initializing"
         return "deferred"
 
     def showEvent(self, event) -> None:  # noqa: N802 — Qt override
@@ -139,6 +140,8 @@ class LazyDayZMapGUI(QWidget):
         if self._loading:
             return False
 
+        # A retry can mount the manual fallback without running the factory again.
+        self._load_failed = False
         if not self._security_blocked_reason:
             try:
                 decision = assess_webengine_security()
@@ -159,13 +162,15 @@ class LazyDayZMapGUI(QWidget):
                 "DupeZ provides this address for manual use and will not launch a browser. "
                 "Renderer settings do not enable embedded browsing in packaged builds."
             )
+            # The dashboard can paint synchronously from the notification. Give the
+            # longer message its full height before reporting the address as ready.
+            self._layout.activate()
             self.webengineStatusChanged.emit("unavailable")
             self.webengineReadyChanged.emit(False)
             return False
 
         self._loading = True
         self._attempted = True
-        self._load_failed = False
         self._retry.setVisible(False)
         self._status.setText("Initializing the interactive DayZ map…")
 

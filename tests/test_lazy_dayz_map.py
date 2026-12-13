@@ -92,3 +92,80 @@ def test_failed_initialization_can_retry_without_restart(qapp: QApplication) -> 
 
     lazy.deleteLater()
     qapp.processEvents()
+
+
+def test_failure_status_is_current_inside_dashboard_callback(qapp: QApplication) -> None:
+    def failing_factory() -> QWidget:
+        raise RuntimeError("simulated map initialization failure")
+
+    lazy = LazyDayZMapGUI(map_factory=failing_factory)
+    observed = []
+    lazy.webengineStatusChanged.connect(
+        lambda status: observed.append((status, lazy.webengine_status))
+    )
+    try:
+        assert lazy.load_now() is False
+        assert observed == [("failed", "failed")]
+    finally:
+        lazy.deleteLater()
+        qapp.processEvents()
+
+
+def test_manual_url_fits_on_the_first_frame_when_readiness_is_announced(
+    layout_qapp, monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        lazy_module, "assess_webengine_security",
+        lambda: SimpleNamespace(allowed=False, reason="This build omits the embedded browser."),
+    )
+    lazy = LazyDayZMapGUI()
+    lazy.resize(710, 416)
+    sizes = []
+
+    def record_size(_status):
+        label = lazy._status
+        sizes.append((lazy.manual_url_ready, label.height(), label.heightForWidth(label.width())))
+
+    lazy.webengineStatusChanged.connect(record_size)
+    try:
+        lazy.show()
+        layout_qapp.processEvents()
+        assert len(sizes) == 1
+        ready, actual, required = sizes[0]
+        assert ready and actual >= required > 0
+    finally:
+        lazy.close()
+        lazy.deleteLater()
+        layout_qapp.processEvents()
+
+
+def test_denied_retry_reports_mounted_manual_url_after_factory_failure(
+    qapp: QApplication, monkeypatch,
+) -> None:
+    calls = []
+
+    def failing_factory() -> QWidget:
+        calls.append("attempt")
+        raise RuntimeError("simulated map initialization failure")
+
+    lazy = LazyDayZMapGUI(map_factory=failing_factory)
+    try:
+        assert lazy.load_now() is False
+        assert lazy.webengine_status == "failed"
+        monkeypatch.setattr(
+            lazy_module, "assess_webengine_security",
+            lambda: SimpleNamespace(allowed=False, reason="Embedded browser unavailable."),
+        )
+        observed = []
+        lazy.webengineStatusChanged.connect(
+            lambda status: observed.append((status, lazy.manual_url_ready))
+        )
+        lazy.retry()
+        assert observed == [("unavailable", True)]
+        assert lazy.manual_url_ready
+        assert not lazy.webengine_ready
+        assert lazy._retry.isHidden()
+        assert calls == ["attempt"]
+    finally:
+        lazy.deleteLater()
+        qapp.processEvents()

@@ -1,48 +1,36 @@
-# app/gui/splash.py — DupeZ Splash Screen
-"""
-Animated splash screen that displays during app initialization.
-Matches the DupeZ dark navy/cyan theme. Runs the full init pipeline
-(logging, WinDivert, controller, plugins) on a background thread
-and reports progress via status messages + progress bar.
-"""
+"""Show DupeZ startup progress while initialization runs in the background."""
 
 from __future__ import annotations
 
 import os
-import sys
 import time
-import traceback
 import threading
 from typing import Callable, List, Optional, Tuple
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QRectF, QPointF
-from PyQt6.QtGui import (
-    QColor, QFont, QFontDatabase, QLinearGradient, QPainter,
-    QPainterPath, QPen, QRadialGradient, QBrush, QIcon,
+from PyQt6.QtCore import QSize, Qt, pyqtSignal
+from PyQt6.QtWidgets import (
+    QFrame, QHBoxLayout, QLabel, QProgressBar, QSizePolicy, QSplashScreen, QVBoxLayout,
 )
-from PyQt6.QtWidgets import QSplashScreen, QApplication, QWidget
 
 from app.core.updater import CURRENT_VERSION
+from app.gui.app_icon import load_app_icon
 
-# ── Theme constants (match refined dark theme) ───────────────────
-_BG_DARK      = QColor(4, 7, 16)        # #040710
-_BG_MAIN      = QColor(5, 8, 16)        # #050810
-_BG_SURFACE   = QColor(12, 18, 32)      # #0c1220
-_CYAN         = QColor(0, 240, 255)     # #00f0ff
-_CYAN_DIM     = QColor(0, 240, 255, 50)
-_CYAN_GLOW    = QColor(0, 240, 255, 25)
-_AMBER        = QColor(251, 191, 36)    # #fbbf24
-_TEXT_PRIMARY  = QColor(226, 232, 240)   # #e2e8f0
-_TEXT_MUTED    = QColor(100, 116, 139)   # #64748b
-_RED           = QColor(255, 107, 107)   # #ff6b6b
-_GREEN         = QColor(0, 255, 136)     # #00ff88
+_SPLASH_STYLE = """
+QFrame#startup_card { background: #151813; border: 1px solid #535b48; }
+QLabel { background: transparent; color: #f4f1e5; font-family: 'Segoe UI', Arial, sans-serif; }
+QLabel#startup_title { font-size: 32px; font-weight: 700; }
+QLabel#startup_version { color: #bbbdaf; font-size: 13px; }
+QLabel#startup_status { font-size: 14px; }
+QLabel#startup_percent { color: #cbd3a0; font-size: 14px; font-weight: 600; }
+QProgressBar#startup_progress { background: #343b2d; border: none; border-radius: 3px; }
+QProgressBar#startup_progress::chunk { background: #cbd3a0; border-radius: 3px; }
+"""
 
 __all__ = ["DupeZSplash"]
 
 
 class DupeZSplash(QSplashScreen):
-    """Full-screen-ish splash with animated glow, progress bar, and
-    status messages.  Driven by ``run_init_pipeline()``."""
+    """Display the desktop identity, current startup stage, and progress."""
 
     # Signals for thread-safe GUI updates
     _status_signal = pyqtSignal(str)
@@ -51,33 +39,24 @@ class DupeZSplash(QSplashScreen):
     _done_signal = pyqtSignal()
 
     def __init__(self) -> None:
-        super().__init__()
-        self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
-        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
-        self.setWindowFlag(Qt.WindowType.SplashScreen)
-
-        # Size: fixed centered rectangle (taller for breathing room)
-        screen = QApplication.primaryScreen().availableGeometry()
-        self._w = min(680, int(screen.width() * 0.42))
-        self._h = min(440, int(screen.height() * 0.48))
-        x = (screen.width() - self._w) // 2
-        y = (screen.height() - self._h) // 2
-        self.setGeometry(x, y, self._w, self._h)
-        self.setFixedSize(self._w, self._h)
-
-        # State
-        self._status_text: str = "Initializing..."
-        self._progress: float = 0.0
-        self._error_text: str = ""
-        self._glow_phase: float = 0.0
-        self._scan_offset: float = 0.0
-        self._particles: List[_Particle] = []
+        super().__init__(flags=Qt.WindowType.WindowStaysOnTopHint)
+        self.setWindowTitle("DupeZ Startup")
+        self.setAccessibleName("DupeZ startup")
+        self._startup_failed = False
 
         # Init results (set by pipeline)
         self.controller = None
         self.init_error: Optional[str] = None
         self._cancel_event = threading.Event()
         self._init_thread: Optional[threading.Thread] = None
+        self._build_layout()
+
+        work_area = self.screen().availableGeometry()
+        self.setFixedSize(
+            min(520, max(1, work_area.width() - 24)),
+            min(230, max(1, work_area.height() - 24)),
+        )
+        self.move(work_area.center() - self.rect().center())
 
         # Signals → slots
         self._status_signal.connect(self._set_status)
@@ -85,15 +64,65 @@ class DupeZSplash(QSplashScreen):
         self._error_signal.connect(self._set_error)
         self._done_signal.connect(self._on_done)
 
-        # Animation timer: 30 FPS
-        self._anim_timer = QTimer(self)
-        self._anim_timer.timeout.connect(self._tick)
-        self._anim_timer.start(33)
+    def _build_layout(self) -> None:
+        card = QFrame()
+        card.setObjectName("startup_card")
+        card.setStyleSheet(_SPLASH_STYLE)
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(28, 24, 28, 24)
+        card_layout.setSpacing(0)
 
-        # Seed particles
-        import random
-        for _ in range(18):
-            self._particles.append(_Particle(self._w, self._h, random))
+        brand = QHBoxLayout()
+        brand.setSpacing(16)
+        icon = load_app_icon()
+        if not icon.isNull():
+            logo = QLabel()
+            logo.setObjectName("startup_icon")
+            logo.setFixedSize(64, 64)
+            logo.setPixmap(icon.pixmap(QSize(64, 64), self.devicePixelRatioF()))
+            brand.addWidget(logo)
+
+        name_and_version = QVBoxLayout()
+        name_and_version.setSpacing(2)
+        title = QLabel("DupeZ")
+        title.setObjectName("startup_title")
+        version = QLabel(f"v{CURRENT_VERSION}")
+        version.setObjectName("startup_version")
+        name_and_version.addWidget(title)
+        name_and_version.addWidget(version)
+        brand.addLayout(name_and_version, 1)
+        card_layout.addLayout(brand)
+        card_layout.addStretch(1)
+
+        progress_row = QHBoxLayout()
+        progress_row.setSpacing(14)
+        self._status_label = QLabel("Starting DupeZ…")
+        self._status_label.setObjectName("startup_status")
+        self._status_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._status_label.setWordWrap(True)
+        self._status_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        progress_row.addWidget(self._status_label, 1)
+
+        self._percent_label = QLabel("0%")
+        self._percent_label.setObjectName("startup_percent")
+        self._percent_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        self._percent_label.setMinimumWidth(38)
+        progress_row.addWidget(self._percent_label)
+        card_layout.addLayout(progress_row)
+        card_layout.addSpacing(10)
+
+        self._progress_bar = QProgressBar()
+        self._progress_bar.setObjectName("startup_progress")
+        self._progress_bar.setAccessibleName("Startup progress")
+        self._progress_bar.setRange(0, 100)
+        self._progress_bar.setValue(0)
+        self._progress_bar.setTextVisible(False)
+        self._progress_bar.setFixedHeight(6)
+        card_layout.addWidget(self._progress_bar)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(card)
 
     # ── Public API ────────────────────────────────────────────────
 
@@ -340,192 +369,22 @@ class DupeZSplash(QSplashScreen):
     # ── Slots (main thread) ──────────────────────────────────────
 
     def _set_status(self, text: str) -> None:
-        self._status_text = text
-        self.update()
+        if not self._startup_failed:
+            self._status_label.setText(text)
 
     def _set_progress(self, value: float) -> None:
-        self._progress = max(0.0, min(1.0, value))
-        self.update()
+        percent = round(max(0.0, min(1.0, value)) * 100)
+        self._progress_bar.setValue(percent)
+        self._percent_label.setText(f"{percent}%")
 
     def _set_error(self, text: str) -> None:
-        self._error_text = text
+        self._startup_failed = True
         self.init_error = text
-        self.update()
+        self._status_label.setText("Startup failed")
+        self._status_label.setStyleSheet("color: #ffb5a5;")
+        self._percent_label.hide()
+        self._progress_bar.hide()
 
     def _on_done(self) -> None:
-        self._anim_timer.stop()
-        if hasattr(self, '_on_complete') and self._on_complete:
+        if hasattr(self, "_on_complete") and self._on_complete:
             self._on_complete()
-
-    # ── Animation tick ───────────────────────────────────────────
-
-    def _tick(self) -> None:
-        self._glow_phase += 0.025          # slower, dreamier pulse
-        self._scan_offset += 0.8           # slower scan sweep
-        if self._scan_offset > self._w:
-            self._scan_offset = -80
-        for p in self._particles:
-            p.update()
-        self.update()
-
-    # ── Paint ────────────────────────────────────────────────────
-
-    def paintEvent(self, event) -> None:
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
-        W, H = self._w, self._h
-
-        # ── Background gradient ──
-        bg = QLinearGradient(0, 0, W * 0.3, H)
-        bg.setColorAt(0.0, _BG_DARK)
-        bg.setColorAt(0.4, _BG_MAIN)
-        bg.setColorAt(1.0, _BG_DARK)
-        p.fillRect(0, 0, W, H, bg)
-
-        # ── Rounded border with subtle glow ──
-        border_path = QPainterPath()
-        border_path.addRoundedRect(QRectF(0.5, 0.5, W - 1, H - 1), 14, 14)
-        p.setPen(QPen(QColor(0, 240, 255, 20), 1))
-        p.drawPath(border_path)
-
-        # ── Animated scan line ──
-        scan_grad = QLinearGradient(self._scan_offset - 80, 0, self._scan_offset + 80, 0)
-        scan_grad.setColorAt(0.0, QColor(0, 240, 255, 0))
-        scan_grad.setColorAt(0.5, QColor(0, 240, 255, 18))
-        scan_grad.setColorAt(1.0, QColor(0, 240, 255, 0))
-        p.fillRect(0, 0, W, H, scan_grad)
-
-        # ── Particles ──
-        for pt in self._particles:
-            alpha = int(pt.alpha * 255)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(0, 240, 255, alpha))
-            p.drawEllipse(QPointF(pt.x, pt.y), pt.size, pt.size)
-
-        # ── Center glow ──
-        import math
-        glow_alpha = int(12 + 8 * math.sin(self._glow_phase))
-        glow = QRadialGradient(W / 2, H * 0.36, W * 0.45)
-        glow.setColorAt(0.0, QColor(0, 240, 255, glow_alpha))
-        glow.setColorAt(0.6, QColor(0, 240, 255, int(glow_alpha * 0.3)))
-        glow.setColorAt(1.0, QColor(0, 240, 255, 0))
-        p.fillRect(0, 0, W, H, glow)
-
-        # ── Layout anchors (vertical positions) ──
-        title_y  = H * 0.13           # top of title block
-        title_h  = 72                 # generous height for 44pt font
-        ver_y    = title_y + title_h + 12   # clear gap below title
-        tag_y    = ver_y + 26         # below version
-
-        # ── "DUPEZ" title ──
-        title_font = QFont("Segoe UI", 44, QFont.Weight.Black)
-        title_font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 14)
-        p.setFont(title_font)
-
-        # Glow behind text (softer, wider)
-        p.setPen(QColor(0, 240, 255, 25))
-        for dx, dy in [(-2, -2), (2, -2), (-2, 2), (2, 2), (0, -3), (0, 3)]:
-            p.drawText(QRectF(dx, title_y + dy, W, title_h),
-                       Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
-                       "DUPEZ")
-        # Main text
-        p.setPen(_CYAN)
-        p.drawText(QRectF(0, title_y, W, title_h),
-                   Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
-                   "DUPEZ")
-
-        # ── Version tag ──
-        ver_font = QFont("Cascadia Code", 9)
-        p.setFont(ver_font)
-        p.setPen(QColor(100, 116, 139, 160))
-        p.drawText(QRectF(0, ver_y, W, 20),
-                   Qt.AlignmentFlag.AlignHCenter, f"v{CURRENT_VERSION}")
-
-        # ── Tagline ──
-        tag_font = QFont("Segoe UI", 10)
-        tag_font.setWeight(QFont.Weight.Medium)
-        p.setFont(tag_font)
-        p.setPen(QColor(100, 116, 139, 140))
-        p.drawText(QRectF(0, tag_y, W, 20),
-                   Qt.AlignmentFlag.AlignHCenter,
-                   "Network Disruption Toolkit")
-
-        # ── Progress bar ──
-        bar_y = H * 0.70
-        bar_h = 3
-        bar_margin = 70
-        bar_w = W - bar_margin * 2
-
-        # Track
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(12, 18, 32))
-        p.drawRoundedRect(QRectF(bar_margin, bar_y, bar_w, bar_h), 1.5, 1.5)
-
-        # Fill
-        fill_w = bar_w * self._progress
-        if fill_w > 0:
-            bar_grad = QLinearGradient(bar_margin, 0, bar_margin + fill_w, 0)
-            bar_grad.setColorAt(0.0, QColor(0, 240, 255, 140))
-            bar_grad.setColorAt(1.0, _CYAN)
-            p.setBrush(bar_grad)
-            p.drawRoundedRect(QRectF(bar_margin, bar_y, fill_w, bar_h), 1.5, 1.5)
-
-            # Glow at tip
-            tip_glow = QRadialGradient(bar_margin + fill_w, bar_y + bar_h / 2, 14)
-            tip_glow.setColorAt(0.0, QColor(0, 240, 255, 60))
-            tip_glow.setColorAt(1.0, QColor(0, 240, 255, 0))
-            p.setBrush(tip_glow)
-            p.drawEllipse(QPointF(bar_margin + fill_w, bar_y + bar_h / 2), 14, 14)
-
-        # ── Status text ──
-        status_font = QFont("Cascadia Code", 9)
-        p.setFont(status_font)
-        color = _RED if self._error_text else _TEXT_MUTED
-        p.setPen(color)
-        text = self._error_text if self._error_text else self._status_text
-        p.drawText(QRectF(bar_margin, bar_y + 14, bar_w, 20),
-                   Qt.AlignmentFlag.AlignLeft, text)
-
-        # ── Progress percentage ──
-        pct_text = f"{int(self._progress * 100)}%"
-        p.setPen(_CYAN_DIM)
-        p.drawText(QRectF(bar_margin, bar_y + 14, bar_w, 20),
-                   Qt.AlignmentFlag.AlignRight, pct_text)
-
-        # ── Bottom credits ──
-        cred_font = QFont("Segoe UI", 8)
-        cred_font.setWeight(QFont.Weight.Medium)
-        p.setFont(cred_font)
-        p.setPen(QColor(100, 116, 139, 80))
-        p.drawText(QRectF(0, H - 34, W, 20),
-                   Qt.AlignmentFlag.AlignHCenter,
-                   "PS5  \u00b7  Xbox  \u00b7  PC")
-
-        p.end()
-
-
-class _Particle:
-    """Tiny floating dot for ambient animation."""
-
-    def __init__(self, w: int, h: int, rng) -> None:
-        self.x = rng.uniform(0, w)
-        self.y = rng.uniform(0, h)
-        self.vx = rng.uniform(-0.3, 0.3)
-        self.vy = rng.uniform(-0.2, -0.05)
-        self.size = rng.uniform(0.8, 2.0)
-        self.alpha = rng.uniform(0.05, 0.25)
-        self._w = w
-        self._h = h
-        self._rng = rng
-
-    def update(self) -> None:
-        self.x += self.vx
-        self.y += self.vy
-        self.alpha -= 0.001
-        if self.alpha <= 0 or self.y < -5:
-            # Respawn at bottom
-            self.x = self._rng.uniform(0, self._w)
-            self.y = self._rng.uniform(self._h * 0.7, self._h)
-            self.alpha = self._rng.uniform(0.05, 0.25)
-            self.vy = self._rng.uniform(-0.2, -0.05)

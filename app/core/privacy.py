@@ -198,18 +198,20 @@ def _iter_matches(
             resolved = path.resolve()
             if resolved in seen:
                 continue
-            seen.add(resolved)
             try:
+                size_bytes = path.stat().st_size
                 rel = path.relative_to(data_dir).as_posix()
-            except ValueError:
+            except (FileNotFoundError, NotADirectoryError, ValueError):
+                # A log may rotate between discovery and the metadata lookup.
                 continue
+            seen.add(resolved)
             if rel_prefix:
                 rel = f"{rel_prefix.rstrip('/')}/{rel}"
             yield PrivacyItem(
                 path=path,
                 rel_path=rel,
                 category=category,
-                size_bytes=path.stat().st_size,
+                size_bytes=size_bytes,
                 reason=reason,
             )
 

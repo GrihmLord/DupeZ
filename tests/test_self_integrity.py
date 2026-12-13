@@ -195,5 +195,5 @@ def test_both_launchers_enforce_hardening_before_native_imports() -> None:
     assert root_gate < launcher.index("\n_maybe_handle_v576_flags()\n")
 
     main_gate = main_source.index("enforce_startup_hardening")
-    assert main_gate < main_source.index("from PyQt6.QtGui import QIcon")
+    assert main_gate < main_source.index("from PyQt6.")
     assert "if _FROZEN_WINDOWS_RELEASE:" in main_source

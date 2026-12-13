@@ -84,16 +84,6 @@ def _print_json(payload: Dict[str, Any]) -> None:
     print(json.dumps(payload, indent=2, sort_keys=True, default=str))
 
 
-def _diagnostic_result_dict(result: Any) -> Dict[str, Any]:
-    return {
-        "name": result.name,
-        "status": result.status,
-        "message": result.message,
-        "fix_hint": result.fix_hint,
-        "fix_command": result.fix_command,
-    }
-
-
 def _privacy_item_dict(item: Any) -> Dict[str, Any]:
     return {
         "rel_path": item.rel_path,
@@ -306,13 +296,16 @@ def cmd_plugins(controller: Any, args: argparse.Namespace) -> None:
 def cmd_diagnostics(controller: Any, args: argparse.Namespace) -> None:
     """Run safe diagnostics without starting the packet engine."""
     from app.core.diagnostics import CheckStatus, run_all_checks
+    from app.core.support_bundle import sanitized_diagnostic_result
 
-    if _wants_json(args):
-        with _json_output_context():
-            results = run_all_checks()
+    json_mode = _wants_json(args)
+    with _json_output_context() if json_mode else nullcontext():
+        results = run_all_checks()
+        rows = [sanitized_diagnostic_result(result) for result in results]
+    if json_mode:
         _print_json({
             "schema": "dupez.cli.diagnostics.v1",
-            "results": [_diagnostic_result_dict(result) for result in results],
+            "results": rows,
             "summary": {
                 "pass": sum(1 for result in results if result.status == CheckStatus.PASS),
                 "warn": sum(1 for result in results if result.status == CheckStatus.WARN),
@@ -321,19 +314,14 @@ def cmd_diagnostics(controller: Any, args: argparse.Namespace) -> None:
         })
         return
 
-    results = run_all_checks()
     print("[*] Diagnostics:\n")
-    for result in results:
-        label = {
-            CheckStatus.PASS: "PASS",
-            CheckStatus.WARN: "WARN",
-            CheckStatus.FAIL: "FAIL",
-        }.get(result.status, result.status.upper())
-        print(f"  [{label:<4}] {result.name}: {result.message}")
-        if result.fix_hint:
-            print(f"         Fix: {result.fix_hint}")
-        if args.show_commands and result.fix_command:
-            print(f"         Command: {result.fix_command}")
+    for row in rows:
+        label = row["status"].upper()
+        print(f"  [{label:<4}] {row['name']}: {row['message']}")
+        if row["fix_hint"]:
+            print(f"         Fix: {row['fix_hint']}")
+        if args.show_commands and row["fix_command"]:
+            print(f"         Command: {row['fix_command']}")
 
 
 def cmd_health(controller: Any, args: argparse.Namespace) -> None:
@@ -879,50 +867,47 @@ def cmd_webhook(controller: Any, args: argparse.Namespace) -> int:
     return 2
 
 
-def cmd_support(controller: Any, args: argparse.Namespace) -> None:
+def cmd_support(controller: Any, args: argparse.Namespace) -> int:
     """Generate redacted support artifacts."""
     if args.support_command != "bundle":
         print("[!] Usage: support bundle [--json] [--output-dir DIR]")
-        return
+        return 2
 
     from app.core.support_bundle import sanitize_support_value, write_support_bundle
 
     include_accounts = bool(getattr(args, "include_account_data", False))
     include_file_list = bool(getattr(args, "include_file_list", False))
-    if _wants_json(args):
-        try:
-            with _json_output_context():
-                result = write_support_bundle(
-                    output_dir=getattr(args, "output_dir", None),
-                    include_account_data=include_accounts,
-                    include_file_list=include_file_list,
-                )
-        except Exception as exc:
+    json_mode = _wants_json(args)
+    try:
+        with _json_output_context() if json_mode else nullcontext():
+            result = write_support_bundle(
+                output_dir=getattr(args, "output_dir", None),
+                include_account_data=include_accounts,
+                include_file_list=include_file_list,
+            )
+    except Exception as exc:
+        message = sanitize_support_value(str(exc))
+        if json_mode:
             _print_json({
                 "schema": "dupez.cli.support_bundle.v1",
                 "ok": False,
-                "error": sanitize_support_value(str(exc)),
+                "error": message,
                 "path": None,
             })
-            return
+        else:
+            print("[!] Failed to write support bundle.")
+            print(f"    Error: {message}")
+        return 1
+
+    if json_mode:
         _print_json({
             "schema": "dupez.cli.support_bundle.v1",
             "ok": True,
             "path": str(result.path) if result.path else None,
             "payload": result.payload,
         })
-        return
+        return 0
 
-    try:
-        result = write_support_bundle(
-            output_dir=getattr(args, "output_dir", None),
-            include_account_data=include_accounts,
-            include_file_list=include_file_list,
-        )
-    except Exception as exc:
-        print("[!] Failed to write support bundle.")
-        print(f"    Error: {sanitize_support_value(str(exc))}")
-        return
     print("[+] Redacted support bundle written.")
     print(f"    Path: {result.path}")
     print("    Contents: diagnostics, secret-store health, privacy inventory metadata")
@@ -930,6 +915,7 @@ def cmd_support(controller: Any, args: argparse.Namespace) -> None:
         print("    Account data: metadata only; raw account contents are not included")
     if include_file_list:
         print("    File list: included")
+    return 0
 
 
 def cmd_safety(controller: Any, args: argparse.Namespace) -> None:
