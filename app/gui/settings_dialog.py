@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import sys
+
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
                               QWidget, QLabel, QSpinBox, QDoubleSpinBox,
                               QCheckBox, QComboBox, QLineEdit,
@@ -534,7 +536,41 @@ class SettingsDialog(QDialog):
         g3.setLayout(fl3)
         lay.addWidget(g3)
 
-        # Map / GPU
+        lay.addWidget(self._map_settings_group())
+
+        # Notifications
+        g4 = QGroupBox("Notifications")
+        fl4 = QFormLayout()
+        fl4.setVerticalSpacing(10)
+        fl4.setContentsMargins(10, 8, 10, 8)
+        for attr, label, row_label in [
+            ("show_notifications_checkbox", "Desktop notifications", "Notifications:"),
+            ("sound_alerts_checkbox", "Sound alerts", "Sound:"),
+        ]:
+            cb = QCheckBox(label)
+            setattr(self, attr, cb)
+            fl4.addRow(row_label, cb)
+        g4.setLayout(fl4)
+        lay.addWidget(g4)
+
+        lay.addStretch()
+        w.setLayout(lay)
+        scroll.setWidget(w)
+        return scroll
+
+    def _map_settings_group(self) -> QGroupBox:
+        """Only offer renderer changes where the browser runtime is packaged."""
+        if getattr(sys, "frozen", False):
+            self.map_renderer_combo = None
+            group = QGroupBox("Map access")
+            info = QLabel(
+                "Manual browser URL available on the Map tab. Copy the address into your "
+                "usual browser. This build does not include an embedded browser."
+            )
+            info.setWordWrap(True)
+            QVBoxLayout(group).addWidget(info)
+            return group
+
         g_map = QGroupBox("Map Renderer")
         fl_map = QFormLayout()
         fl_map.setVerticalSpacing(10)
@@ -574,26 +610,7 @@ class SettingsDialog(QDialog):
         fl_map.addRow("", self._map_restart_label)
 
         g_map.setLayout(fl_map)
-        lay.addWidget(g_map)
-
-        # Game Profile section removed — DupeZ is DayZ-only
-
-        # Notifications
-        g4 = QGroupBox("Notifications")
-        fl4 = QFormLayout()
-        fl4.setVerticalSpacing(10)
-        fl4.setContentsMargins(10, 8, 10, 8)
-        for attr, label, row_label in [
-            ("show_notifications_checkbox", "Desktop notifications", "Notifications:"),
-            ("sound_alerts_checkbox", "Sound alerts", "Sound:"),
-        ]:
-            cb = QCheckBox(label); setattr(self, attr, cb); fl4.addRow(row_label, cb)
-        g4.setLayout(fl4); lay.addWidget(g4)
-
-        lay.addStretch()
-        w.setLayout(lay)
-        scroll.setWidget(w)
-        return scroll
+        return g_map
 
     # --- Hotkeys Tab ---
     def _tab_hotkeys(self) -> QWidget:
@@ -747,7 +764,7 @@ class SettingsDialog(QDialog):
 
     def _widget_map(self) -> list:
         """Return (widget, setting_key) pairs for all settings controls."""
-        return [
+        controls = [
             (self.auto_scan_checkbox, 'auto_scan'), (self.scan_interval_spinbox, 'scan_interval'),
             (self.max_devices_spinbox, 'max_devices'), (self.log_level_combo, 'log_level'),
             (self.ping_timeout_spinbox, 'ping_timeout'), (self.max_threads_spinbox, 'max_threads'),
@@ -765,7 +782,6 @@ class SettingsDialog(QDialog):
             (self.memory_limit_spinbox, 'memory_limit'), (self.require_admin_checkbox, 'require_admin'),
             (self.encrypt_logs_checkbox, 'encrypt_logs'), (self.debug_mode_checkbox, 'debug_mode'),
             (self.verbose_logging_checkbox, 'verbose_logging'),
-            (self.map_renderer_combo, 'map_renderer'),
             (self.disruption_hotkeys_enabled_checkbox, 'disruption_hotkeys_enabled'),
             (self.disruption_start_hotkey_enabled_checkbox, 'disruption_start_hotkey_enabled'),
             (self.disruption_start_hotkey_edit, 'disruption_start_hotkey'),
@@ -781,6 +797,9 @@ class SettingsDialog(QDialog):
             (self.kill_switch_poll_interval_spinbox, 'kill_switch_poll_interval_seconds'),
             (self.kill_switch_cooldown_spinbox, 'kill_switch_cooldown_seconds'),
         ]
+        if self.map_renderer_combo is not None:
+            controls.append((self.map_renderer_combo, 'map_renderer'))
+        return controls
 
     def _apply_settings_to_widgets(self, s) -> None:
         """Set widget values from an AppSettings object."""
@@ -814,6 +833,9 @@ class SettingsDialog(QDialog):
     def _read_widgets_to_dict(self) -> dict:
         """Read all widget values into a dict keyed by setting name."""
         d = {}
+        if self.map_renderer_combo is None:
+            # Keep a source installation's preference when editing unrelated settings.
+            d["map_renderer"] = self.current_settings.map_renderer
         for widget, key in self._widget_map():
             if isinstance(widget, QCheckBox):
                 d[key] = widget.isChecked()

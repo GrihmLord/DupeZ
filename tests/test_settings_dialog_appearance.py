@@ -1,12 +1,13 @@
 """Test appearance changes with an isolated theme manager and settings file."""
 
+import sys
 from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QSignalSpy, QTest
-from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
+from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
 
 from app.core.state import AppSettings, AppState
 from app.gui.settings_dialog import SettingsDialog
@@ -44,6 +45,38 @@ def test_opening_settings_does_not_apply_saved_appearance(appearance):
     assert dialog.rainbow_speed_slider.accessibleDescription() == "Current speed 4.2"
     assert manager.get_current_theme() == "dark"
     assert manager.get_rainbow_speed() == 2.0
+
+
+def test_packaged_map_explains_manual_access_and_preserves_preference(appearance, monkeypatch):
+    _, open_dialog = appearance
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("DUPEZ_MAP_RENDERER_TIER", "tier1_hw")
+    monkeypatch.setattr(QMessageBox, "information", lambda *_args: None)
+    monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(SettingsDialog, "_prompt_restart_for_renderer",
+                        lambda *_args: pytest.fail("A manual map must not prompt for a restart"))
+    saved = []
+    dialog = open_dialog(AppSettings(map_renderer="software"),
+                         controller=SimpleNamespace(update_settings=saved.append))
+    page = dialog.tab_widget.widget(3)
+    content = " ".join(label.text() for label in page.findChildren(QLabel))
+    assert "Manual browser URL" in content
+    assert "GPU hardware raster" not in content
+    assert "prompt a restart" not in content
+    assert dialog.map_renderer_combo is None
+    dialog.reset_to_defaults()
+    dialog.save_settings()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert len(saved) == 1 and saved[0].map_renderer == "software"
+
+
+def test_source_settings_keep_renderer_preference_editable(appearance, monkeypatch):
+    _, open_dialog = appearance
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    dialog = open_dialog(AppSettings(map_renderer="software"))
+    assert dialog.map_renderer_combo.currentText() == "software"
+    dialog.map_renderer_combo.setCurrentText("auto")
+    assert dialog._read_widgets_to_dict()["map_renderer"] == "auto"
 
 
 @pytest.mark.parametrize("dismiss", ["cancel", "escape", "close"])
