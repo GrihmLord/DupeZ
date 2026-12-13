@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -74,6 +76,50 @@ def test_support_bundle_file_list_is_opt_in(monkeypatch, tmp_path: Path) -> None
     assert payload["privacy_inventory"]["include_file_list"] is True
     assert payload["privacy_inventory"]["omitted_items"] == 0
     assert payload["privacy_inventory"]["items"][0]["rel_path"] == "audit.jsonl"
+
+
+def test_support_bundle_uses_the_retention_inventory(monkeypatch, tmp_path: Path) -> None:
+    from app.core import support_bundle
+
+    build_retention_plan = support_bundle.build_retention_plan
+
+    def add_expired_audit_file(**kwargs):
+        audit_file = _write(tmp_path / "audit.jsonl", "{}")
+        old_timestamp = time.time() - 365 * 24 * 60 * 60
+        os.utime(audit_file, (old_timestamp, old_timestamp))
+        return build_retention_plan(**kwargs)
+
+    monkeypatch.setattr(support_bundle, "build_retention_plan", add_expired_audit_file)
+
+    payload = build_support_bundle(
+        data_dir=tmp_path, include_file_list=True, diagnostic_results=[]
+    )
+
+    inventory = payload["privacy_inventory"]
+    retention = payload["retention"]
+    assert inventory["total_files"] == retention["eligible_files"] == 1
+    assert inventory["total_bytes"] == retention["eligible_bytes"] == 2
+    assert inventory["by_category"] == retention["eligible_by_category"] == {"audit": 1}
+    assert inventory["items"][0]["rel_path"] == "audit.jsonl"
+
+
+def test_bundle_survives_a_file_rotating_during_inventory(monkeypatch, tmp_path):
+    rotating = _write(tmp_path / "audit.jsonl")
+    _write(tmp_path / "scheduler.json")
+    resolve = Path.resolve
+
+    def rotate_after_lookup(path, *args, **kwargs):
+        resolved = resolve(path, *args, **kwargs)
+        if path == rotating and path.exists():
+            path.rename(tmp_path / "rotated")
+        return resolved
+
+    monkeypatch.setattr(Path, "resolve", rotate_after_lookup)
+    payload = build_support_bundle(data_dir=tmp_path, diagnostic_results=[])
+
+    assert payload["privacy_inventory"]["by_category"] == {"scheduler": 1}
+    assert payload["privacy_inventory"]["total_bytes"] == 2
+    assert payload["retention"]["eligible_files"] == 0
 
 
 def test_support_bundle_keeps_storage_health_without_absolute_paths(monkeypatch, tmp_path: Path) -> None:
@@ -355,6 +401,61 @@ def test_write_support_bundle_does_not_publish_an_empty_redacted_report(monkeypa
     assert not target.parent.exists()
 
 
+@pytest.mark.parametrize("payload", [
+    ["unexpected"],
+    {"sample": float("nan")},
+    {"samples": [float("inf"), -float("inf")]},
+])
+def test_invalid_bundle_is_rejected_before_creating_output_directory(
+    monkeypatch, tmp_path, payload,
+):
+    from app.core import support_bundle
+
+    folder = tmp_path / "exports"
+    monkeypatch.setattr(support_bundle, "build_support_bundle", lambda **_kwargs: payload)
+
+    with pytest.raises((TypeError, ValueError)):
+        write_support_bundle(output_dir=folder)
+    assert not folder.exists()
+
+
+@pytest.mark.parametrize(("message", "expected"), [
+    ('details {"access_token": "sample value", "count": 2}',
+     'details {"access_token": "[REDACTED]", "count": 2}'),
+    ("client_secret=sample", "client_secret=[REDACTED]"),
+    ("auth_token=sample", "auth_token=[REDACTED]"),
+    ("token:\n  sample", "token:\n  [REDACTED]"),
+    ("refreshToken=sample retry", "refreshToken=[REDACTED] retry"),
+    ("token=sample retry", "token=[REDACTED] retry"),
+    ("Authorization: Bearer sample", "Authorization: [REDACTED]"),
+    ("Authorization: Basic sample", "Authorization: [REDACTED]"),
+    ("Authorization:\n  Bearer sample", "Authorization:\n  [REDACTED]"),
+    ("Cookie: a=sample; b=other\nretry", "Cookie: [REDACTED]\nretry"),
+])
+def test_log_redaction_is_stable_across_report_and_export(message, expected):
+    assert sanitize_support_value(message) == expected
+    assert sanitize_support_value(expected) == expected
+
+
+def test_redact_escaped_quotes_in_a_logged_python_mapping():
+    sample = """sample's "quoted" value"""
+    message = f"details {dict(api_key=sample, count=2)}"
+    expected = "details {'api_key': '[REDACTED]', 'count': 2}"
+
+    assert sanitize_support_value(message) == expected
+    assert sanitize_support_value(expected) == expected
+
+
+@pytest.mark.parametrize(("value", "expected"), [
+    (r'"sample\" value" retry', '"[REDACTED]" retry'),
+    ('"unfinished sample', '[REDACTED]'),
+])
+def test_quoted_password_in_a_diagnostic_message(value, expected):
+    redacted = sanitize_support_value(f"password={value}")
+    assert redacted == f"password={expected}"
+    assert sanitize_support_value(redacted) == redacted
+
+
 def test_support_sanitizer_fails_closed_when_secret_scrubber_raises(
     monkeypatch,
 ) -> None:
@@ -411,6 +512,7 @@ def test_support_sanitizer_redacts_structured_and_numeric_credentials() -> None:
         "accessToken": 241536,
         "APIKey": {"value": "fixture-value", "source": "environment"},
         "credentials": [{"user": "fixture-user", "value": "fixture-record"}],
+        "cookies": {"session": "fixture-cookie"},
         "record_count": 7,
         "secret_store": {
             "included": False,
@@ -421,6 +523,7 @@ def test_support_sanitizer_redacts_structured_and_numeric_credentials() -> None:
     assert sanitized["accessToken"] == "[REDACTED]"
     assert sanitized["APIKey"] == "[REDACTED]"
     assert sanitized["credentials"] == "[REDACTED]"
+    assert sanitized["cookies"] == "[REDACTED]"
     assert sanitized["record_count"] == 7
     assert sanitized["secret_store"] == payload["secret_store"]
     assert sanitize_support_value(sanitized) == sanitized

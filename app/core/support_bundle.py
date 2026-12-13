@@ -8,6 +8,7 @@ local IPs. The artifact is safe to attach to a bug report after review.
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
@@ -21,7 +22,7 @@ from typing import Any, Dict, Iterable, Optional
 from urllib.parse import urlsplit
 
 from app.core.diagnostics import CheckStatus, run_all_checks
-from app.core.privacy import build_retention_plan, scan_privacy_items
+from app.core.privacy import build_retention_plan
 from app.core.storage_status import build_storage_status
 from app.core.updater import CURRENT_VERSION
 from app.utils.helpers import mask_ips_in_text, mask_macs_in_text
@@ -30,6 +31,8 @@ __all__ = [
     "SupportBundleResult",
     "build_support_bundle",
     "default_support_bundle_path",
+    "prepare_support_bundle",
+    "sanitized_diagnostic_result",
     "sanitize_support_value",
     "write_support_bundle",
 ]
@@ -78,14 +81,25 @@ _LOCAL_PATH_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 _BEARER_SECRET_RE = re.compile(
     r"(?i)\b(?P<scheme>bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}"
 )
+_SECRET_HEADER_RE = re.compile(
+    r"(?i)(?P<label>\b(?:set-cookie|cookie|authorization)[ \t]*:\s*)[^\r\n]*"
+)
 _LABELED_SECRET_RE = re.compile(
-    r"(?ix)"
-    r"(?P<label>\b(?:api[_-]?key|password|passwd|secret|token|credential|"
-    r"private[_-]?key|auth|authorization)\b\s*[:=]\s*)"
-    r"(?:"
-    r"(?P<quote>[\"'])(?P<quoted>[^\r\n]*?)(?P=quote)"
-    r"|(?P<plain>[^\s,;}\]\r\n]+)"
-    r")"
+    r"""(?ix)
+    (?P<label>
+        (?P<key_quote>["']?)\b
+        (?:api[_-]?key|password|passwd|(?:client[_-]?)?secret|credentials?|private[_-]?key|
+           auth|authorization|cookies?|(?:(?:access|refresh|session|auth|id)[_-]?)?token)
+        \b(?P=key_quote)\s*[:=]\s*
+    )
+    (?:(?:bearer|basic)[ \t]+)?
+    (?:
+        (?P<quote>["'])(?:\\[^\r\n]|(?!(?P=quote))[^\\\r\n])*(?P=quote)
+        | ["'][^\r\n]*   # A truncated quoted value may still contain spaces.
+        | \[REDACTED\]
+        | [^\s,;}\]]+
+    )
+    """
 )
 _STANDALONE_SECRET_RES: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b"),
@@ -98,7 +112,7 @@ _STANDALONE_SECRET_RES: tuple[re.Pattern[str], ...] = (
 )
 _SENSITIVE_FIELD_RE = re.compile(
     r"(?i)(?:^|[_-])(?:api[_-]?key|password|passwd|secret|token|bearer|"
-    r"credentials?|private[_-]?key|auth|authorization)(?:$|[_-])"
+    r"credentials?|private[_-]?key|auth|authorization|cookies?)(?:$|[_-])"
 )
 _FIELD_WORD_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
@@ -193,9 +207,11 @@ def _redact_labeled_secret(match: re.Match[str]) -> str:
 
 def _builtin_scrub_secrets(text: str) -> str:
     """Apply dependency-free redaction for common credential shapes."""
+    # A header can contain several values separated by spaces or semicolons.
+    scrubbed = _SECRET_HEADER_RE.sub(r"\g<label>[REDACTED]", text)
     scrubbed = _BEARER_SECRET_RE.sub(
         lambda match: f"{match.group('scheme')} [REDACTED]",
-        text,
+        scrubbed,
     )
     scrubbed = _LABELED_SECRET_RE.sub(_redact_labeled_secret, scrubbed)
     for pattern in _STANDALONE_SECRET_RES:
@@ -257,14 +273,15 @@ def sanitize_support_value(value: Any) -> Any:
     return _sanitize(value)
 
 
-def _diagnostic_result_dict(result: Any) -> Dict[str, Any]:
-    return _sanitize({
-        "name": result.name,
-        "status": result.status,
-        "message": result.message,
-        "fix_hint": result.fix_hint,
-        "fix_command": result.fix_command,
-    })
+def sanitized_diagnostic_result(result: Any) -> Dict[str, Any]:
+    """Share the same redacted check fields between CLI and support exports."""
+    return {
+        "name": _sanitize(result.name),
+        "status": _sanitize(result.status),
+        "message": _sanitize(result.message),
+        "fix_hint": _sanitize(result.fix_hint),
+        "fix_command": _sanitize(result.fix_command),
+    }
 
 
 def build_support_bundle(
@@ -280,10 +297,11 @@ def build_support_bundle(
         if diagnostic_results is not None
         else run_all_checks()
     )
-    privacy_items = scan_privacy_items(
+    retention_plan = build_retention_plan(
         data_dir=data_dir,
         include_account_data=include_account_data,
     )
+    privacy_items = retention_plan.items
     diagnostic_summary = {
         "pass": sum(1 for item in diagnostics if item.status == CheckStatus.PASS),
         "warn": sum(1 for item in diagnostics if item.status == CheckStatus.WARN),
@@ -292,10 +310,6 @@ def build_support_bundle(
     privacy_summary: Dict[str, int] = {}
     for item in privacy_items:
         privacy_summary[item.category] = privacy_summary.get(item.category, 0) + 1
-    retention_plan = build_retention_plan(
-        data_dir=data_dir,
-        include_account_data=include_account_data,
-    )
     retention_summary: Dict[str, int] = {}
     for item in retention_plan.eligible:
         retention_summary[item.category] = retention_summary.get(item.category, 0) + 1
@@ -311,7 +325,7 @@ def build_support_bundle(
         },
         "diagnostics": {
             "summary": diagnostic_summary,
-            "results": [_diagnostic_result_dict(item) for item in diagnostics],
+            "results": [sanitized_diagnostic_result(item) for item in diagnostics],
         },
         "secret_store": dict(_SECRET_STORE_SUMMARY),
         "storage": build_storage_status(include_paths=False),
@@ -319,7 +333,7 @@ def build_support_bundle(
             "include_account_data": include_account_data,
             "include_file_list": include_file_list,
             "total_files": len(privacy_items),
-            "total_bytes": sum(item.size_bytes for item in privacy_items),
+            "total_bytes": retention_plan.total_bytes,
             "by_category": privacy_summary,
             "omitted_items": 0 if include_file_list else len(privacy_items),
             "items": [
@@ -340,6 +354,21 @@ def build_support_bundle(
         },
     }
     return _sanitize(payload)
+
+
+def prepare_support_bundle(
+    payload: Dict[str, Any], *, ensure_ascii: bool = True,
+) -> tuple[Dict[str, Any], str]:
+    """Validate and render redacted JSON before touching the destination."""
+    safe_payload = sanitize_support_value(payload)
+    if not isinstance(safe_payload, dict):
+        raise TypeError("support bundle payload must be an object")
+    if not safe_payload:
+        raise ValueError("Support bundle contains no exportable fields after redaction")
+    rendered = json.dumps(
+        safe_payload, indent=2, sort_keys=True, ensure_ascii=ensure_ascii, allow_nan=False,
+    )
+    return safe_payload, rendered
 
 
 def write_support_bundle(
@@ -370,17 +399,9 @@ def write_support_bundle(
         raise ValueError("support bundle destination must name a file")
     if path.suffix.lower() != ".json":
         path = path.with_name(path.name + ".json")
-    safe_payload = sanitize_support_value(payload)
-    if not safe_payload:
-        raise ValueError("Support bundle contains no exportable fields after redaction")
+    safe_payload, rendered = prepare_support_bundle(payload)
     root = path.parent
     root.mkdir(parents=True, exist_ok=True)
-    import json
-    rendered = json.dumps(
-        safe_payload,
-        indent=2,
-        sort_keys=True,
-    )
 
     candidates = [path]
     if not explicit_path:

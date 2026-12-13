@@ -9,7 +9,7 @@ import sys
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QColor, QPalette, QPixmap
 from PyQt6.QtWidgets import QApplication
 
 from app.themes.theme_manager import ThemeManager
@@ -118,6 +118,51 @@ def test_missing_packaged_themes_keep_dark_and_rainbow_available(
     assert manager.apply_theme("dark") is True
     assert manager.is_rainbow_active() is False
     assert qapp.styleSheet() == manager.theme_styles["dark"]
+
+
+def _luminance(color: QColor) -> float:
+    red, green, blue = (
+        value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+        for value in (color.redF(), color.greenF(), color.blueF())
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def test_diagnostics_has_readable_text_and_selection_across_themes(manager_factory, qapp):
+    from app.gui.diagnostics_dialog import DiagnosticsDialog
+
+    manager = manager_factory()
+    colors = QPalette.ColorRole
+    original_palette = qapp.palette()
+    # Reproduce Windows dark mode while switching the application to Light.
+    system_palette = QPalette(original_palette)
+    system_palette.setColor(colors.Text, QColor("#ffffff"))
+    system_palette.setColor(colors.Base, QColor("#2d2d2d"))
+    qapp.setPalette(system_palette)
+    dialog = DiagnosticsDialog([])
+    try:
+        dialog.show()
+        for name in _THEME_NAMES + ("animated rainbow",):
+            if name == "animated rainbow":
+                manager.rainbow_hue = 150
+                manager.update_rainbow_colors()
+            else:
+                assert manager.apply_theme(name)
+            qapp.processEvents()
+            palette = dialog.report_view.palette()
+            for text, background in (
+                (colors.Text, colors.Base),
+                (colors.HighlightedText, colors.Highlight),
+            ):
+                darker, lighter = sorted(
+                    _luminance(palette.color(role)) for role in (text, background)
+                )
+                assert (lighter + 0.05) / (darker + 0.05) >= 4.5, name
+            if name == "light":
+                assert palette.color(colors.Text).lightness() < palette.color(colors.Base).lightness()
+    finally:
+        dialog.close()
+        qapp.setPalette(original_palette)
 
 
 def test_unreadable_dark_stylesheet_uses_usable_fallback(

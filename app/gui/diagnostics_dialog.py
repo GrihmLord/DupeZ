@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
@@ -26,6 +25,7 @@ from app.core.support_bundle import (
     SupportBundleResult,
     build_support_bundle,
     default_support_bundle_path,
+    prepare_support_bundle,
     sanitize_support_value,
     write_support_bundle,
 )
@@ -48,7 +48,15 @@ def _safe_text(value: Any) -> str:
     return sanitized if isinstance(sanitized, str) else ""
 
 
-def format_diagnostics_report(results: Iterable[Any]) -> str:
+def _check_summary(entries: list[Any]) -> str:
+    passed = sum(result.status == CheckStatus.PASS for result in entries)
+    warnings = sum(result.status == CheckStatus.WARN for result in entries)
+    failed = sum(result.status == CheckStatus.FAIL for result in entries)
+    warning_label = "warning" if warnings == 1 else "warnings"
+    return f"{passed} passed  ·  {warnings} {warning_label}  ·  {failed} failed"
+
+
+def format_diagnostics_report(results: Iterable[Any], *, include_summary: bool = True) -> str:
     """Format diagnostic results after applying support-bundle redaction."""
     entries = list(results)
     icons = {
@@ -56,14 +64,7 @@ def format_diagnostics_report(results: Iterable[Any]) -> str:
         CheckStatus.WARN: "[WARN]",
         CheckStatus.FAIL: "[FAIL]",
     }
-    failures = sum(
-        1 for result in entries if result.status == CheckStatus.FAIL
-    )
-    lines = [
-        f"{len(entries)} checks — {failures} failing",
-        "=" * 40,
-        "",
-    ]
+    lines = [_check_summary(entries), "=" * 40, ""] if include_summary else []
     for result in entries:
         lines.append(
             f"{icons.get(result.status, '[?]')} {_safe_text(result.name)}"
@@ -121,7 +122,7 @@ class DiagnosticsDialog(QDialog):
         self._check_thread: Thread | None = None
         self._check_cancelled = Event()
         self._check_messages: Queue = Queue()
-        self._pending_runner: Callable[..., Iterable[Any]] | None = None
+        self._runner: Callable[..., Iterable[Any]] | None = None
         self._check_timer = QTimer(self)
         self._check_timer.setInterval(40)
         self._check_timer.timeout.connect(self._poll_checks)
@@ -142,8 +143,7 @@ class DiagnosticsDialog(QDialog):
         title.setObjectName("dialog_title")
         layout.addWidget(title)
         intro = QLabel(
-            "Review local checks below. Copy and Save create a redacted JSON "
-            "support bundle; account data and file listings are omitted."
+            "Copy or save a redacted JSON report. Account data and file lists are excluded."
         )
         intro.setWordWrap(True)
         intro.setObjectName("dialog_subtitle")
@@ -151,21 +151,22 @@ class DiagnosticsDialog(QDialog):
         intro.setAccessibleName("Support bundle privacy notice")
         layout.addWidget(intro)
 
-        report_heading = QLabel("Local check results")
-        report_heading.setObjectName("report_heading")
-        layout.addWidget(report_heading)
+        self.report_heading = QLabel()
+        self.report_heading.setObjectName("report_heading")
+        self.report_heading.setWordWrap(True)
+        layout.addWidget(self.report_heading)
         self.report_view = QPlainTextEdit()
         self.report_view.setReadOnly(True)
         self.report_view.setTabChangesFocus(True)
-        report_heading.setBuddy(self.report_view)
-        self.report_view.setPlainText(format_diagnostics_report(self._results))
+        self.report_heading.setBuddy(self.report_view)
+        self._show_results(0)
         self.report_view.setAccessibleName("Diagnostic check results")
         self.report_view.setAccessibleDescription(
             "Read-only, redacted results from local diagnostic checks"
         )
         layout.addWidget(self.report_view, 1)
 
-        self.action_status = QLabel("No support bundle action has run yet.")
+        self.action_status = QLabel("Review the results before sharing a report.")
         self.action_status.setWordWrap(True)
         self.action_status.setTextFormat(Qt.TextFormat.PlainText)
         self.action_status.setAccessibleName("Support bundle action status")
@@ -174,6 +175,14 @@ class DiagnosticsDialog(QDialog):
 
         buttons = QHBoxLayout()
         buttons.setSpacing(10)
+        self.run_again_button = QPushButton("&Run Again")
+        self.run_again_button.setAutoDefault(False)
+        self.run_again_button.setAccessibleName("Run local checks again")
+        self.run_again_button.setToolTip("Replace these results with a fresh set of checks")
+        self.run_again_button.clicked.connect(self._run_again)
+        self.run_again_button.hide()
+        buttons.addWidget(self.run_again_button)
+
         self.copy_button = QPushButton("&Copy Bundle")
         self.copy_button.setAccessibleName("Copy redacted support bundle")
         self.copy_button.setToolTip(
@@ -195,9 +204,28 @@ class DiagnosticsDialog(QDialog):
         self.close_button.clicked.connect(self.accept)
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
-        QWidget.setTabOrder(self.report_view, self.copy_button)
+        QWidget.setTabOrder(self.report_view, self.run_again_button)
+        QWidget.setTabOrder(self.run_again_button, self.copy_button)
         QWidget.setTabOrder(self.copy_button, self.save_button)
         QWidget.setTabOrder(self.save_button, self.close_button)
+
+    def _show_results(self, shown: int, *, incomplete: bool = False) -> None:
+        """Append one batch without interrupting selection or scrolling."""
+        self.report_heading.setText(_check_summary(self._results))
+        text = format_diagnostics_report(self._results[shown:], include_summary=False)
+        if incomplete:
+            text = (text + "\n\nChecks stopped early. These results are incomplete.").strip()
+        if not shown:
+            self.report_view.setPlainText(text or "No results available.")
+        elif text:
+            scrollbar = self.report_view.verticalScrollBar()
+            position = scrollbar.value()
+            self.report_view.appendPlainText("\n" + text)
+            scrollbar.setValue(position)
+
+    def _run_again(self) -> None:
+        if self._runner is not None:
+            self.start_checks(self._runner)
 
     def start_checks(self, runner: Callable[..., Iterable[Any]]) -> bool:
         """Start one owned run; wait for a cancelled check before reopening."""
@@ -205,13 +233,16 @@ class DiagnosticsDialog(QDialog):
             return False
         self._closed = False
         self._checks_pending = True
+        self._runner = runner
         self._results = []
+        self.run_again_button.show()
+        self.run_again_button.setEnabled(False)
+        self.report_heading.setText("Local check results")
         self._set_results_ready(False)
         self._set_action_tone("")
         self.action_status.setText("Checks are running. Close to cancel remaining checks.")
         if self._check_thread is not None and self._check_thread.is_alive():
             self._check_cancelled.set()
-            self._pending_runner = runner
             self.report_view.setPlainText("Finishing the previous check before restarting…")
         else:
             self._begin_checks(runner)
@@ -219,7 +250,6 @@ class DiagnosticsDialog(QDialog):
         return True
 
     def _begin_checks(self, runner: Callable[..., Iterable[Any]]) -> None:
-        self._pending_runner = None
         self._check_cancelled.clear()
         self._check_messages = Queue()
         self.report_view.setPlainText("Running local checks…")
@@ -238,40 +268,40 @@ class DiagnosticsDialog(QDialog):
     def _poll_checks(self) -> None:
         if self._closed:
             return
-        if self._pending_runner is not None:
+        if self._check_cancelled.is_set() and self._runner is not None:
             if self._check_thread is not None and self._check_thread.is_alive():
                 return
-            self._begin_checks(self._pending_runner)
+            self._begin_checks(self._runner)
+        shown = len(self._results)
         while True:
             try:
                 kind, value = self._check_messages.get_nowait()
             except Empty:
+                if len(self._results) > shown:
+                    self._show_results(shown)
                 return
-            if kind == "progress":
-                self._results.append(value)
-                self.report_view.setPlainText(
-                    format_diagnostics_report(self._results)
-                    + "\n\nRunning remaining local checks…"
-                )
-                continue
-            self._check_timer.stop()
-            self._checks_pending = False
-            if kind == "complete":
-                self._results = value
-                self.report_view.setPlainText(format_diagnostics_report(value))
-                self._set_results_ready(True)
-                self.action_status.setText("Checks finished. Review their results before exporting.")
-            else:
-                log_error(f"Diagnostics worker failed ({value})")
-                self.report_view.setPlainText(
-                    format_diagnostics_report(self._results)
-                    + "\n\nChecks failed to finish; these results are incomplete."
-                )
-                self._set_action_status(
-                    "Checks failed to finish. Close and reopen diagnostics to retry.",
-                    success=False,
-                )
-            return
+            if kind != "progress":
+                break
+            self._results.append(value)
+
+        self._check_timer.stop()
+        self._checks_pending = False
+        self.run_again_button.setEnabled(True)
+        if kind == "complete":
+            # The worker's final list may revise results already shown.
+            if value[:shown] != self._results[:shown]:
+                shown = 0
+            self._results = value
+            self._show_results(shown)
+            self._set_results_ready(True)
+            self.action_status.setText("Checks finished. Review the results before sharing a report.")
+        else:
+            log_error(f"Diagnostics worker failed ({value})")
+            self._show_results(shown, incomplete=True)
+            self._set_action_status(
+                "Checks failed to finish. Select Run Again to retry.",
+                success=False,
+            )
 
     def _set_results_ready(self, ready: bool) -> None:
         self._results_ready = ready
@@ -281,7 +311,7 @@ class DiagnosticsDialog(QDialog):
     def _cancel_checks(self) -> None:
         self._closed = True
         self._check_cancelled.set()
-        self._pending_runner = None
+        self._runner = None
         self._check_timer.stop()
         if self._checks_pending:
             self._checks_pending = False
@@ -309,11 +339,11 @@ class DiagnosticsDialog(QDialog):
 
     def _set_action_status(self, message: str, *, success: bool) -> None:
         self.action_status.setText(message)
-        self._set_action_tone("success" if success else "error")
+        self._set_action_tone("ready" if success else "danger")
 
     def _set_action_tone(self, tone: str) -> None:
         """Let the active theme render status without overriding its palette."""
-        self.action_status.setProperty("status", tone)
+        self.action_status.setProperty("uiState", tone)
         self.action_status.style().unpolish(self.action_status)
         self.action_status.style().polish(self.action_status)
 
@@ -331,17 +361,7 @@ class DiagnosticsDialog(QDialog):
         failure_message = "Copy failed. Try again."
         try:
             payload = self._bundle_builder(**self._bundle_kwargs())
-            safe_payload = sanitize_support_value(payload)
-            if not isinstance(safe_payload, dict):
-                raise TypeError("support bundle payload must be an object")
-            if not safe_payload:
-                raise ValueError("Support bundle contains no exportable fields after redaction")
-            rendered = json.dumps(
-                safe_payload,
-                indent=2,
-                sort_keys=True,
-                ensure_ascii=False,
-            )
+            _, rendered = prepare_support_bundle(payload, ensure_ascii=False)
             clipboard = self._clipboard or QApplication.clipboard()
             failure_message = "Could not verify the clipboard contents. Try copying again."
             clipboard.setText(rendered)

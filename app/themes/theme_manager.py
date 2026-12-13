@@ -55,6 +55,10 @@ QLabel#shell_eyebrow, QLabel#shell_admin { color: #bbbdaf; }
 QLabel[uiState="ready"] { color: #cbd3a0; }
 QLabel[uiState="safe"], QLabel[uiState="warning"] { color: #f0aa87; }
 QLabel[uiState="danger"] { color: #ffb5a5; }
+QPlainTextEdit {
+    background: #1c2019; color: #f4f1e5; border: 1px solid #656c56;
+    selection-background-color: #cbd3a0; selection-color: #151813;
+}
 QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus,
 QTextEdit:focus, QPlainTextEdit:focus { border-color: #cbd3a0; }
 """
@@ -514,6 +518,11 @@ QTextEdit, QToolTip, QWidget#device_list, QWidget#graph {{
     background-color: {sf}; color: {tp};
     border: 2px solid {bd}; border-radius: 4px; padding: 4px;
 }}
+QPlainTextEdit {{
+    background-color: {sf}; color: #ffffff; border: 2px solid {bd};
+    selection-background-color: #ffffff; selection-color: #1a1a1a;
+}}
+QPlainTextEdit:focus {{ border-color: {ap}; }}
 QStatusBar {{ background-color: {sf}; color: {tp}; border-top: 2px solid {bd}; }}
 QWidget#sidebar {{ background-color: {sf}; border-right: 2px solid {bd}; }}
 QWidget#content {{ background-color: {bg}; }}

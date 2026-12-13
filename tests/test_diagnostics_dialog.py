@@ -146,6 +146,39 @@ def test_copy_failure_does_not_replace_clipboard_or_expose_error(
         dialog.close()
 
 
+def test_copy_and_save_export_the_same_redacted_check_details(qapp, tmp_path, monkeypatch):
+    monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path / "profile"))
+    monkeypatch.setenv("DUPEZ_FORCE_USER_DATA", "1")
+    clipboard = _Clipboard()
+    requested = tmp_path / "review.json"
+    result = CheckResult(
+        "Résumé", CheckStatus.WARN, 'details {"access_token": "sample value"}',
+        fix_hint="Review 192.0.2.42", fix_command="view https://example.org/private-details",
+    )
+    dialog = DiagnosticsDialog(
+        [result], clipboard=clipboard, default_save_path=requested,
+        save_path_provider=lambda _parent, initial: initial,
+    )
+    try:
+        assert dialog.copy_support_bundle()
+        assert dialog.save_support_bundle()
+        copied = json.loads(clipboard.text())
+        saved = json.loads(requested.read_text(encoding="utf-8"))
+        assert copied["diagnostics"] == saved["diagnostics"]
+        assert saved["diagnostics"]["results"] == [{
+            "name": "Résumé",
+            "status": "warn",
+            "message": 'details {"access_token": "[REDACTED]"}',
+            "fix_hint": "Review 192.0.2.x",
+            "fix_command": "view https://example.org/[REDACTED]",
+        }]
+        for payload in (copied, saved):
+            assert payload["privacy_inventory"]["include_account_data"] is False
+            assert payload["privacy_inventory"]["items"] == []
+    finally:
+        dialog.close()
+
+
 def test_copy_leaves_clipboard_untouched_if_redaction_removes_every_field(qapp, results):
     clipboard = _Clipboard("keep me")
     dialog = DiagnosticsDialog(
@@ -153,6 +186,18 @@ def test_copy_leaves_clipboard_untouched_if_redaction_removes_every_field(qapp, 
     )
     try:
         assert dialog.copy_support_bundle() is False
+        assert clipboard.text() == "keep me"
+        assert "failed" in dialog.action_status.text().lower()
+    finally:
+        dialog.close()
+
+
+@pytest.mark.parametrize("payload", [["unexpected"], {"value": float("nan")}, {"value": float("inf")}])
+def test_invalid_report_preserves_existing_clipboard(qapp, results, payload):
+    clipboard = _Clipboard("keep me")
+    dialog = DiagnosticsDialog(results, bundle_builder=lambda **_kwargs: payload, clipboard=clipboard)
+    try:
+        assert not dialog.copy_support_bundle()
         assert clipboard.text() == "keep me"
         assert "failed" in dialog.action_status.text().lower()
     finally:

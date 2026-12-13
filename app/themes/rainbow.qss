@@ -398,13 +398,15 @@ QHeaderView::section:hover {
 }
 
 /* Text Edits */
-QTextEdit {
+QTextEdit, QPlainTextEdit {
     background-color: #1a1a1a;
     color: #ffffff;
     border: 2px solid #404040;
     border-radius: 4px;
     padding: 4px;
 }
+QPlainTextEdit { selection-background-color: #ffffff; selection-color: #1a1a1a; }
+QPlainTextEdit:focus { border-color: #00ff00; }
 
 /* Tool Tips */
 QToolTip {

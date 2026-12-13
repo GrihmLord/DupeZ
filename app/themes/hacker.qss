@@ -113,8 +113,9 @@ QSlider::handle:horizontal:hover { background-color: #00cc00; }
 QSlider::sub-page:horizontal { background-color: rgba(0, 255, 0, 0.3); }
 
 /* ═══ TEXT EDIT ═══ */
-QTextEdit { background-color: #111111; color: #00ff00; border: 1px solid #00ff00; border-radius: 0px; padding: 8px; font-size: 12px; }
-QTextEdit:focus { border-color: #00ffff; }
+QTextEdit, QPlainTextEdit { background-color: #111111; color: #00ff00; border: 1px solid #00ff00; border-radius: 0px; padding: 8px; font-size: 12px; }
+QPlainTextEdit { selection-background-color: #00ff00; selection-color: #000000; }
+QTextEdit:focus, QPlainTextEdit:focus { border-color: #00ffff; }
 
 /* ═══ TABS ═══ */
 QTabWidget::pane { border: 1px solid #00ff00; background-color: transparent; }

@@ -20,6 +20,8 @@ QSplitter::handle:hover { background: #94a3b8; }
 QStackedWidget { background: transparent; border: none; }
 
 QLabel { color: #334155; background: transparent; }
+QLabel[role="status"][uiState="ready"] { color: #166534; }
+QLabel[role="status"][uiState="danger"] { color: #991b1b; }
 
 /* ═══ TITLE BAR / HEADER ═══ */
 QWidget#title_bar {
@@ -143,8 +145,9 @@ QSlider::handle:horizontal:hover { background-color: #0369a1; }
 QSlider::sub-page:horizontal { background-color: rgba(2,132,199,0.3); border-radius: 3px; }
 
 /* ═══ TEXT EDIT ═══ */
-QTextEdit { background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px; }
-QTextEdit:focus { border: 1px solid #0284c7; }
+QTextEdit, QPlainTextEdit { background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px; }
+QPlainTextEdit { selection-background-color: #075985; selection-color: #ffffff; }
+QTextEdit:focus, QPlainTextEdit:focus { border: 1px solid #0284c7; }
 
 /* ═══ TABS ═══ */
 QTabWidget::pane { border: 1px solid #e2e8f0; background-color: transparent; border-radius: 10px; }
