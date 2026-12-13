@@ -660,6 +660,7 @@ class DayZAccountTracker(QWidget):
         table_layout = QVBoxLayout()
 
         self.account_table = QTableWidget()
+        self.account_table.setWordWrap(True)
         self.account_table.setMinimumHeight(240)
         self.account_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.account_table.customContextMenuRequested.connect(self._show_context_menu)
@@ -709,7 +710,6 @@ class DayZAccountTracker(QWidget):
             self.account_table.setAlternatingRowColors(True)
             self.account_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
             self.account_table.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)
-            self.account_table.setWordWrap(True)
             self.account_table.setShowGrid(True)
             self.account_table.setGridStyle(Qt.PenStyle.SolidLine)
 

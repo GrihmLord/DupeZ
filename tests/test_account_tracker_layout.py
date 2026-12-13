@@ -8,24 +8,30 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtCore import QPoint  # noqa: E402
-from PyQt6.QtGui import QFontDatabase  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QScrollArea  # noqa: E402
+from PyQt6.QtWidgets import QScrollArea  # noqa: E402
 
 from app.gui.dayz_account_tracker import DayZAccountTracker  # noqa: E402
 
 
-def test_compact_tracker_keeps_controls_and_table_reachable(monkeypatch):
-    app = QApplication.instance() or QApplication([])
+def test_filtering_accounts_preserves_compact_wrapping(monkeypatch, layout_qapp):
+    monkeypatch.setattr(DayZAccountTracker, "_load_accounts", lambda self: None)
+    tracker = DayZAccountTracker()
+    try:
+        table = tracker.account_table
+        assert table.wordWrap()
+        table.setWordWrap(False)
+        for sample_rows in ([{}], [], [{}, {}]):
+            tracker._setup_account_table(sample_rows)
+            assert table.rowCount() == len(sample_rows)
+            assert not table.wordWrap()
+    finally:
+        tracker.close()
+        tracker.deleteLater()
+
+
+def test_compact_tracker_keeps_controls_and_table_reachable(monkeypatch, layout_qapp):
+    app = layout_qapp
     previous_theme = app.styleSheet()
-    font_ids = []
-    # Sandboxed Windows offscreen Qt can have no registered system fonts.
-    # Register local Segoe fonts so the layout uses the real desktop metrics.
-    if os.name == "nt":
-        font_dir = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts"
-        for name in ("segoeui.ttf", "segoeuib.ttf"):
-            font_path = font_dir / name
-            if font_path.is_file():
-                font_ids.append(QFontDatabase.addApplicationFont(str(font_path)))
     app.setStyleSheet(
         (Path(__file__).resolve().parents[1] / "app/themes/dark.qss").read_text(encoding="utf-8")
     )
@@ -68,6 +74,3 @@ def test_compact_tracker_keeps_controls_and_table_reachable(monkeypatch):
         tracker.close()
         tracker.deleteLater()
         app.setStyleSheet(previous_theme)
-        for font_id in font_ids:
-            if font_id >= 0:
-                QFontDatabase.removeApplicationFont(font_id)

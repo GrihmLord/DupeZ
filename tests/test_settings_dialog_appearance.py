@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
-from PyQt6.QtTest import QTest
+from PyQt6.QtTest import QSignalSpy, QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from app.core.state import AppSettings, AppState
@@ -97,6 +97,49 @@ def test_save_persists_rainbow_selection_and_speed(appearance, monkeypatch, tmp_
     reopened = open_dialog(reloaded)
     assert reopened.theme_combo.currentText() == "rainbow"
     assert reopened.speed_label.text() == "5.1"
+
+
+def test_interface_speed_and_save_have_distinct_keyboard_shortcuts(appearance, monkeypatch):
+    _, open_dialog = appearance
+    monkeypatch.setattr(SettingsDialog, "save_settings", lambda self: self.accept())
+    dialog = open_dialog()
+    dialog.tab_widget.setCurrentIndex(3)
+    dialog.show()
+    dialog.activateWindow()
+    QApplication.processEvents()
+    dialog.theme_combo.setFocus()
+    saved = QSignalSpy(dialog.accepted)
+    QTest.keyClick(dialog, Qt.Key.Key_A, Qt.KeyboardModifier.AltModifier)
+    assert dialog.rainbow_speed_slider.hasFocus()
+    assert not saved
+    QTest.keyClick(dialog, Qt.Key.Key_S, Qt.KeyboardModifier.AltModifier)
+    assert saved or saved.wait(1000)
+    assert len(saved) == 1
+
+
+@pytest.mark.parametrize("previous", ["light", "hacker"])
+def test_stopping_rainbow_restores_the_last_preview_before_save(
+    appearance, monkeypatch, tmp_path, previous,
+):
+    manager, open_dialog = appearance
+    config = tmp_path / "settings.json"
+    state = AppState(str(config))
+
+    def update_settings(settings):
+        state.settings = settings
+        assert state.save_settings()
+
+    monkeypatch.setattr(QMessageBox, "information", lambda *_args: None)
+    dialog = open_dialog(state.settings, controller=SimpleNamespace(update_settings=update_settings))
+    dialog.theme_combo.setCurrentText(previous)
+    dialog.start_rainbow_btn.click()
+    dialog.rainbow_theme_btn.click()
+    dialog.stop_rainbow_btn.click()
+    assert not manager.is_rainbow_active()
+    assert manager.get_current_theme() == previous
+    assert dialog.theme_combo.currentText() == previous
+    dialog.save_settings()
+    assert AppState(str(config)).settings.theme == previous
 
 
 def test_failed_save_can_still_revert_the_preview(appearance, monkeypatch):

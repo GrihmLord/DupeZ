@@ -55,6 +55,8 @@ class SettingsDialog(QDialog):
         self.new_settings = current_settings
         self.controller = controller
         self._opening_appearance = self._appearance()
+        opening_theme = self._opening_appearance[0]
+        self._theme_before_rainbow = "dark" if opening_theme == "rainbow" else opening_theme
 
         self.setWindowTitle("DupeZ Settings")
         self.setModal(True)
@@ -482,7 +484,7 @@ class SettingsDialog(QDialog):
         self.rainbow_speed_slider.setRange(1, 100)
         self.rainbow_speed_slider.setValue(20)
         self.rainbow_speed_slider.valueChanged.connect(self.on_rainbow_speed_changed)
-        speed_caption = QLabel("Animation &speed:")
+        speed_caption = QLabel("&Animation speed:")
         speed_caption.setBuddy(self.rainbow_speed_slider)
         speed_row.addWidget(speed_caption)
         speed_row.addWidget(self.rainbow_speed_slider, 1)
@@ -1012,8 +1014,11 @@ class SettingsDialog(QDialog):
             if theme_name == "rainbow":
                 self.on_rainbow_speed_changed(self.rainbow_speed_slider.value())
             tm.apply_theme(theme_name)
+            current = tm.get_current_theme()
+            if current != "rainbow":
+                self._theme_before_rainbow = current
             with QSignalBlocker(self.theme_combo):
-                self.theme_combo.setCurrentText(tm.get_current_theme())
+                self.theme_combo.setCurrentText(current)
             self.update_theme_info()
         except Exception as e:
             log_error(f"Error applying theme {theme_name}: {e}")
@@ -1037,7 +1042,7 @@ class SettingsDialog(QDialog):
         self.apply_theme("rainbow")
 
     def stop_rainbow_mode(self) -> None:
-        self.apply_theme("dark")
+        self.apply_theme(self._theme_before_rainbow)
 
     def update_theme_info(self) -> None:
         try:

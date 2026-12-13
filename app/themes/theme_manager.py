@@ -357,19 +357,17 @@ QPushButton:hover {{ background-color: {bv}; border-color: {bh}; }}
 QPushButton:pressed {{ background-color: {bp}; }}
 QPushButton:disabled {{ background-color: {ba}; color: {ts}; border-color: {bd}; }}
 
-/* Sidebar nav buttons — keep fixed 40×40 transparent */
-QPushButton#nav_btn {{
-    background: transparent; border: none; border-radius: 10px;
-    padding: 0px; margin: 0px;
-    min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px;
-    font-size: 16px;
+/* Window controls and labelled sidebar */
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {{
+    padding: 0px; font-size: 14px; color: #ffffff;
 }}
-QPushButton#nav_btn:hover {{ background: rgba(255, 255, 255, 0.08); }}
-QPushButton#nav_btn:checked {{
-    background: rgba(255, 255, 255, 0.12);
-    border-left: 3px solid {ap};
-    border-radius: 6px;
+QPushButton[uiRole="nav"] {{
+    background: transparent; color: #ffffff; border: 1px solid transparent;
+    padding: 7px 10px; text-align: left; font-size: 13px;
 }}
+QPushButton[uiRole="nav"]:hover {{ background: {bv}; }}
+QPushButton[uiRole="nav"]:checked {{ background: {bn}; border-color: {ap}; }}
+QPushButton[uiRole]:focus {{ border-color: #ffffff; }}
 
 /* Special Buttons */
 QPushButton#refresh_btn, QPushButton#smart_mode_btn {{ background-color: {ap}; border-color: {a2}; color: {bg}; }}
@@ -423,11 +421,8 @@ QComboBox {{
     color: {tp};
     border: 2px solid {bd};
     border-radius: 4px;
-    padding: 6px 8px;
+    padding: 6px 26px 6px 8px;
 }}
-
-QComboBox::drop-down {{ border: none; width: 20px; }}
-QComboBox::down-arrow {{ image: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid {tp}; }}
 
 QComboBox QAbstractItemView {{
     background-color: {sf};

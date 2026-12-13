@@ -102,6 +102,7 @@ _FALLBACK_THEME_QSS: str = """
     }
     QPushButton:hover { background: #2b3025; }
     QPushButton:focus, QPushButton:checked { border-color: #cbd3a0; }
+    QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] { padding: 0px; }
     QLabel { color: #f4f1e5; }
 """
 
@@ -1096,6 +1097,8 @@ class DupeZDashboard(QMainWindow):
                             regular_style
                             + "\nQTableWidget::item { padding-top: 2px; padding-bottom: 2px; }"
                         )
+                    # Startup runs before show(), when the theme's font may still be pending.
+                    table.ensurePolished()
                     content_height = max(table.fontMetrics().height(), table.iconSize().height())
                     header.setDefaultSectionSize(max(header.minimumSectionSize(), content_height + 6))
                 elif regular_style is not None:
@@ -1116,7 +1119,11 @@ class DupeZDashboard(QMainWindow):
                 self,
                 controller=self.controller,
             )
-            if dialog.exec() == QDialog.DialogCode.Accepted:
+            try:
+                result = dialog.exec()
+            finally:
+                dialog.deleteLater()
+            if result == QDialog.DialogCode.Accepted:
                 self._apply_compact_rows(self.controller.state.settings.compact_view)
                 self._apply_disruption_hotkeys()
         except Exception as exc:
@@ -2011,31 +2018,49 @@ class DupeZDashboard(QMainWindow):
         """Display the About dialog with credits and support info."""
         dlg = QDialog(self)
         dlg.setWindowTitle("About DupeZ")
-        dlg.setMinimumWidth(390)
-        dlg.resize(470, 490)
+        dlg.setMinimumSize(390, 320)
+        dlg.resize(500, 520)
+        dlg.setStyleSheet("""
+            QLabel#shell_section { font-size: 20px; font-weight: 600; }
+            QLabel#shell_eyebrow { font-size: 11px; font-weight: 600; }
+            QScrollArea { background: transparent; border: none; }
+        """)
 
         layout = QVBoxLayout(dlg)
-        layout.setSpacing(8)
-        layout.setContentsMargins(22, 16, 22, 20)
-
+        layout.setSpacing(14)
+        layout.setContentsMargins(20, 18, 20, 18)
         self._about_build_header(layout, dlg)
-        self._about_build_info_block(layout)
-        self._about_build_credits(layout)
-        self._about_build_support(layout)
 
-        layout.addStretch()
+        scroll = QScrollArea()
+        scroll.setAccessibleName("Version details, credits, and support")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        details = QWidget()
+        body = QVBoxLayout(details)
+        body.setSpacing(8)
+        body.setContentsMargins(0, 0, 8, 0)
+        self._about_build_info_block(body)
+        self._about_build_credits(body)
+        self._about_build_support(body)
+        body.addStretch()
+        scroll.setWidget(details)
+        scroll.viewport().setAutoFillBackground(False)
+        details.setAutoFillBackground(False)
+        layout.addWidget(scroll, 1)
 
         # ── Bottom button row: GitHub + Close ──
         btn_row = QHBoxLayout()
         btn_row.setSpacing(12)
 
         gh_btn = QPushButton("View on GitHub")
+        gh_btn.setAutoDefault(False)
         gh_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         gh_btn.clicked.connect(
             lambda: webbrowser.open("https://github.com/GrihmLord/DupeZ"),
         )
 
         done_btn = QPushButton("Close")
+        done_btn.setDefault(True)
         done_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         done_btn.setProperty("role", "primary")
         done_btn.clicked.connect(dlg.close)
@@ -2045,60 +2070,54 @@ class DupeZDashboard(QMainWindow):
         btn_row.addWidget(done_btn)
         layout.addLayout(btn_row)
 
-        dlg.exec()
+        try:
+            dlg.exec()
+        finally:
+            dlg.deleteLater()
 
     # ── About dialog helpers ────────────────────────────────────────
 
     @staticmethod
     def _about_build_header(layout: QVBoxLayout, dialog: QDialog) -> None:
-        """Close button, title, version, tagline, and separator."""
-        # ── Close (×) button, top-right ──
-        close_row = QHBoxLayout()
-        close_row.addStretch()
-        close_btn = QPushButton("\u2715")
+        """Keep the app identity and close action visible above the details."""
+        header = QHBoxLayout()
+        header.setSpacing(10)
+        icon = dialog.windowIcon()
+        if not icon.isNull():
+            mark = QLabel()
+            mark.setPixmap(icon.pixmap(QSize(36, 36), dialog.devicePixelRatioF()))
+            header.addWidget(mark)
+        title = QLabel("DupeZ")
+        title.setObjectName("shell_section")
+        header.addWidget(title)
+        version = QLabel(f"v{CURRENT_VERSION}")
+        version.setObjectName("shell_version")
+        header.addWidget(version)
+        header.addStretch()
+        close_btn = QPushButton("×")
         close_btn.setAccessibleName("Close About DupeZ")
         close_btn.setToolTip("Close")
+        close_btn.setAutoDefault(False)
         close_btn.setFixedSize(28, 28)
         close_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         close_btn.setProperty("uiRole", "windowClose")
         close_btn.clicked.connect(dialog.reject)
-        close_row.addWidget(close_btn)
-        layout.addLayout(close_row)
-
-        # ── Title ──
-        title = QLabel("DupeZ")
-        title.setObjectName("shell_section")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-
-        # ── Version pill ──
-        version = QLabel(f"v{CURRENT_VERSION}")
-        version.setObjectName("shell_version")
-        version.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(version)
-
-        layout.addSpacing(6)
-
-        sep = QFrame()
-        sep.setFrameShape(QFrame.Shape.HLine)
-        layout.addWidget(sep)
-        layout.addSpacing(8)
-
-        # ── Tagline ──
-        desc = QLabel(
-            "Owned-lab network-condition testing and diagnostics.\n"
-            "Reproduce connection faults with bounded, auditable recovery."
-        )
-        desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        desc.setWordWrap(True)
-        desc.setObjectName("shell_caption")
-        layout.addWidget(desc)
-        layout.addSpacing(10)
+        header.addWidget(close_btn)
+        layout.addLayout(header)
 
     @staticmethod
     def _about_build_info_block(layout: QVBoxLayout) -> None:
         """Display the architecture, platform, and Python versions."""
         from app.firewall_helper.feature_flag import get_arch
+
+        desc = QLabel(
+            "Owned-lab network-condition testing and diagnostics.\n"
+            "Reproduce connection faults with bounded, auditable recovery."
+        )
+        desc.setWordWrap(True)
+        desc.setObjectName("shell_caption")
+        layout.addWidget(desc)
+        layout.addSpacing(10)
 
         arch = get_arch()
         arch_label = (
@@ -2121,8 +2140,7 @@ class DupeZDashboard(QMainWindow):
             val = QLabel(value_text)
             val.setWordWrap(True)
             row.addWidget(lbl)
-            row.addWidget(val)
-            row.addStretch()
+            row.addWidget(val, 1)
             layout.addLayout(row)
 
     @staticmethod
@@ -2137,25 +2155,25 @@ class DupeZDashboard(QMainWindow):
         credits_title.setObjectName("shell_eyebrow")
         layout.addWidget(credits_title)
 
-        credits_text = QLabel(
+        credits_text = QLabel()
+        layout.addWidget(credits_text)
+        credits_text.ensurePolished()
+        color = credits_text.palette().windowText().color().name()
+        credits_text.setText(
+            f"<style>a {{ color: {color}; text-decoration: underline; }}</style>"
             "Created by "
-            '<a href="https://github.com/GrihmLord" '
-            'style="color:#cbd3a0;">'
-            "GrihmLord</a>"
+            '<a href="https://github.com/GrihmLord">GrihmLord</a>'
             "<br>"
             "Built on the work of:<br>"
-            '<a href="https://github.com/jagt/clumsy" '
-            'style="color:#cbd3a0;">Clumsy</a>'
+            '<a href="https://github.com/jagt/clumsy">Clumsy</a>'
             " \u2014 jagt (Chen Tao)"
             " &nbsp;\u00b7&nbsp; "
-            '<a href="https://github.com/kalirenegade-dev/clumsy" '
-            'style="color:#cbd3a0;">Keybind Edition</a>'
+            '<a href="https://github.com/kalirenegade-dev/clumsy">Keybind Edition</a>'
             " \u2014 Kalirenegade"
         )
         credits_text.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         credits_text.setOpenExternalLinks(True)
         credits_text.setWordWrap(True)
-        layout.addWidget(credits_text)
 
     @staticmethod
     def _about_build_support(layout: QVBoxLayout) -> None:

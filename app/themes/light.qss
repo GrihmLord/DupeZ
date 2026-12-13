@@ -39,14 +39,17 @@ QWidget#sidebar_rail {
     background-color: #f1f5f9;
     border-right: 1px solid #e2e8f0;
 }
-QPushButton#nav_btn {
-    background: transparent; border: none; border-radius: 10px;
-    padding: 0px; margin: 0px;
-    min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px;
-    font-size: 16px;
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {
+    padding: 0px; font-size: 14px; border-radius: 4px;
 }
-QPushButton#nav_btn:hover { background-color: rgba(2, 132, 199, 0.08); }
-QPushButton#nav_btn:checked { background-color: rgba(2, 132, 199, 0.12); border-left: 3px solid #0284c7; border-radius: 6px; }
+QPushButton[uiRole="windowClose"]:hover { background: #991b1b; color: #ffffff; }
+QPushButton[uiRole="nav"] {
+    background: transparent; color: #334155; border: 1px solid transparent;
+    border-radius: 4px; padding: 7px 10px; text-align: left; font-size: 13px;
+}
+QPushButton[uiRole="nav"]:hover { background: #e2e8f0; }
+QPushButton[uiRole="nav"]:checked { background: #dbeafe; color: #075985; border-color: #7dd3fc; }
+QPushButton[uiRole]:focus { border-color: #075985; }
 QPushButton.nav-button { background: transparent; border: none; border-radius: 10px; padding: 0px; margin: 0px; min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; }
 QPushButton.nav-button:hover { background-color: rgba(2, 132, 199, 0.08); }
 QPushButton.nav-button:checked { background-color: rgba(2, 132, 199, 0.12); border-left: 3px solid #0284c7; border-radius: 6px; }
@@ -128,8 +131,7 @@ QSpinBox::up-button, QSpinBox::down-button { background-color: #f1f5f9; border: 
 QSpinBox::up-button:hover, QSpinBox::down-button:hover { background-color: #e2e8f0; }
 QSpinBox::up-button { border-top-right-radius: 8px; }
 QSpinBox::down-button { border-bottom-right-radius: 8px; }
-QComboBox::drop-down { border: none; width: 28px; }
-QComboBox::down-arrow { image: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid #64748b; }
+QComboBox { padding-right: 26px; }
 QComboBox QAbstractItemView { background-color: #ffffff; color: #334155; border: 1px solid #e2e8f0; border-radius: 8px; selection-background-color: rgba(2,132,199,0.1); selection-color: #0284c7; outline: 0; padding: 4px; }
 
 /* ═══ CHECKBOXES ═══ */

@@ -71,19 +71,17 @@ QPushButton:disabled {
     border-color: #404040;
 }
 
-/* Sidebar nav buttons — fixed size, transparent */
-QPushButton#nav_btn {
-    background: transparent; border: none; border-radius: 10px;
-    padding: 0px; margin: 0px;
-    min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px;
-    font-size: 16px;
+/* Window controls and labelled sidebar */
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {
+    padding: 0px; font-size: 14px;
 }
-QPushButton#nav_btn:hover { background: rgba(255, 255, 255, 0.08); }
-QPushButton#nav_btn:checked {
-    background: rgba(255, 255, 255, 0.12);
-    border-left: 3px solid #00ff00;
-    border-radius: 6px;
+QPushButton[uiRole="nav"] {
+    background: transparent; color: #ffffff; border: 1px solid transparent;
+    padding: 7px 10px; text-align: left; font-size: 13px;
 }
+QPushButton[uiRole="nav"]:hover { background: #252525; }
+QPushButton[uiRole="nav"]:checked { background: #303030; border-color: #00ff00; }
+QPushButton[uiRole]:focus { border-color: #ffffff; }
 
 /* Special Button Styles */
 QPushButton#refresh_btn {
@@ -228,19 +226,7 @@ QComboBox {
     color: #ffffff;
     border: 2px solid #404040;
     border-radius: 4px;
-    padding: 6px 8px;
-}
-
-QComboBox::drop-down {
-    border: none;
-    width: 20px;
-}
-
-QComboBox::down-arrow {
-    image: none;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid #ffffff;
+    padding: 6px 26px 6px 8px;
 }
 
 QComboBox QAbstractItemView {

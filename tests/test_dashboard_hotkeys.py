@@ -103,12 +103,20 @@ def test_tray_registration_starts_only_its_owner_and_reports_failure(monkeypatch
 
 @pytest.mark.parametrize("accepted", [False, True])
 def test_settings_rebind_only_after_successful_save(window, monkeypatch, accepted):
-    window.controller = SimpleNamespace(state=SimpleNamespace(load_settings=Mock(), settings=object()))
-    dialog = SimpleNamespace(exec=lambda: QDialog.DialogCode.Accepted if accepted else QDialog.DialogCode.Rejected)
+    state = SimpleNamespace(load_settings=Mock(), settings=SimpleNamespace(compact_view=True))
+    window.controller = SimpleNamespace(state=state)
+    window._apply_compact_rows = Mock()
+    dialog = Mock(spec=QDialog)
+    dialog.exec.return_value = QDialog.DialogCode.Accepted if accepted else QDialog.DialogCode.Rejected
     monkeypatch.setattr(module, "SettingsDialog", lambda *_args, **_kwargs: dialog)
     apply = Mock()
     window._apply_disruption_hotkeys = apply
     window._open_settings()
+    dialog.deleteLater.assert_called_once_with()
+    if accepted:
+        window._apply_compact_rows.assert_called_once_with(True)
+    else:
+        window._apply_compact_rows.assert_not_called()
     assert apply.call_count == int(accepted)
 
 

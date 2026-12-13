@@ -103,35 +103,35 @@ class _CollapsibleSection(QWidget):
     def __init__(self, title: str, body_widget: QWidget, parent=None,
                  start_open: bool = False) -> None:
         super().__init__(parent)
-        self._expanded = start_open
+        self._title = title
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
         # Header
-        self._header = QPushButton(f"  {'▾' if start_open else '▸'}   {title}")
+        self._header = QPushButton()
         self._header.setStyleSheet(_SECTION_HEADER_QSS)
         self._header.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self._header.setMinimumHeight(44)
         self._header.setAccessibleName(f"{title} help section")
-        self._header.setAccessibleDescription(
-            "Expand or collapse this help section"
-        )
-        self._header.clicked.connect(self._toggle)
-        self._title = title
+        self._header.setCheckable(True)
+        self._header.setChecked(start_open)
+        self._header.toggled.connect(self._set_expanded)
         layout.addWidget(self._header)
 
         # Body
         self._body = body_widget
-        self._body.setVisible(start_open)
         layout.addWidget(self._body)
+        self._set_expanded(start_open)
 
-    def _toggle(self) -> None:
-        self._expanded = not self._expanded
-        arrow = "▾" if self._expanded else "▸"
+    def _set_expanded(self, expanded: bool) -> None:
+        arrow = "▾" if expanded else "▸"
         self._header.setText(f"  {arrow}   {self._title}")
-        self._body.setVisible(self._expanded)
+        self._header.setAccessibleDescription(
+            "Expanded. Press Space to collapse." if expanded else "Collapsed. Press Space to expand."
+        )
+        self._body.setVisible(expanded)
 
 
 # ── Help Content Builder ──────────────────────────────────────────

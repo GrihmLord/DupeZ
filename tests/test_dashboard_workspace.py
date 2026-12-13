@@ -5,9 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox, QTableWidget, QTableWidgetItem, QWidget
+from PyQt6.QtWidgets import (
+    QApplication, QDialog, QLabel, QMessageBox, QPushButton, QScrollArea,
+    QStyle, QStyleOptionButton, QTableWidget, QTableWidgetItem, QWidget,
+)
 
 from app.__version__ import __version__
 from app.core.safety_policy import SafetyPolicy
@@ -37,10 +40,9 @@ class _AccountsView(QWidget):
 
 
 @pytest.fixture
-def workspace(monkeypatch, request, tmp_path):
-    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+def workspace(monkeypatch, request, tmp_path, layout_qapp):
     monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path))
-    app = QApplication.instance() or QApplication([])
+    app = layout_qapp
     old_style = app.styleSheet()
     theme = theme_manager.ThemeManager()
     monkeypatch.setattr(theme_manager, "get_theme_manager", lambda: theme)
@@ -134,6 +136,70 @@ def test_title_and_about_show_the_running_build_version(workspace, monkeypatch):
     assert "Python 3.12–3.13 supported" in about
 
 
+def _check_button_text_fits(button):
+    option = QStyleOptionButton()
+    button.initStyleOption(option)
+    area = button.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, button)
+    assert area.width() >= button.fontMetrics().horizontalAdvance(button.text()), button.accessibleName()
+    assert area.height() >= button.fontMetrics().height(), button.accessibleName()
+
+
+def test_window_controls_and_navigation_fit_each_theme(workspace):
+    manager = theme_manager.get_theme_manager()
+    for name in ("light", "hacker", "dark", "rainbow"):
+        assert manager.apply_theme(name)
+        if name == "rainbow":
+            manager.update_rainbow_colors()
+        QApplication.processEvents()
+        for button in (workspace.btn_minimize, workspace.btn_maximize, workspace.btn_close, *workspace.nav_buttons):
+            _check_button_text_fits(button)
+
+
+def test_about_details_wrap_and_closed_dialogs_are_released(workspace, monkeypatch):
+    manager = theme_manager.get_theme_manager()
+
+    def show_about(dialog):
+        dialog.resize(390, 350)
+        dialog.show()
+        QApplication.processEvents()
+        close = next(button for button in dialog.findChildren(QPushButton)
+                     if button.accessibleName() == "Close About DupeZ")
+        _check_button_text_fits(close)
+        scroll = dialog.findChild(QScrollArea)
+        assert scroll and scroll.horizontalScrollBar().maximum() == 0
+        assert scroll.verticalScrollBar().maximum() > 0
+        assert dialog.height() <= 350
+        for label in scroll.findChildren(QLabel):
+            if label.wordWrap():
+                assert label.height() >= label.heightForWidth(label.width()), label.text()
+        close.click()
+        return dialog.result()
+
+    monkeypatch.setattr(QDialog, "exec", show_about)
+    for name in ("light", "hacker", "dark", "rainbow"):
+        assert manager.apply_theme(name)
+        QApplication.processEvents()
+        workspace._show_about()
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        assert not any(d.windowTitle() == "About DupeZ" for d in workspace.findChildren(QDialog))
+
+
+@pytest.mark.parametrize("start_open", [False, True])
+def test_help_section_exposes_keyboard_toggle_state(workspace, start_open):
+    from app.gui.panels.help_panel import _CollapsibleSection
+
+    body = QLabel("Sample information")
+    section = _CollapsibleSection("Example", body, workspace, start_open=start_open)
+    section.show()
+    header = section.findChild(QPushButton)
+    assert header.isCheckable()
+    for expanded in (start_open, not start_open):
+        assert header.isChecked() is expanded
+        assert body.isVisible() is expanded
+        assert ("Expanded" if expanded else "Collapsed") in header.accessibleDescription()
+        QTest.keyClick(header, Qt.Key.Key_Space)
+
+
 @pytest.mark.parametrize("workspace", [AppSettings(theme="rainbow", rainbow_speed=4.5)], indirect=True)
 def test_dashboard_starts_with_saved_appearance(workspace):
     theme = theme_manager.get_theme_manager()
@@ -142,16 +208,24 @@ def test_dashboard_starts_with_saved_appearance(workspace):
     assert theme.is_rainbow_active()
 
 
-@pytest.mark.parametrize("workspace", [AppSettings(compact_view=True)], indirect=True)
+@pytest.mark.parametrize(
+    "workspace",
+    [AppSettings(compact_view=True, theme=name) for name in ("dark", "light", "hacker", "rainbow")],
+    ids=["dark", "light", "hacker", "rainbow"],
+    indirect=True,
+)
 def test_saved_compact_view_applies_to_existing_and_new_rows(workspace):
     table = workspace.accounts_view.table
     regular_table = QTableWidget()
+    regular_table.ensurePolished()
     regular_height = regular_table.verticalHeader().defaultSectionSize()
 
     assert table.sizeHintForRow(0) <= table.rowHeight(0) < regular_height
     assert not table.wordWrap()
     table.insertRow(2)
+    table.setItem(2, 0, QTableWidgetItem("Another sample"))
     assert table.rowHeight(2) == table.rowHeight(0)
+    assert table.sizeHintForRow(2) <= table.rowHeight(2)
 
 
 def test_compact_view_changes_only_when_settings_are_saved(workspace, monkeypatch):
