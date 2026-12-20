@@ -8,12 +8,14 @@ from threading import Event, Thread
 from typing import Any, Callable, Iterable
 
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QKeyEvent, QKeySequence, QShortcut, QTextCursor
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
@@ -38,6 +40,8 @@ DiagnosticsDialog { font-size: 13px; }
 QLabel#dialog_title { font-size: 24px; font-weight: 600; }
 QLabel#dialog_subtitle { font-size: 13px; }
 QLabel#report_heading { font-weight: 600; padding-top: 4px; }
+QLineEdit#report_find { padding: 6px 9px; min-height: 20px; border-radius: 3px; }
+QPushButton[role="find"] { padding: 5px 9px; min-height: 20px; }
 QPlainTextEdit { padding: 14px; border-radius: 3px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; }
 QPushButton { padding: 9px 16px; min-height: 20px; border-radius: 3px; font-size: 13px; }
 """
@@ -139,9 +143,7 @@ class DiagnosticsDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 22)
         layout.setSpacing(16)
-        title = QLabel("Diagnostics")
-        title.setObjectName("dialog_title")
-        layout.addWidget(title)
+        self._add_heading_and_search(layout)
         intro = QLabel(
             "Copy or save a redacted JSON report. Account data and file lists are excluded."
         )
@@ -176,7 +178,6 @@ class DiagnosticsDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.setSpacing(10)
         self.run_again_button = QPushButton("&Run Again")
-        self.run_again_button.setAutoDefault(False)
         self.run_again_button.setAccessibleName("Run local checks again")
         self.run_again_button.setToolTip("Replace these results with a fresh set of checks")
         self.run_again_button.clicked.connect(self._run_again)
@@ -204,10 +205,120 @@ class DiagnosticsDialog(QDialog):
         self.close_button.clicked.connect(self.accept)
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
+        # Qt can otherwise turn Enter in the read-only report into a clipboard write.
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)
+        self.report_view.setFocus()
         QWidget.setTabOrder(self.report_view, self.run_again_button)
         QWidget.setTabOrder(self.run_again_button, self.copy_button)
         QWidget.setTabOrder(self.copy_button, self.save_button)
         QWidget.setTabOrder(self.save_button, self.close_button)
+
+    def _add_heading_and_search(self, layout: QVBoxLayout) -> None:
+        header = QHBoxLayout()
+        header.setSpacing(8)
+        title = QLabel("Diagnostics")
+        title.setObjectName("dialog_title")
+        header.addWidget(title)
+        header.addStretch()
+        # Keep the typing position still when the match controls appear.
+        search = QWidget()
+        search.setMaximumWidth(440)
+        header.addWidget(search, 1)
+        controls = QHBoxLayout(search)
+        controls.setContentsMargins(0, 0, 0, 0)
+        controls.setSpacing(8)
+        self.find_input = QLineEdit()
+        self.find_input.setObjectName("report_find")
+        self.find_input.setAccessibleName("Find in redacted report")
+        self.find_input.setPlaceholderText("Find in report (Ctrl+F)")
+        self.find_input.setToolTip("Enter or F3 for next match, Shift+F3 for previous, Esc to clear")
+        self.find_input.setClearButtonEnabled(True)
+        self.find_input.setMinimumWidth(130)
+        controls.addWidget(self.find_input, 1)
+        self.find_count = QLabel()
+        self.find_count.setAccessibleName("Report search matches")
+        self.find_count.hide()
+        controls.addWidget(self.find_count)
+        self.find_previous = QPushButton("Previous")
+        self.find_next = QPushButton("Next")
+        for button, hint in (
+            (self.find_previous, "Previous match (Shift+F3)"),
+            (self.find_next, "Next match (F3)"),
+        ):
+            button.setAccessibleName(hint)
+            button.setToolTip(hint)
+            button.setProperty("role", "find")
+            button.hide()
+            controls.addWidget(button)
+        layout.addLayout(header)
+        self._matches: list[tuple[int, int]] = []
+        self._match_index = 0
+        self.find_input.textChanged.connect(lambda: self._refresh_matches(reset=True))
+        self.find_previous.clicked.connect(lambda: self._move_match(-1))
+        self.find_next.clicked.connect(lambda: self._move_match(1))
+        QShortcut(QKeySequence.StandardKey.Find, self, self._focus_find)
+        QShortcut(QKeySequence("F3"), self, lambda: self._move_match(1))
+        QShortcut(QKeySequence("Shift+F3"), self, lambda: self._move_match(-1))
+
+    def _focus_find(self) -> None:
+        self.find_input.setFocus()
+        self.find_input.selectAll()
+
+    def _refresh_matches(self, *, reset: bool) -> None:
+        """Search only the displayed text. Keep the reader's place as checks arrive."""
+        query = self.find_input.text()
+        if reset:
+            self._matches.clear()
+            self._match_index = 0
+        start = self._matches[-1][1] if self._matches else 0
+        if query:
+            document = self.report_view.document()
+            cursor = document.find(query, start)
+            while not cursor.isNull():
+                self._matches.append((cursor.selectionStart(), cursor.selectionEnd()))
+                cursor = document.find(query, cursor.selectionEnd())
+        self.find_count.setVisible(bool(query))
+        for button in (self.find_previous, self.find_next):
+            button.setVisible(bool(query))
+            button.setEnabled(len(self._matches) > 1)
+        if self._matches:
+            self._move_match(0, select=not start)
+        else:
+            self.find_count.setText("No matches" if query else "")
+            if reset:
+                cursor = self.report_view.textCursor()
+                cursor.clearSelection()
+                self.report_view.setTextCursor(cursor)
+
+    def _move_match(self, step: int, *, select: bool = True) -> None:
+        if not self._matches:
+            self._focus_find()
+            return
+        self._match_index = (self._match_index + step) % len(self._matches)
+        self.find_count.setText(f"{self._match_index + 1} of {len(self._matches)}")
+        if select:
+            start, end = self._matches[self._match_index]
+            cursor = self.report_view.textCursor()
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            self.report_view.setTextCursor(cursor)
+            self.report_view.ensureCursorVisible()
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() == Qt.Key.Key_Escape and (self.find_input.hasFocus() or self.find_input.text()):
+            self.find_input.setText("")
+            self.report_view.setFocus()
+            return
+        if event.key() in (Qt.Key.Key_Enter, Qt.Key.Key_Return):
+            focused = self.focusWidget()
+            if isinstance(focused, QPushButton):
+                if not event.isAutoRepeat():
+                    focused.click()
+            elif self.find_input.text():
+                self._move_match(-1 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1)
+            return
+        super().keyPressEvent(event)
 
     def _show_results(self, shown: int, *, incomplete: bool = False) -> None:
         """Append one batch without interrupting selection or scrolling."""
@@ -222,6 +333,8 @@ class DiagnosticsDialog(QDialog):
             position = scrollbar.value()
             self.report_view.appendPlainText("\n" + text)
             scrollbar.setValue(position)
+        if self.find_input.text():
+            self._refresh_matches(reset=not shown)
 
     def _run_again(self) -> None:
         if self._runner is not None:
@@ -235,6 +348,7 @@ class DiagnosticsDialog(QDialog):
         self._checks_pending = True
         self._runner = runner
         self._results = []
+        self.find_input.setText("")
         self.run_again_button.show()
         self.run_again_button.setEnabled(False)
         self.report_heading.setText("Local check results")
@@ -253,6 +367,8 @@ class DiagnosticsDialog(QDialog):
         self._check_cancelled.clear()
         self._check_messages = Queue()
         self.report_view.setPlainText("Running local checks…")
+        if self.find_input.text():
+            self._refresh_matches(reset=True)
         self._check_thread = Thread(
             target=_run_checks,
             args=(runner, self._check_messages, self._check_cancelled),
@@ -309,6 +425,7 @@ class DiagnosticsDialog(QDialog):
         self.save_button.setEnabled(ready)
 
     def _cancel_checks(self) -> None:
+        self.find_input.setText("")
         self._closed = True
         self._check_cancelled.set()
         self._runner = None

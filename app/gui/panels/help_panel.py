@@ -103,7 +103,8 @@ class _CollapsibleSection(QWidget):
     def __init__(self, title: str, body_widget: QWidget, parent=None,
                  start_open: bool = False) -> None:
         super().__init__(parent)
-        self._title = title
+        # QPushButton interprets a single ampersand as a keyboard mnemonic.
+        self._button_title = title.replace("&", "&&")
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -127,7 +128,7 @@ class _CollapsibleSection(QWidget):
 
     def _set_expanded(self, expanded: bool) -> None:
         arrow = "▾" if expanded else "▸"
-        self._header.setText(f"  {arrow}   {self._title}")
+        self._header.setText(f"  {arrow}   {self._button_title}")
         self._header.setAccessibleDescription(
             "Expanded. Press Space to collapse." if expanded else "Collapsed. Press Space to expand."
         )

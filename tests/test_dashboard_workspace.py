@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt, pyqtSignal
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
     QApplication, QDialog, QLabel, QMessageBox, QPushButton, QScrollArea,
@@ -294,6 +294,90 @@ def test_native_window_state_changes_update_the_maximize_button(workspace):
     workspace.showNormal()
     QApplication.processEvents()
     assert workspace.btn_maximize.accessibleName() == "Maximize window"
+
+
+@pytest.mark.parametrize("area,minimum,initial", [
+    (QRect(-800, 40, 800, 560), QSize(800, 560), QRect(-800, 40, 800, 560)),
+    (QRect(40, 10, 1000, 680), QSize(900, 600), QRect(90, 50, 900, 600)),
+    (QRect(0, 0, 1600, 1000), QSize(900, 600), QRect(120, 75, 1360, 850)),
+])
+def test_initial_window_fits_and_centers_in_work_area(workspace, monkeypatch, area, minimum, initial):
+    monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    workspace._fit_window_to_screen(initial=True)
+    assert workspace.minimumSize() == minimum
+    assert workspace.geometry() == initial
+    assert area.contains(workspace.btn_close.mapToGlobal(workspace.btn_close.rect().center()))
+
+
+def test_recovered_placement_respects_smaller_work_area_and_maximized_state(workspace, monkeypatch):
+    area = QRect(40, 24, 850, 580)
+    monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    workspace.setGeometry(250, 100, 1200, 780)
+    workspace._fit_window_to_screen()
+    assert workspace.geometry() == area
+    workspace.showMaximized()
+    workspace._fit_window_to_screen()
+    assert workspace.isMaximized()
+
+
+def test_recovered_placement_only_moves_when_offscreen(workspace, monkeypatch):
+    area = QRect(-1400, 24, 1400, 860)
+    monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    saved = QRect(-1220, 60, 1100, 720)
+    workspace.setGeometry(saved)
+    workspace._fit_window_to_screen()
+    assert workspace.geometry() == saved
+    workspace.move(-1020, -20)
+    workspace._fit_window_to_screen()
+    assert workspace.geometry() == QRect(-1100, 24, 1100, 720)
+
+
+def test_only_left_title_double_click_toggles_maximize(workspace):
+    title = workspace.title_bar.geometry().center()
+    for button in (Qt.MouseButton.RightButton, Qt.MouseButton.MiddleButton):
+        QTest.mouseDClick(workspace, button, pos=title)
+        assert not workspace.isMaximized()
+    QTest.mouseDClick(workspace, Qt.MouseButton.LeftButton, pos=title)
+    assert workspace.isMaximized()
+    QTest.mouseDClick(workspace, Qt.MouseButton.LeftButton, pos=title)
+    assert not workspace.isMaximized()
+
+
+def test_maximized_edges_ignore_resize_and_small_title_movements(workspace):
+    workspace.showMaximized()
+    QApplication.processEvents()
+    for start, offset in ((QPoint(3, 100), QPoint(16, 0)), (QPoint(450, 20), QPoint(1, 0))):
+        QTest.mousePress(workspace, Qt.MouseButton.LeftButton, pos=start)
+        QTest.mouseMove(workspace, start + offset)
+        QTest.mouseRelease(workspace, Qt.MouseButton.LeftButton, pos=start + offset)
+        assert workspace.isMaximized()
+
+
+def test_maximized_title_drag_preserves_relative_grab_point(workspace):
+    workspace.showMaximized()
+    QApplication.processEvents()
+    start = QPoint(workspace.width() // 4, 21)
+    fraction = start.x() / workspace.width()
+    end = start + QPoint(0, QApplication.startDragDistance() + 15)
+    target = workspace.mapToGlobal(end)
+    QTest.mousePress(workspace, Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(workspace, end)
+    grab = workspace.mapFromGlobal(target)
+    QTest.mouseRelease(workspace, Qt.MouseButton.LeftButton, pos=grab)
+    assert not workspace.isMaximized()
+    assert abs(grab.x() - workspace.width() * fraction) <= 1
+    assert grab.y() == start.y()
+
+
+def test_resize_can_start_at_global_origin(workspace):
+    workspace.setGeometry(-2, -60, 1050, 640)
+    start = QPoint(2, 60)
+    assert workspace.mapToGlobal(start) == QPoint(0, 0)
+    before = workspace.geometry()
+    QTest.mousePress(workspace, Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(workspace, start + QPoint(32, 0))
+    QTest.mouseRelease(workspace, Qt.MouseButton.LeftButton, pos=start)
+    assert workspace.geometry() == before.adjusted(32, 0, 0, 0)
 
 
 def test_window_geometry_is_saved_only_after_close_is_accepted(workspace, monkeypatch):

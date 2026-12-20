@@ -176,6 +176,7 @@ class DupeZDashboard(QMainWindow):
         self._setup_menu()
         self._setup_status_bar()
         restore_window_geometry(self)
+        self._fit_window_to_screen()
         self._setup_tray()
         self._setup_tray_hotkey()
         self._setup_disruption_hotkeys()
@@ -194,6 +195,31 @@ class DupeZDashboard(QMainWindow):
 
     # ── UI Construction ─────────────────────────────────────────────
 
+    def _fit_window_to_screen(self, *, initial: bool = False) -> None:
+        """Keep the frameless title bar reachable on small or scaled displays."""
+        area = self.screen().availableGeometry()
+        if area.isEmpty():
+            return
+        minimum = QSize(900, 600).boundedTo(area.size())
+        self.setMinimumSize(minimum)
+        if self.isMaximized() or self.isFullScreen():
+            return  # Setting geometry here would undo the saved window state.
+
+        rect = self.geometry()
+        if initial:
+            desired = QSize(int(area.width() * 0.85), int(area.height() * 0.85))
+            rect.setSize(desired.expandedTo(minimum))
+            rect.moveTo(
+                area.x() + (area.width() - rect.width()) // 2,
+                area.y() + (area.height() - rect.height()) // 2,
+            )
+        else:
+            rect.setSize(rect.size().boundedTo(area.size()))
+            rect.moveLeft(max(area.left(), min(rect.left(), area.right() - rect.width() + 1)))
+            rect.moveTop(max(area.top(), min(rect.top(), area.bottom() - rect.height() + 1)))
+        if rect != self.geometry():
+            self.setGeometry(rect)
+
     def _setup_ui(self) -> None:
         """Build the complete UI hierarchy."""
         admin_text = "ADMIN " if _get_is_admin() else ""
@@ -205,14 +231,7 @@ class DupeZDashboard(QMainWindow):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
 
-        screen = self.screen().availableGeometry()
-        w, h = int(screen.width() * 0.85), int(screen.height() * 0.85)
-        self.setGeometry(
-            screen.x() + (screen.width() - w) // 2,
-            screen.y() + (screen.height() - h) // 2,
-            w, h,
-        )
-        self.setMinimumSize(900, 600)
+        self._fit_window_to_screen(initial=True)
         settings = getattr(getattr(self.controller, "state", None), "settings", None)
         self._apply_theme(
             getattr(settings, "theme", "dark"),
@@ -2218,9 +2237,10 @@ class DupeZDashboard(QMainWindow):
         self.btn_maximize.setAccessibleName(label)
         self.btn_maximize.setToolTip(label)
 
-    @staticmethod
-    def _detect_resize_edge(pos: QPoint, rect_width: int, rect_height: int) -> Optional[str]:
+    def _detect_resize_edge(self, pos: QPoint, rect_width: int, rect_height: int) -> Optional[str]:
         """Return the edge/corner string for the given position, or ``None``."""
+        if self.isMaximized() or self.isFullScreen():
+            return None
         m = _RESIZE_MARGIN
         edges: List[str] = []
         if pos.x() <= m:
@@ -2252,9 +2272,9 @@ class DupeZDashboard(QMainWindow):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event: Any) -> None:  # noqa: N802
-        if self._resizing and self._drag_pos:
+        if self._resizing and self._drag_pos is not None:
             self._handle_resize(event)
-        elif self._drag_pos and not self._resizing:
+        elif self._drag_pos is not None:
             self._handle_drag(event)
         else:
             point = event.position().toPoint()
@@ -2273,8 +2293,13 @@ class DupeZDashboard(QMainWindow):
         super().mouseReleaseEvent(event)
 
     def mouseDoubleClickEvent(self, event: Any) -> None:  # noqa: N802
-        if self.title_bar.geometry().contains(event.position().toPoint()):
+        if (
+            event.button() == Qt.MouseButton.LeftButton
+            and self.title_bar.geometry().contains(event.position().toPoint())
+        ):
             self._toggle_maximize()
+            event.accept()
+            return
         super().mouseDoubleClickEvent(event)
 
     def _handle_resize(self, event: Any) -> None:
@@ -2300,12 +2325,17 @@ class DupeZDashboard(QMainWindow):
         self.setGeometry(new_geo)
 
     def _handle_drag(self, event: Any) -> None:
-        """Drag the window (un-maximise on first move if maximised)."""
+        """Preserve the grab point when dragging away from a maximized window."""
+        cursor = event.globalPosition().toPoint()
         if self.isMaximized():
+            origin = self.frameGeometry().topLeft() + self._drag_pos
+            if (cursor - origin).manhattanLength() < QApplication.startDragDistance():
+                return
+            fraction = self._drag_pos.x() / max(1, self.width())
             self.showNormal()
             self._sync_maximize_button()
-            self._drag_pos = QPoint(self.width() // 2, 18)
-        self.move(event.globalPosition().toPoint() - self._drag_pos)
+            self._drag_pos = QPoint(round(self.width() * fraction), self._drag_pos.y())
+        self.move(cursor - self._drag_pos)
 
     # ── Lifecycle ───────────────────────────────────────────────────
 

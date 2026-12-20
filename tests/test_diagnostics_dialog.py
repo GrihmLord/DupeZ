@@ -9,6 +9,8 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
+from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
 from app.core.diagnostics import CheckResult, CheckStatus
@@ -42,6 +44,134 @@ def results() -> list[CheckResult]:
             fix_hint="review https://example.test/private?token=value",
         )
     ]
+
+
+def test_enter_in_report_never_exports_but_focused_copy_still_works(qapp, results):
+    clipboard = _Clipboard("keep this value")
+    dialog = DiagnosticsDialog(
+        results, clipboard=clipboard, bundle_builder=lambda **_: {"status": "sample"},
+        save_path_provider=lambda *_: pytest.fail("Unexpected save"),
+    )
+    try:
+        dialog.show()
+        dialog.activateWindow()
+        qapp.processEvents()
+        dialog.report_view.setFocus()
+        for key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            QTest.keyClick(dialog.report_view, key)
+            assert clipboard.text() == "keep this value"
+            assert dialog.isVisible()
+        dialog.copy_button.setFocus()
+        QTest.keyClick(dialog.copy_button, Qt.Key.Key_Return)
+        assert json.loads(clipboard.text())["status"] == "sample"
+    finally:
+        dialog.close()
+
+
+def test_find_in_redacted_report_wraps_and_escape_returns_to_reading(qapp, results):
+    clipboard = _Clipboard("unchanged")
+    rows = results + [CheckResult("Network summary", CheckStatus.PASS, "All clear")]
+    dialog = DiagnosticsDialog(rows, clipboard=clipboard, bundle_builder=lambda **_: {})
+    try:
+        dialog.resize(620, 480)
+        dialog.show()
+        dialog.activateWindow()
+        qapp.processEvents()
+        view = dialog.report_view
+        view.setFocus()
+        QTest.keyClick(view, Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier)
+        field = dialog.find_input
+        assert field.hasFocus()
+        field.setText("192.168.1.55")
+        assert dialog.find_count.text() == "No matches"
+        assert not dialog.find_next.isEnabled()
+        field.setText("network")
+        first = view.textCursor().selectionStart()
+        assert view.textCursor().selectedText() == "Network"
+        assert dialog.find_count.text() == "1 of 2"
+        QTest.keyClick(field, Qt.Key.Key_Return)
+        assert dialog.find_count.text() == "2 of 2"
+        assert view.textCursor().selectionStart() > first
+        QTest.keyClick(field, Qt.Key.Key_F3)
+        assert view.textCursor().selectionStart() == first
+        QTest.keyClick(field, Qt.Key.Key_F3, Qt.KeyboardModifier.ShiftModifier)
+        assert dialog.find_count.text() == "2 of 2"
+        dialog.find_previous.click()
+        assert dialog.find_count.text() == "1 of 2"
+        field.setText("[WARN]")
+        assert view.textCursor().selectedText() == "[WARN]"
+        assert clipboard.text() == "unchanged"
+        QTest.keyClick(field, Qt.Key.Key_Escape)
+        assert field.text() == "" and dialog.isVisible() and view.hasFocus()
+        assert not view.textCursor().hasSelection()
+        QTest.keyClick(view, Qt.Key.Key_Escape)
+        assert not dialog.isVisible()
+    finally:
+        dialog.close()
+
+
+@pytest.mark.parametrize("width", [620, 860])
+def test_find_stays_in_place_as_match_controls_appear(qapp, results, width):
+    dialog = DiagnosticsDialog(results)
+    try:
+        dialog.resize(width, 480)
+        dialog.show()
+        qapp.processEvents()
+        field = dialog.find_input
+        origin = field.mapTo(dialog, QPoint())
+        for query in ("no result here", "network", "[", ""):
+            field.setText(query)
+            qapp.processEvents()
+            assert field.mapTo(dialog, QPoint()) == origin
+            assert dialog.width() == width
+            assert dialog.find_count.isVisible() == bool(query)
+            assert dialog.find_next.isVisible() == bool(query)
+    finally:
+        dialog.close()
+
+
+def test_find_keeps_selected_match_and_scroll_during_progress(qapp):
+    rows = [CheckResult(f"Item {index}", CheckStatus.PASS, "📄 Ready") for index in range(50)]
+    dialog = DiagnosticsDialog(rows)
+    try:
+        dialog.show()
+        dialog.find_input.setText("ready")
+        for _ in range(20):
+            dialog.find_next.click()
+        view = dialog.report_view
+        position = view.verticalScrollBar().value()
+        assert position > 0
+        assert view.textCursor().selectedText() == "Ready"
+        start = view.textCursor().selectionStart()
+        dialog._check_messages.put(("progress", rows[-1]))
+        dialog._poll_checks()
+        assert dialog.find_count.text() == "21 of 51"
+        assert view.verticalScrollBar().value() == position
+        assert view.textCursor().selectionStart() == start
+        assert view.textCursor().selectedText() == "Ready"
+    finally:
+        dialog.close()
+
+
+def test_find_handles_live_results_revisions_and_dialog_reuse(qapp):
+    rows = [CheckResult("Saved window", CheckStatus.PASS, "Preferences restored")]
+    dialog = DiagnosticsDialog([])
+    try:
+        dialog.show()
+        dialog.find_input.setText("window")
+        for i in range(2):
+            dialog._check_messages.put(("progress", rows[0]))
+            dialog._poll_checks()
+            assert dialog.find_count.text() == f"1 of {i + 1}"
+            assert dialog.report_view.textCursor().selectedText() == "window"
+        dialog._check_messages.put(("complete", [CheckResult("New result", CheckStatus.PASS, "OK")]))
+        dialog._poll_checks()
+        assert dialog.find_count.text() == "No matches"
+        dialog.close()
+        assert not dialog.find_input.text()
+        assert not dialog.find_input.isUndoAvailable()
+    finally:
+        dialog.close()
 
 
 def test_dialog_actions_are_accessible_and_report_is_redacted(
