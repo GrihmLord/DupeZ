@@ -133,6 +133,16 @@ def test_save_persists_rainbow_selection_and_speed(appearance, monkeypatch, tmp_
     assert reopened.speed_label.text() == "5.1"
 
 
+def _wheel_down(control):
+    center = control.rect().center()
+    event = QWheelEvent(
+        QPointF(center), QPointF(control.mapToGlobal(center)), QPoint(), QPoint(0, -120),
+        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False,
+    )
+    QApplication.sendEvent(control, event)
+    QApplication.processEvents()
+
+
 @pytest.mark.parametrize("name", ["theme_combo", "rainbow_speed_slider", "refresh_interval_spinbox"])
 def test_interface_wheel_scrolls_past_unfocused_controls(appearance, name):
     manager, open_dialog = appearance
@@ -151,16 +161,7 @@ def test_interface_wheel_scrolls_past_unfocused_controls(appearance, name):
     before = bar.value()
     assert before < bar.maximum() and not control.hasFocus()
 
-    def wheel_down():
-        center = control.rect().center()
-        event = QWheelEvent(
-            QPointF(center), QPointF(control.mapToGlobal(center)), QPoint(), QPoint(0, -120),
-            Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False,
-        )
-        QApplication.sendEvent(control, event)
-        QApplication.processEvents()
-
-    wheel_down()
+    _wheel_down(control)
     assert manager.get_current_theme() == "dark"
     assert dialog.rainbow_speed_slider.value() == 20
     assert dialog.refresh_interval_spinbox.value() == 120
@@ -172,7 +173,7 @@ def test_interface_wheel_scrolls_past_unfocused_controls(appearance, name):
     assert control.hasFocus()
     value = control.currentIndex if name == "theme_combo" else control.value
     old = value()
-    wheel_down()
+    _wheel_down(control)
     assert value() != old
 
 
@@ -238,6 +239,35 @@ def test_failed_save_can_still_revert_the_preview(appearance, monkeypatch):
     assert manager.get_current_theme() == "dark"
 
 
+@pytest.mark.parametrize("theme", ["dark", "light", "hacker", "rainbow"])
+def test_appearance_actions_reflow_without_horizontal_scrolling(layout_qapp, appearance, theme):
+    manager, open_dialog = appearance
+    manager.apply_theme(theme)
+    dialog = open_dialog(AppSettings(theme=theme))
+    dialog.tab_widget.setCurrentIndex(3)
+    dialog.show()
+    page = dialog.tab_widget.currentWidget()
+    buttons = list(dialog._theme_buttons.values())
+    for width, rows in ((400, 2), (360, 2), (860, 1), (400, 2)):
+        dialog.resize(width, 520)
+        for _ in range(3):
+            QApplication.processEvents()
+        assert dialog.width() == width
+        assert page.horizontalScrollBar().maximum() == 0
+        assert len({button.mapTo(page, QPoint()).y() for button in buttons}) == rows
+        assert [b.accessibleName() for b in buttons if b.isChecked()] == [theme.title()]
+        for button in [*buttons, dialog.start_rainbow_btn, dialog.stop_rainbow_btn]:
+            assert button.isVisible()
+            assert button.width() >= button.minimumSizeHint().width()
+            assert button.parentWidget().rect().contains(button.geometry())
+    dialog.light_theme_btn.click()
+    assert dialog.theme_combo.currentText() == "light"
+    dialog.start_rainbow_btn.click()
+    assert manager.is_rainbow_active()
+    dialog.stop_rainbow_btn.click()
+    assert manager.get_current_theme() == "light"
+
+
 def test_unavailable_theme_is_not_an_option(appearance):
     manager, open_dialog = appearance
     manager.theme_styles.pop("light")
@@ -301,16 +331,60 @@ def test_enter_activates_only_the_focused_settings_button(appearance, monkeypatc
     assert manager.get_current_theme() == "dark"
 
 
-def test_small_desktop_keeps_settings_actions_in_view(appearance, monkeypatch):
+@pytest.mark.parametrize("width,height", [(360, 460), (400, 520), (800, 560)])
+def test_small_desktop_keeps_settings_actions_in_view(appearance, monkeypatch, width, height):
     _, open_dialog = appearance
     dialog = open_dialog()
-    area = QRect(0, 0, 800, 560)
+    area = QRect(0, 0, width, height)
     monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
     dialog.tab_widget.setCurrentIndex(3)
     dialog.show()
     QApplication.processEvents()
     assert dialog.frameGeometry().width() <= area.width()
     assert dialog.frameGeometry().height() <= area.height()
-    for button in (dialog.save_btn, dialog.cancel_btn, dialog.reset_btn):
+    actions = (dialog.save_btn, dialog.cancel_btn, dialog.reset_btn)
+    for button in actions:
         assert dialog.rect().contains(button.geometry())
-        assert button.width() >= button.fontMetrics().horizontalAdvance(button.text())
+        assert button.width() >= button.sizeHint().width()
+        assert all(
+            not button.geometry().intersects(other.geometry()) for other in actions if other != button
+        )
+    title = dialog.findChild(QLabel, "dialog_title")
+    assert title.width() >= title.sizeHint().width()
+    subtitle = dialog.findChild(QLabel, "dialog_subtitle")
+    assert subtitle.height() >= subtitle.heightForWidth(subtitle.width())
+    assert dialog.tab_widget.currentWidget().viewport().height() > 100
+    if width >= 800:
+        assert len({button.y() for button in actions}) == 1
+
+
+def test_compact_settings_navigation_preserves_category_when_resized(appearance, monkeypatch):
+    _, open_dialog = appearance
+    dialog = open_dialog()
+    area = QRect(0, 0, 400, 520)
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    tabs = dialog.tab_widget
+    tabs.setCurrentIndex(3)
+    dialog.show()
+    QApplication.processEvents()
+    assert not tabs.tabBar().isVisible()
+    selector = dialog.category_combo
+    assert selector.isVisible() and selector.accessibleName()
+    assert selector.currentText() == "Interface"
+    assert [selector.itemText(i) for i in range(selector.count())] == [
+        tabs.tabText(i) for i in range(tabs.count())
+    ]
+    dialog.cancel_btn.setFocus()
+    _wheel_down(selector)
+    assert tabs.currentIndex() == 3
+    selector.setFocus()
+    QTest.keyClick(selector, Qt.Key.Key_Home)
+    assert tabs.currentIndex() == 0
+    dialog.resize(900, 560)
+    QApplication.processEvents()
+    assert not selector.isVisible() and tabs.tabBar().isVisible()
+    assert tabs.currentIndex() == 0
+    tabs.setCurrentIndex(3)
+    dialog.resize(360, 480)
+    QApplication.processEvents()
+    assert selector.isVisible() and selector.currentText() == "Interface"

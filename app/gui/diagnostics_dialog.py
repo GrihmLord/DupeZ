@@ -205,6 +205,8 @@ class DiagnosticsDialog(QDialog):
         self.close_button.clicked.connect(self.accept)
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
+        self._actions = buttons
+        self._compact = False
         # Qt can otherwise turn Enter in the read-only report into a clipboard write.
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
@@ -216,10 +218,36 @@ class DiagnosticsDialog(QDialog):
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
-        fit_dialog_to_screen(self, QSize(620, 480))
+        fit_dialog_to_screen(self, QSize(360, 400))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        compact = self.width() < 560
+        if compact == self._compact:
+            return
+        self._compact = compact
+        # Keep the same controls and tab order when moving between displays.
+        margins = (12, 10, 12, 10) if compact else (24, 22, 24, 22)
+        self.layout().setContentsMargins(*margins)
+        self.layout().setSpacing(6 if compact else 16)
+        self._header.setDirection(
+            QHBoxLayout.Direction.TopToBottom if compact else QHBoxLayout.Direction.LeftToRight
+        )
+        self._search_bar.setMaximumWidth(560 if compact else 440)
+        self.find_input.setMinimumWidth(72 if compact else 130)
+        self.find_previous.setText("▲" if compact else "Previous")
+        self.find_next.setText("▼" if compact else "Next")
+        self.report_view.setStyleSheet("padding: 6px;" if compact else "")
+        self._actions.setSpacing(6 if compact else 10)
+        self.run_again_button.setText("&Run" if compact else "&Run Again")
+        self.copy_button.setText("&Copy" if compact else "&Copy Bundle")
+        self.save_button.setText("&Save…" if compact else "&Save Bundle…")
+        for button in (self.run_again_button, self.copy_button, self.save_button, self.close_button):
+            button.setStyleSheet("padding: 9px 8px;" if compact else "")
 
     def _add_heading_and_search(self, layout: QVBoxLayout) -> None:
         header = QHBoxLayout()
+        self._header = header
         header.setSpacing(8)
         title = QLabel("Diagnostics")
         title.setObjectName("dialog_title")
@@ -227,6 +255,7 @@ class DiagnosticsDialog(QDialog):
         header.addStretch()
         # Keep the typing position still when the match controls appear.
         search = QWidget()
+        self._search_bar = search
         search.setMaximumWidth(440)
         header.addWidget(search, 1)
         controls = QHBoxLayout(search)
@@ -419,7 +448,7 @@ class DiagnosticsDialog(QDialog):
             log_error(f"Diagnostics worker failed ({value})")
             self._show_results(shown, incomplete=True)
             self._set_action_status(
-                "Checks failed to finish. Select Run Again to retry.",
+                "Checks failed to finish. Try running them again.",
                 success=False,
             )
 

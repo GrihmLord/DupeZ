@@ -12,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PyQt6.QtCore import QPoint, QRect, QSize, Qt
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QFileDialog
+from PyQt6.QtWidgets import QApplication, QFileDialog, QLabel
 
 from app.core.diagnostics import CheckResult, CheckStatus
 from app.core.support_bundle import SupportBundleResult
@@ -128,11 +128,56 @@ def test_dialog_fits_available_space_including_its_window_frame(qapp, results, m
         dialog.find_input.setText("network")
         qapp.processEvents()
         available = work_area.size() - QSize(16, 40)
-        assert dialog.minimumSize() == QSize(620, 480).boundedTo(available)
+        assert dialog.minimumSize() == QSize(360, 400).boundedTo(available)
         assert dialog.size() == QSize(860, 680).boundedTo(available)
         assert dialog.frameGeometry().size().boundedTo(work_area.size()) == dialog.frameGeometry().size()
         assert dialog.rect().contains(dialog.close_button.geometry())
         assert dialog.report_view.height() > 0
+    finally:
+        dialog.close()
+
+
+@pytest.mark.parametrize("width,height", [(400, 520), (360, 400), (400, 380)])
+def test_narrow_report_controls_fit_and_restore(qapp, results, monkeypatch, width, height):
+    dialog = DiagnosticsDialog(results * 3, clipboard=_Clipboard())
+    try:
+        screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, width, height))
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+        dialog.run_again_button.show()
+        dialog.action_status.setText("Checks finished. Review the results before sharing a report.")
+        dialog.show()
+        dialog.activateWindow()
+        qapp.processEvents()
+        field = dialog.find_input
+        field.setFocus()
+        origin = field.mapTo(dialog, QPoint())
+        title = dialog.findChild(QLabel, "dialog_title")
+        actions = [dialog.run_again_button, dialog.copy_button, dialog.save_button, dialog.close_button]
+        for query in ("absent", "network"):
+            field.setText(query)
+            qapp.processEvents()
+            assert dialog.size() == QSize(width - 16, height - 40)
+            assert field.mapTo(dialog, QPoint()) == origin
+            assert dialog.report_view.viewport().height() >= 3 * dialog.report_view.fontMetrics().height()
+            occupied = []
+            for widget in [title, field, dialog.find_count, dialog.find_previous, dialog.find_next, *actions]:
+                rect = QRect(widget.mapTo(dialog, QPoint()), widget.size())
+                assert dialog.rect().contains(rect)
+                assert not any(rect.intersects(other) for other in occupied)
+                occupied.append(rect)
+                if widget is not field:
+                    assert widget.width() >= widget.sizeHint().width()
+        QTest.keyClick(field, Qt.Key.Key_Return)
+        assert dialog.find_count.text() == "2 of 3"
+        dialog.resize(760, 550)
+        qapp.processEvents()
+        assert field.hasFocus()
+        assert dialog.find_count.text() == "2 of 3"
+        assert dialog.find_previous.text() == "Previous"
+        assert dialog.copy_button.text() == "&Copy Bundle"
+        assert dialog.save_button.text() == "&Save Bundle…"
+        assert field.mapTo(dialog, QPoint()).y() < title.geometry().bottom()
     finally:
         dialog.close()
 

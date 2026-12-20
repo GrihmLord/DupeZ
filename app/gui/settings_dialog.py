@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QT
                               QCheckBox, QComboBox, QLineEdit,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
-                              QFrame)
+                              QFrame, QGridLayout, QSizePolicy)
 from PyQt6.QtCore import QEvent, QObject, QSignalBlocker, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QKeyEvent
 from app.gui.window_placement import fit_dialog_to_screen
@@ -42,12 +42,49 @@ QScrollArea { border: none; background: transparent; }
 """
 
 
+class _AppearanceButtons(QWidget):
+    """Fit theme choices into the page without changing their keyboard order."""
+
+    def __init__(self, buttons: list[QPushButton], spacing: int) -> None:
+        super().__init__()
+        self._buttons = buttons
+        self._columns = 0
+        # The page can shrink below the one-row minimum and grow vertically.
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
+        self._grid = QGridLayout(self)
+        self._grid.setContentsMargins(0, 0, 0, 0)
+        self._grid.setSpacing(spacing)
+        self._reflow()
+
+    def event(self, event: QEvent) -> bool:
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
+            self._reflow()
+        return super().event(event)
+
+    def _reflow(self) -> None:
+        if not self._buttons:
+            return
+        spacing = self._grid.spacing()
+        widest = max(button.minimumSizeHint().width() for button in self._buttons)
+        capacity = (self.width() + spacing) // (widest + spacing)
+        count = len(self._buttons)
+        # Keep four choices balanced in two rows instead of a lone fourth button.
+        columns = count if capacity >= count else max(1, min(2, capacity))
+        if columns == self._columns:
+            return
+        self._columns = columns
+        for index, button in enumerate(self._buttons):
+            self._grid.removeWidget(button)
+            self._grid.addWidget(button, *divmod(index, columns))
+
+
 class _ScrollControlGuard(QObject):
     """Let users scroll the page without editing the control under the pointer."""
 
     def eventFilter(self, target, event) -> bool:  # noqa: N802
         if event.type() == QEvent.Type.Wheel and not target.hasFocus():
-            QApplication.sendEvent(self.parent().viewport(), event.clone())
+            if isinstance(self.parent(), QScrollArea):
+                QApplication.sendEvent(self.parent().viewport(), event.clone())
             event.accept()
             return True
         return False
@@ -88,7 +125,29 @@ class SettingsDialog(QDialog):
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
-        fit_dialog_to_screen(self, QSize(620, 480))
+        fit_dialog_to_screen(self, QSize(360, 400))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        # Switch navigation before the tab bar crops labels behind scroll arrows.
+        bar = self.tab_widget.tabBar()
+        compact = self.width() < bar.sizeHint().width() + 48
+        self.category_combo.setVisible(compact)
+        bar.setVisible(not compact)
+        if compact:
+            self.layout().setContentsMargins(12, 12, 12, 12)
+        else:
+            self.layout().setContentsMargins(24, 22, 24, 22)
+        self.layout().setSpacing(8 if compact else 16)
+
+        # Keep Reset and Cancel together unless even that pair would clip.
+        room = self.rect().marginsRemoved(self.layout().contentsMargins()).width()
+        gap = self._actions.spacing()
+        pair = self.reset_btn.sizeHint().width() + self.cancel_btn.sizeHint().width() + gap
+        row = pair + self.save_btn.sizeHint().width() + gap
+        direction = QHBoxLayout.Direction
+        self._secondary.setDirection(direction.TopToBottom if room < pair else direction.LeftToRight)
+        self._actions.setDirection(direction.TopToBottom if room < row else direction.LeftToRight)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -124,6 +183,12 @@ class SettingsDialog(QDialog):
         root.addWidget(sep)
 
         # Tab widget
+        self.category_combo = QComboBox()
+        self.category_combo.setAccessibleName("Settings category")
+        self.category_combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.category_combo.installEventFilter(_ScrollControlGuard(self))
+        self.category_combo.hide()
+        root.addWidget(self.category_combo)
         self.tab_widget = QTabWidget()
         self.tab_widget.setAccessibleName("Settings categories")
         self.tab_widget.setUsesScrollButtons(True)
@@ -137,11 +202,14 @@ class SettingsDialog(QDialog):
             (self._tab_advanced(), "Advanced"),
         ):
             self.tab_widget.addTab(self._scrollable_page(page), label)
+            self.category_combo.addItem(label)
+        self.category_combo.currentIndexChanged.connect(self.tab_widget.setCurrentIndex)
+        self.tab_widget.currentChanged.connect(self.category_combo.setCurrentIndex)
         root.addWidget(self.tab_widget, 1)
 
         # Bottom buttons
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(10)
+        self._actions = QHBoxLayout()
+        self._actions.setSpacing(10)
 
         self.save_btn = QPushButton("&Save changes")
         self.save_btn.setObjectName("save_btn")
@@ -162,11 +230,13 @@ class SettingsDialog(QDialog):
         self.reset_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.reset_btn.clicked.connect(self.reset_to_defaults)
 
-        btn_row.addWidget(self.reset_btn)
-        btn_row.addStretch()
-        btn_row.addWidget(self.cancel_btn)
-        btn_row.addWidget(self.save_btn)
-        root.addLayout(btn_row)
+        self._secondary = QHBoxLayout()
+        self._secondary.addWidget(self.reset_btn)
+        self._secondary.addStretch()
+        self._secondary.addWidget(self.cancel_btn)
+        self._actions.addLayout(self._secondary)
+        self._actions.addWidget(self.save_btn)
+        root.addLayout(self._actions)
 
         self.setLayout(root)
         for form in self.findChildren(QFormLayout):
@@ -489,8 +559,6 @@ class SettingsDialog(QDialog):
 
         # Keep the selected preference visible without relying on theme colors.
         self._theme_buttons = {}
-        qrow = QHBoxLayout()
-        qrow.setSpacing(6)
         for name in themes:
             btn = QPushButton(name.title())
             btn.setObjectName("quick_theme_btn")
@@ -499,10 +567,9 @@ class SettingsDialog(QDialog):
             btn.setAutoExclusive(True)
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             btn.clicked.connect(lambda checked, n=name: self.apply_theme(n))
-            qrow.addWidget(btn)
             self._theme_buttons[name] = btn
             setattr(self, f"{name.lower()}_theme_btn", btn)
-        t_lay.addLayout(qrow)
+        t_lay.addWidget(_AppearanceButtons(list(self._theme_buttons.values()), spacing=6))
 
         g1.setLayout(t_lay)
         lay.addWidget(g1)
@@ -528,16 +595,18 @@ class SettingsDialog(QDialog):
         self._update_rainbow_speed_label(self.rainbow_speed_slider.value() / 10)
         r_lay.addLayout(speed_row)
 
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(8)
+        rainbow_buttons = []
         for attr, text, handler in [
             ("start_rainbow_btn", "Start Rainbow", self.start_rainbow_mode),
             ("stop_rainbow_btn", "Stop Rainbow", self.stop_rainbow_mode),
         ]:
-            btn = QPushButton(text); btn.setObjectName(attr)
+            btn = QPushButton(text)
+            btn.setObjectName(attr)
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            btn.clicked.connect(handler); setattr(self, attr, btn); btn_row.addWidget(btn)
-        r_lay.addLayout(btn_row)
+            btn.clicked.connect(handler)
+            setattr(self, attr, btn)
+            rainbow_buttons.append(btn)
+        r_lay.addWidget(_AppearanceButtons(rainbow_buttons, spacing=8))
 
         self.theme_info_label = QLabel("Current Theme: Dark")
         self.theme_info_label.setObjectName("theme_info")
@@ -633,6 +702,7 @@ class SettingsDialog(QDialog):
         self._map_tier_label = QLabel(
             f"Current session: {_tier_names.get(_cur_tier, _cur_tier)}")
         self._map_tier_label.setObjectName("map_tier_info")
+        self._map_tier_label.setWordWrap(True)
         self._map_tier_label.setProperty("role", "muted")
         self._map_tier_label.setStyleSheet("font-size: 12px;")
         fl_map.addRow("Active:", self._map_tier_label)
