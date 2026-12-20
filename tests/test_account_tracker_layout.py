@@ -29,6 +29,40 @@ def test_filtering_accounts_preserves_compact_wrapping(monkeypatch, layout_qapp)
         tracker.deleteLater()
 
 
+def test_only_table_columns_scroll_horizontally_in_narrow_windows(monkeypatch, layout_qapp):
+    monkeypatch.setattr(DayZAccountTracker, "_load_accounts", lambda self: None)
+    tracker = DayZAccountTracker()
+    previous = layout_qapp.styleSheet()
+    try:
+        tracker.show()
+        page = tracker.findChild(QScrollArea, "account_workspace_scroll")
+        for theme in ("dark", "light", "hacker", "rainbow"):
+            layout_qapp.setStyleSheet(
+                (Path(__file__).resolve().parents[1] / f"app/themes/{theme}.qss").read_text(encoding="utf-8")
+            )
+            for width in (328, 410, 710, 328):
+                tracker.resize(width, 350)
+                for _ in range(3):
+                    layout_qapp.processEvents()
+                assert page.widget().width() <= page.viewport().width(), (width, theme)
+                assert page.horizontalScrollBar().maximum() == 0
+                assert tracker.account_table.horizontalScrollBar().maximum() > 0
+                for item in (
+                    tracker.search_input, tracker.refresh_btn, tracker._all_chip,
+                    tracker.map_filter_combo, tracker.value_filter_combo,
+                    tracker.offline_label, tracker.account_table,
+                ):
+                    # Qt scrolls a line edit to the caret rectangle, inside the padded control.
+                    page.ensureWidgetVisible(item, 0, 20)
+                    layout_qapp.processEvents()
+                    assert page.viewport().rect().contains(item.mapTo(page.viewport(), QPoint()))
+                    assert page.viewport().rect().contains(item.mapTo(page.viewport(), item.rect().bottomRight()))
+    finally:
+        tracker.close()
+        tracker.deleteLater()
+        layout_qapp.setStyleSheet(previous)
+
+
 def test_compact_tracker_keeps_controls_and_table_reachable(monkeypatch, layout_qapp):
     app = layout_qapp
     previous_theme = app.styleSheet()

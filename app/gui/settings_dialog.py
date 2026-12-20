@@ -10,9 +10,10 @@ from PyQt6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QT
                               QCheckBox, QComboBox, QLineEdit,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
-                              QFrame, QGridLayout, QSizePolicy)
+                              QFrame)
 from PyQt6.QtCore import QEvent, QObject, QSignalBlocker, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QKeyEvent
+from app.gui.responsive_grid import ResponsiveGrid
 from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_info, log_error
 from app.core.state import AppSettings
@@ -40,42 +41,6 @@ QPushButton#quick_theme_btn { min-width: 72px; }
 QFrame#separator { max-height: 1px; }
 QScrollArea { border: none; background: transparent; }
 """
-
-
-class _AppearanceButtons(QWidget):
-    """Fit theme choices into the page without changing their keyboard order."""
-
-    def __init__(self, buttons: list[QPushButton], spacing: int) -> None:
-        super().__init__()
-        self._buttons = buttons
-        self._columns = 0
-        # The page can shrink below the one-row minimum and grow vertically.
-        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
-        self._grid = QGridLayout(self)
-        self._grid.setContentsMargins(0, 0, 0, 0)
-        self._grid.setSpacing(spacing)
-        self._reflow()
-
-    def event(self, event: QEvent) -> bool:
-        if event.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
-            self._reflow()
-        return super().event(event)
-
-    def _reflow(self) -> None:
-        if not self._buttons:
-            return
-        spacing = self._grid.spacing()
-        widest = max(button.minimumSizeHint().width() for button in self._buttons)
-        capacity = (self.width() + spacing) // (widest + spacing)
-        count = len(self._buttons)
-        # Keep four choices balanced in two rows instead of a lone fourth button.
-        columns = count if capacity >= count else max(1, min(2, capacity))
-        if columns == self._columns:
-            return
-        self._columns = columns
-        for index, button in enumerate(self._buttons):
-            self._grid.removeWidget(button)
-            self._grid.addWidget(button, *divmod(index, columns))
 
 
 class _ScrollControlGuard(QObject):
@@ -569,7 +534,7 @@ class SettingsDialog(QDialog):
             btn.clicked.connect(lambda checked, n=name: self.apply_theme(n))
             self._theme_buttons[name] = btn
             setattr(self, f"{name.lower()}_theme_btn", btn)
-        t_lay.addWidget(_AppearanceButtons(list(self._theme_buttons.values()), spacing=6))
+        t_lay.addWidget(ResponsiveGrid(list(self._theme_buttons.values()), (len(themes), 2)))
 
         g1.setLayout(t_lay)
         lay.addWidget(g1)
@@ -606,7 +571,7 @@ class SettingsDialog(QDialog):
             btn.clicked.connect(handler)
             setattr(self, attr, btn)
             rainbow_buttons.append(btn)
-        r_lay.addWidget(_AppearanceButtons(rainbow_buttons, spacing=8))
+        r_lay.addWidget(ResponsiveGrid(rainbow_buttons, (2,), spacing=8))
 
         self.theme_info_label = QLabel("Current Theme: Dark")
         self.theme_info_label.setObjectName("theme_info")

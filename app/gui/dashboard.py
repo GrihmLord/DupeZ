@@ -31,6 +31,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QAction, QCursor
 from PyQt6.QtWidgets import (
     QApplication,
+    QComboBox,
     QDialog,
     QFileDialog,
     QFrame,
@@ -60,7 +61,7 @@ from app.core.safety_policy import is_safety_dry_run
 from app.gui.network_tools import NetworkToolsView
 from app.gui.panels.help_panel import HelpPanel
 from app.gui.settings_dialog import SettingsDialog
-from app.gui.window_placement import restore_window_geometry, save_window_geometry
+from app.gui.window_placement import fit_dialog_to_screen, restore_window_geometry, save_window_geometry
 from app.logs.logger import log_error, log_info, log_warning
 from app.utils.helpers import is_admin
 
@@ -122,9 +123,34 @@ _RESIZE_CURSOR_MAP = {
 _RESIZE_MARGIN: int = 6
 
 
+class _AboutDialog(QDialog):
+    """Keep About controls reachable and let the details scroll vertically."""
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(360, 320))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        compact = self.width() < 420
+        self.layout().setContentsMargins(*((12, 10, 12, 10) if compact else (20, 18, 20, 18)))
+        self.layout().setSpacing(8 if compact else 14)
+        direction = QHBoxLayout.Direction
+        for row in self.findChildren(QHBoxLayout, "about_fact"):
+            row.setDirection(direction.TopToBottom if compact else direction.LeftToRight)
+            row.setSpacing(2 if compact else 8)
+
+
 # ═══════════════════════════════════════════════════════════════════
 #  DupeZDashboard
 # ═══════════════════════════════════════════════════════════════════
+
+class _WorkspacePicker(QComboBox):
+    """Keep the selected page stable when scrolling over the navigation bar."""
+
+    def wheelEvent(self, event) -> None:  # noqa: N802
+        event.ignore()
+
 
 class DupeZDashboard(QMainWindow):
     """DupeZ main window — sidebar-navigated 4-view architecture.
@@ -200,15 +226,16 @@ class DupeZDashboard(QMainWindow):
         area = self.screen().availableGeometry()
         if area.isEmpty():
             return
-        minimum = QSize(900, 600).boundedTo(area.size())
-        self.setMinimumSize(minimum)
+        preferred = QSize(900, 600).boundedTo(area.size())
+        minimum = QSize(360, 400) if is_safety_dry_run(self.controller) else preferred
+        self.setMinimumSize(minimum.boundedTo(area.size()))
         if self.isMaximized() or self.isFullScreen():
             return  # Setting geometry here would undo the saved window state.
 
         rect = self.geometry()
         if initial:
             desired = QSize(int(area.width() * 0.85), int(area.height() * 0.85))
-            rect.setSize(desired.expandedTo(minimum))
+            rect.setSize(desired.expandedTo(preferred))
             rect.moveTo(
                 area.x() + (area.width() - rect.width()) // 2,
                 area.y() + (area.height() - rect.height()) // 2,
@@ -313,6 +340,7 @@ class DupeZDashboard(QMainWindow):
         header = QWidget()
         header.setObjectName("header_bar")
         hl = QHBoxLayout(header)
+        self._header_layout = hl
         hl.setContentsMargins(16, 10, 16, 10)
         hl.setSpacing(12)
 
@@ -451,9 +479,37 @@ class DupeZDashboard(QMainWindow):
         self._load_plugin_panels(nav_layout)
         nav_layout.addStretch()
 
+        if is_safety_dry_run(self.controller):
+            self.workspace_picker = _WorkspacePicker()
+            self.workspace_picker.setAccessibleName("Workspace page")
+            self.workspace_picker.addItems([btn.accessibleName() for btn in self.nav_buttons])
+            self.workspace_picker.activated.connect(self.switch_view)
+            self.view_stack.currentChanged.connect(self.workspace_picker.setCurrentIndex)
+            self.workspace_picker.hide()
+            self._header_layout.insertWidget(0, self.workspace_picker, 1)
+
         workspace_layout.addWidget(self.view_stack, 1)
         cl.addWidget(workspace, 1)
         parent_layout.addWidget(content, 1)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if not hasattr(self, "workspace_picker"):
+            return
+        compact = self.width() < 760 or self.height() < 510
+        if self.workspace_picker.isHidden() != compact:
+            return
+        transfer_focus = self.workspace_picker.hasFocus() or any(
+            button.hasFocus() for button in self.nav_buttons
+        )
+        self.sidebar_rail.setVisible(not compact)
+        self.workspace_picker.setVisible(compact)
+        for label in (self._section_title, self._section_caption, self.cpu_label, self.ram_label):
+            label.setVisible(not compact)
+        self.status_indicator.setWordWrap(compact)
+        if transfer_focus:
+            target = self.workspace_picker if compact else self.nav_buttons[self.view_stack.currentIndex()]
+            target.setFocus()
 
     @staticmethod
     def _nav_btn(label: str) -> QPushButton:
@@ -2035,9 +2091,8 @@ class DupeZDashboard(QMainWindow):
 
     def _show_about(self) -> None:
         """Display the About dialog with credits and support info."""
-        dlg = QDialog(self)
+        dlg = _AboutDialog(self)
         dlg.setWindowTitle("About DupeZ")
-        dlg.setMinimumSize(390, 320)
         dlg.resize(500, 520)
         dlg.setStyleSheet("""
             QLabel#shell_section { font-size: 20px; font-weight: 600; }
@@ -2145,18 +2200,25 @@ class DupeZDashboard(QMainWindow):
             else "In-process (single elevated)"
         )
 
-        for label_text, value_text in [
+        DupeZDashboard._about_build_facts(layout, [
             ("ENGINE", "WinDivert + Clumsy core"),
             ("ARCH", arch_label),
             ("PLATFORM", "Windows 11 / Windows 10 LTSC or ESU (x64)"),
             ("RUNTIME", f"Python {platform.python_version()} \u00b7 PyQt6"),
             ("SOURCE", "Python 3.12\u20133.13 supported"),
-        ]:
+        ])
+
+    @staticmethod
+    def _about_build_facts(layout: QVBoxLayout, rows: list[tuple[str, str]]) -> None:
+        """Use labelled rows which the dialog can stack on a narrow screen."""
+        for label_text, value_text in rows:
             row = QHBoxLayout()
+            row.setObjectName("about_fact")
             lbl = QLabel(label_text)
             lbl.setObjectName("shell_eyebrow")
-            lbl.setFixedWidth(90)
+            lbl.setMinimumWidth(90)
             val = QLabel(value_text)
+            val.setTextFormat(Qt.TextFormat.PlainText)
             val.setWordWrap(True)
             row.addWidget(lbl)
             row.addWidget(val, 1)

@@ -250,6 +250,8 @@ def test_appearance_actions_reflow_without_horizontal_scrolling(layout_qapp, app
     buttons = list(dialog._theme_buttons.values())
     for width, rows in ((400, 2), (360, 2), (860, 1), (400, 2)):
         dialog.resize(width, 520)
+        if theme == "rainbow":
+            manager.update_rainbow_colors()
         for _ in range(3):
             QApplication.processEvents()
         assert dialog.width() == width

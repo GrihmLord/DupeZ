@@ -10,8 +10,8 @@ who has never used a network tool can understand exactly what to do.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QCursor
+from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtGui import QCursor, QTextLayout, QTextOption
 from PyQt6.QtWidgets import (
     QFrame,
     QLabel,
@@ -103,8 +103,7 @@ class _CollapsibleSection(QWidget):
     def __init__(self, title: str, body_widget: QWidget, parent=None,
                  start_open: bool = False) -> None:
         super().__init__(parent)
-        # QPushButton interprets a single ampersand as a keyboard mnemonic.
-        self._button_title = title.replace("&", "&&")
+        self._title = title
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -115,6 +114,8 @@ class _CollapsibleSection(QWidget):
         self._header.setStyleSheet(_SECTION_HEADER_QSS)
         self._header.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self._header.setMinimumHeight(44)
+        self._header.setMinimumWidth(1)
+        self._header.setAutoDefault(False)
         self._header.setAccessibleName(f"{title} help section")
         self._header.setCheckable(True)
         self._header.setChecked(start_open)
@@ -125,12 +126,58 @@ class _CollapsibleSection(QWidget):
         self._body = body_widget
         layout.addWidget(self._body)
         self._set_expanded(start_open)
+        self._header.installEventFilter(self)
+
+    def eventFilter(self, target, event) -> bool:  # noqa: N802
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange):
+            self._update_heading()
+        elif event.type() == QEvent.Type.KeyPress and event.key() in (
+            Qt.Key.Key_Return, Qt.Key.Key_Enter,
+        ):
+            if not event.isAutoRepeat():
+                self._header.click()
+            return True
+        return False
+
+    def _update_heading(self) -> None:
+        """Wrap native button text while retaining the full accessible title."""
+        button = self._header
+        metrics = button.fontMetrics()
+        arrow = "▾" if button.isChecked() else "▸"
+        if not metrics.inFont(arrow):
+            arrow = "−" if button.isChecked() else "+"
+        prefix = f"  {arrow}   "
+        indent = "       "
+        # Each side has 16 px of padding and a 1 px border.
+        available = button.width() - 34
+        title = self._title
+        if button.isVisible() and metrics.horizontalAdvance(prefix + title) > available:
+            # Leave a few pixels for fractional-DPI rounding on wrapped lines.
+            inset = max(metrics.horizontalAdvance(s) for s in (prefix, indent))
+            room = max(1, available - inset - 4)
+            option = QTextOption()
+            option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+            layout = QTextLayout(title, button.font())
+            layout.setTextOption(option)
+            # Qt line offsets count UTF-16 units, including surrogate pairs.
+            encoded = title.encode("utf-16-le")
+            lines = []
+            layout.beginLayout()
+            while (line := layout.createLine()).isValid():
+                line.setLineWidth(room)
+                start = 2 * line.textStart()
+                end = start + 2 * line.textLength()
+                lines.append(encoded[start:end].decode("utf-16-le").strip())
+            layout.endLayout()
+            title = ("\n" + indent).join(lines)
+        # A single ampersand would register a keyboard mnemonic.
+        button.setText(prefix + title.replace("&", "&&"))
 
     def _set_expanded(self, expanded: bool) -> None:
-        arrow = "▾" if expanded else "▸"
-        self._header.setText(f"  {arrow}   {self._button_title}")
+        self._update_heading()
         self._header.setAccessibleDescription(
-            "Expanded. Press Space to collapse." if expanded else "Collapsed. Press Space to expand."
+            "Expanded. Press Space or Enter to collapse."
+            if expanded else "Collapsed. Press Space or Enter to expand."
         )
         self._body.setVisible(expanded)
 

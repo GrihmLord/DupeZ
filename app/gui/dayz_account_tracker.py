@@ -26,7 +26,6 @@ from PyQt6.QtWidgets import (
     QDialog,
     QFormLayout,
     QFrame,
-    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -45,6 +44,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app.core.data_persistence import account_manager
+from app.gui.responsive_grid import ResponsiveGrid
 from app.logs.logger import log_error, log_info, log_warning
 
 __all__ = ["DayZAccountTracker"]
@@ -528,11 +528,11 @@ class DayZAccountTracker(QWidget):
 
         # ── Controls bar ──
         controls_group = QGroupBox("Account Management")
-        controls_layout = QGridLayout()
-        controls_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        controls_layout = QVBoxLayout()
         controls_layout.setSpacing(8)
 
-        for index, (attr, text, handler) in enumerate([
+        actions = []
+        for attr, text, handler in [
             ("add_account_btn", "Add", self._add_account),
             ("edit_account_btn", "Edit", self._edit_account),
             ("duplicate_btn", "Duplicate", self._duplicate_account),
@@ -543,29 +543,25 @@ class DayZAccountTracker(QWidget):
             ("template_btn", "Template", self._load_template),
             ("clear_table_btn", "Clear All", self._clear_account_table),
             ("refresh_btn", "Refresh", self._refresh_account_table),
-        ]):
+        ]:
             btn = QPushButton(text)
             btn.clicked.connect(handler)
             setattr(self, attr, btn)
-            controls_layout.addWidget(btn, index // 5, index % 5)
+            actions.append(btn)
+        controls_layout.addWidget(ResponsiveGrid(actions, (5, 2), spacing=8))
 
         # Search
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search accounts...")
         self.search_input.textChanged.connect(self._on_search_or_filter_changed)
-        controls_layout.addWidget(self.search_input, 2, 0, 1, 5)
-        for column in range(5):
-            controls_layout.setColumnStretch(column, 1)
+        controls_layout.addWidget(self.search_input)
 
         controls_group.setLayout(controls_layout)
         layout.addWidget(controls_group)
 
         # ── Quick-filter status chips ──
-        chips_layout = QHBoxLayout()
-        chips_layout.setSpacing(6)
         chips_label = QLabel("Filter:")
         chips_label.setStyleSheet("color: #bbbdaf; font-size: 11px; font-weight: bold;")
-        chips_layout.addWidget(chips_label)
 
         self._status_chips: Dict[str, QPushButton] = {}
         for status, color in STATUS_COLORS.items():
@@ -578,7 +574,6 @@ class DayZAccountTracker(QWidget):
             )
             chip.clicked.connect(lambda checked, s=status: self._on_chip_clicked(s, checked))
             self._status_chips[status] = chip
-            chips_layout.addWidget(chip)
 
         # "All" chip to clear filter
         all_chip = QPushButton("All")
@@ -591,54 +586,45 @@ class DayZAccountTracker(QWidget):
         )
         all_chip.clicked.connect(self._clear_status_filter)
         self._all_chip = all_chip
-        chips_layout.addWidget(all_chip)
-
-        chips_layout.addStretch()
-        layout.addLayout(chips_layout)
-
-        dayz_filters = QGridLayout()
-        dayz_filters.setSpacing(8)
+        chips = [chips_label, *self._status_chips.values(), all_chip]
+        layout.addWidget(ResponsiveGrid(chips, (len(chips), 4, 3, 2)))
         dayz_label = QLabel("DayZ:")
         dayz_label.setStyleSheet("color: #bbbdaf; font-size: 11px; font-weight: bold;")
-        dayz_filters.addWidget(dayz_label, 0, 0)
 
         self.station_filter_combo = QComboBox()
         self.station_filter_combo.addItems(["Any Station"] + STATION_OPTIONS)
         self.station_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.station_filter_combo, 0, 1)
 
         self.map_filter_combo = QComboBox()
         self.map_filter_combo.addItems(["Any Map"] + DAYZ_MAP_OPTIONS + ["Unknown"])
         self.map_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.map_filter_combo, 0, 2)
 
         self.needs_filter_combo = QComboBox()
         self.needs_filter_combo.addItems(NEEDS_FILTER_OPTIONS)
         self.needs_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.needs_filter_combo, 1, 1)
 
         self.value_filter_combo = QComboBox()
         self.value_filter_combo.addItems(VALUE_FILTER_OPTIONS)
         self.value_filter_combo.currentTextChanged.connect(
             self._on_search_or_filter_changed
         )
-        dayz_filters.addWidget(self.value_filter_combo, 1, 2)
 
         clear_filters_btn = QPushButton("Clear Filters")
         clear_filters_btn.clicked.connect(self._clear_all_filters)
-        dayz_filters.addWidget(clear_filters_btn, 1, 0)
-        dayz_filters.setColumnStretch(1, 1)
-        dayz_filters.setColumnStretch(2, 1)
-        layout.addLayout(dayz_filters)
+        filters = [
+            dayz_label, self.station_filter_combo, self.map_filter_combo,
+            clear_filters_btn, self.needs_filter_combo, self.value_filter_combo,
+        ]
+        layout.addWidget(ResponsiveGrid(filters, (3, 2), spacing=8))
 
         # ── Statistics row ──
-        stats_layout = QHBoxLayout()
+        stats = []
         stat_defs = [
             ("total_accounts_label", "Total: 0", "#cbd3a0"),
             ("ready_accounts_label", "Ready: 0", "#4CAF50"),
@@ -651,9 +637,8 @@ class DayZAccountTracker(QWidget):
             lbl = QLabel(text)
             lbl.setStyleSheet(f"color: {color}; {_STAT_QSS}")
             setattr(self, attr, lbl)
-            stats_layout.addWidget(lbl)
-        stats_layout.addStretch()
-        layout.addLayout(stats_layout)
+            stats.append(lbl)
+        layout.addWidget(ResponsiveGrid(stats, (6, 3, 2)))
 
         # ── Account table ──
         table_group = QGroupBox("Account Details")
@@ -675,11 +660,13 @@ class DayZAccountTracker(QWidget):
         self.status_label = QLabel("Ready")
         # Imported account names/statuses are data, never Qt rich-text input.
         self.status_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.status_label.setWordWrap(True)
         self.status_label.setStyleSheet("color: #bbbdaf; font-size: 11px;")
         status_row.addWidget(self.status_label)
 
         self.last_modified_label = QLabel("")
         self.last_modified_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.last_modified_label.setWordWrap(True)
         self.last_modified_label.setStyleSheet("color: #bbbdaf; font-size: 11px;")
         self.last_modified_label.setAlignment(Qt.AlignmentFlag.AlignRight)
         status_row.addWidget(self.last_modified_label)

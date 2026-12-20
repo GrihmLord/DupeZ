@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QRect, QSize, Qt
 from PyQt6.QtWidgets import QApplication, QLabel
 
 from app.__version__ import __version__
@@ -20,6 +22,51 @@ def splash(monkeypatch):
     app.processEvents()
     try:
         yield card
+    finally:
+        card.close()
+        sip.delete(card)
+
+
+@pytest.mark.parametrize("work_area", [
+    QRect(-360, 40, 360, 460),
+    QRect(32, -520, 400, 520),
+    QRect(0, 0, 360, 192),
+    QRect(0, 0, 300, 168),
+    QRect(16, 45, 960, 192),
+    QRect(100, 30, 1024, 720),
+])
+def test_splash_fits_the_desktop_without_overlapping_status(layout_qapp, monkeypatch, work_area):
+    screen = SimpleNamespace(availableGeometry=lambda: work_area)
+    monkeypatch.setattr(DupeZSplash, "screen", lambda _: screen)
+    card = DupeZSplash()
+    try:
+        card.show()
+        card._set_status("Restoring your window layout and preparing the workspace for the next session...")
+        card._set_progress(1.0)
+        layout_qapp.processEvents()
+        assert work_area.contains(card.frameGeometry())
+        assert (card.frameGeometry().center() - work_area.center()).manhattanLength() <= 2
+        logo = card.findChild(QLabel, "startup_icon")
+        title = card.findChild(QLabel, "startup_title")
+        version = card.findChild(QLabel, "startup_version")
+        if work_area.width() < 500 or work_area.height() < 220:
+            assert logo.width() < 64
+            assert title.geometry().right() < version.geometry().left()
+        else:
+            assert card.size() == QSize(520, 230)
+            assert logo.size() == QSize(64, 64)
+            assert title.geometry().bottom() < version.geometry().top()
+        status = card._status_label
+        assert status.height() >= status.heightForWidth(status.width())
+        assert card._percent_label.text() == "100%"
+        for label in (title, version, card._percent_label):
+            assert label.width() >= label.sizeHint().width()
+            assert label.height() >= label.sizeHint().height()
+        occupied = []
+        for part in (logo, title, version, status, card._percent_label, card._progress_bar):
+            assert card.rect().contains(part.geometry())
+            assert not any(part.geometry().intersects(other) for other in occupied)
+            occupied.append(part.geometry())
     finally:
         card.close()
         sip.delete(card)

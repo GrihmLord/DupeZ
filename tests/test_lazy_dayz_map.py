@@ -6,7 +6,9 @@ from types import SimpleNamespace
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtWidgets import QApplication, QLabel, QWidget
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QLabel, QScrollArea, QWidget
 
 from app.gui.lazy_dayz_map import LazyDayZMapGUI
 from app.gui import lazy_dayz_map as lazy_module
@@ -133,6 +135,47 @@ def test_manual_url_fits_on_the_first_frame_when_readiness_is_announced(
         assert len(sizes) == 1
         ready, actual, required = sizes[0]
         assert ready and actual >= required > 0
+    finally:
+        lazy.close()
+        lazy.deleteLater()
+        layout_qapp.processEvents()
+
+
+def test_manual_notice_can_scroll_on_short_narrow_pages(layout_qapp, monkeypatch):
+    reason = "This build omits the embedded browser runtime. Use the manual browser URL."
+    monkeypatch.setattr(
+        lazy_module, "assess_webengine_security",
+        lambda: SimpleNamespace(allowed=False, reason=reason),
+    )
+    lazy = LazyDayZMapGUI(map_factory=lambda: pytest.fail("Unexpected browser construction"))
+    lazy.resize(340, 225)
+    try:
+        lazy.show()
+        layout_qapp.processEvents()
+        label = lazy._status
+        original = label.text()
+        assert reason in original
+        assert label.height() >= label.heightForWidth(label.width()) > 0
+        scroll = lazy.findChild(QScrollArea)
+        assert scroll is not None
+        assert scroll.focusPolicy() == Qt.FocusPolicy.NoFocus
+        assert label.focusPolicy() & Qt.FocusPolicy.TabFocus
+        for width, height in ((300, 160), (710, 416), (340, 225)):
+            lazy.resize(width, height)
+            layout_qapp.processEvents()
+            assert lazy.manual_url_ready and not lazy.webengine_ready
+            assert label.text() == original
+            assert label.height() >= label.heightForWidth(label.width()) > 0
+            assert scroll.horizontalScrollBar().maximum() == 0
+            assert not label.openExternalLinks()
+            label.select_address()
+            assert label.selectedText() == "https://izurvive.com/chernarusplussatmap"
+            if height == 160:
+                QTest.keyClick(label, Qt.Key.Key_PageDown)
+                assert scroll.verticalScrollBar().value() > 0
+        lazy.load_now()
+        assert lazy.manual_url_ready
+        assert len(lazy.findChildren(QScrollArea)) == 1
     finally:
         lazy.close()
         lazy.deleteLater()

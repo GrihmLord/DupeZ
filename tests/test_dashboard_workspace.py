@@ -118,6 +118,39 @@ def test_title_bar_displays_the_window_icon(workspace):
     assert mark.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
 
+@pytest.mark.parametrize("width,height", [(360, 400), (440, 720), (740, 500), (900, 450)])
+def test_compact_dry_run_preserves_selection_and_safety_status(workspace, width, height):
+    workspace.btn_map.click()
+    workspace.resize(width, height)
+    QApplication.processEvents()
+    assert workspace.size() == QSize(width, height)
+    picker = workspace.workspace_picker
+    assert picker.isVisible() and not workspace.sidebar_rail.isVisible()
+    assert picker.currentText() == "Map"
+    assert picker.count() == len(workspace.nav_buttons)
+    assert workspace.status_indicator.isVisible()
+    assert workspace.status_indicator.text() == "Dry run"
+    assert not workspace._section_caption.isVisible()
+    for widget in (picker, workspace.btn_close, workspace.status_indicator, workspace.view_stack):
+        bounds = QRect(widget.mapTo(workspace, QPoint()), widget.size())
+        assert workspace.rect().contains(bounds)
+    assert workspace.view_stack.height() > 100
+    picker.setFocus()
+    QTest.keyClick(picker, Qt.Key.Key_End)
+    assert workspace.view_stack.currentIndex() == picker.count() - 1
+    assert picker.currentText() == "Reports"
+    workspace.resize(1000, 680)
+    QApplication.processEvents()
+    assert workspace.sidebar_rail.isVisible() and not picker.isVisible()
+    assert workspace.nav_buttons[-1].isChecked()
+    assert workspace._section_title.text() == "Reports"
+    assert workspace._section_caption.isVisible()
+    workspace.btn_help.click()
+    workspace.resize(width, height)
+    QApplication.processEvents()
+    assert picker.currentText() == "Getting Started"
+
+
 def test_title_and_about_show_the_running_build_version(workspace, monkeypatch):
     version = f"v{__version__}"
     assert workspace.windowTitle() == f"DupeZ {version}"
@@ -296,15 +329,16 @@ def test_native_window_state_changes_update_the_maximize_button(workspace):
     assert workspace.btn_maximize.accessibleName() == "Maximize window"
 
 
-@pytest.mark.parametrize("area,minimum,initial", [
-    (QRect(-800, 40, 800, 560), QSize(800, 560), QRect(-800, 40, 800, 560)),
-    (QRect(40, 10, 1000, 680), QSize(900, 600), QRect(90, 50, 900, 600)),
-    (QRect(0, 0, 1600, 1000), QSize(900, 600), QRect(120, 75, 1360, 850)),
+@pytest.mark.parametrize("area,initial", [
+    (QRect(-800, 40, 800, 560), QRect(-800, 40, 800, 560)),
+    (QRect(40, 10, 1000, 680), QRect(90, 50, 900, 600)),
+    (QRect(0, 0, 1600, 1000), QRect(120, 75, 1360, 850)),
+    (QRect(20, 10, 340, 380), QRect(20, 10, 340, 380)),
 ])
-def test_initial_window_fits_and_centers_in_work_area(workspace, monkeypatch, area, minimum, initial):
+def test_initial_window_fits_and_centers_in_work_area(workspace, monkeypatch, area, initial):
     monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
     workspace._fit_window_to_screen(initial=True)
-    assert workspace.minimumSize() == minimum
+    assert workspace.minimumSize() == QSize(360, 400).boundedTo(area.size())
     assert workspace.geometry() == initial
     assert area.contains(workspace.btn_close.mapToGlobal(workspace.btn_close.rect().center()))
 

@@ -19,6 +19,7 @@ _SPLASH_STYLE = """
 QFrame#startup_card { background: #151813; border: 1px solid #535b48; }
 QLabel { background: transparent; color: #f4f1e5; font-family: 'Segoe UI', Arial, sans-serif; }
 QLabel#startup_title { font-size: 32px; font-weight: 700; }
+QFrame[compact="true"] QLabel#startup_title { font-size: 24px; }
 QLabel#startup_version { color: #bbbdaf; font-size: 13px; }
 QLabel#startup_status { font-size: 14px; }
 QLabel#startup_percent { color: #cbd3a0; font-size: 14px; font-weight: 600; }
@@ -49,14 +50,8 @@ class DupeZSplash(QSplashScreen):
         self.init_error: Optional[str] = None
         self._cancel_event = threading.Event()
         self._init_thread: Optional[threading.Thread] = None
+        self._fit_to_screen()
         self._build_layout()
-
-        work_area = self.screen().availableGeometry()
-        self.setFixedSize(
-            min(520, max(1, work_area.width() - 24)),
-            min(230, max(1, work_area.height() - 24)),
-        )
-        self.move(work_area.center() - self.rect().center())
 
         # Signals → slots
         self._status_signal.connect(self._set_status)
@@ -64,38 +59,58 @@ class DupeZSplash(QSplashScreen):
         self._error_signal.connect(self._set_error)
         self._done_signal.connect(self._on_done)
 
+    def _fit_to_screen(self) -> None:
+        work_area = self.screen().availableGeometry()
+        available = (work_area.size() - QSize(24, 24)).expandedTo(QSize(1, 1))
+        self._compact = available.width() < 440 or available.height() < 210
+        preferred = QSize(520, 192 if self._compact else 230)
+        self.setFixedSize(preferred.boundedTo(available))
+        self.move(work_area.center() - self.rect().center())
+
     def _build_layout(self) -> None:
+        # Keep the brand on one line when wrapped status text needs more room.
+        compact = self._compact
+        if self.height() < 160:
+            x, y, icon_size = 12, 8, 32
+        elif compact:
+            x, y, icon_size = 16, 14, 44
+        else:
+            x, y, icon_size = 28, 24, 64
+
         card = QFrame()
         card.setObjectName("startup_card")
+        card.setProperty("compact", compact)
         card.setStyleSheet(_SPLASH_STYLE)
         card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(28, 24, 28, 24)
+        card_layout.setContentsMargins(x, y, x, y)
         card_layout.setSpacing(0)
 
         brand = QHBoxLayout()
-        brand.setSpacing(16)
+        brand.setSpacing(10 if compact else 16)
         icon = load_app_icon()
         if not icon.isNull():
             logo = QLabel()
             logo.setObjectName("startup_icon")
-            logo.setFixedSize(64, 64)
-            logo.setPixmap(icon.pixmap(QSize(64, 64), self.devicePixelRatioF()))
+            logo.setFixedSize(icon_size, icon_size)
+            logo.setPixmap(icon.pixmap(logo.size(), self.devicePixelRatioF()))
             brand.addWidget(logo)
 
-        name_and_version = QVBoxLayout()
-        name_and_version.setSpacing(2)
+        name_and_version = QHBoxLayout() if compact else QVBoxLayout()
+        name_and_version.setSpacing(8 if compact else 2)
         title = QLabel("DupeZ")
         title.setObjectName("startup_title")
         version = QLabel(f"v{CURRENT_VERSION}")
         version.setObjectName("startup_version")
         name_and_version.addWidget(title)
         name_and_version.addWidget(version)
+        if compact:
+            name_and_version.addStretch()
         brand.addLayout(name_and_version, 1)
         card_layout.addLayout(brand)
         card_layout.addStretch(1)
 
         progress_row = QHBoxLayout()
-        progress_row.setSpacing(14)
+        progress_row.setSpacing(8 if compact else 14)
         self._status_label = QLabel("Starting DupeZ…")
         self._status_label.setObjectName("startup_status")
         self._status_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -109,7 +124,7 @@ class DupeZSplash(QSplashScreen):
         self._percent_label.setMinimumWidth(38)
         progress_row.addWidget(self._percent_label)
         card_layout.addLayout(progress_row)
-        card_layout.addSpacing(10)
+        card_layout.addSpacing(6 if compact else 10)
 
         self._progress_bar = QProgressBar()
         self._progress_bar.setObjectName("startup_progress")
