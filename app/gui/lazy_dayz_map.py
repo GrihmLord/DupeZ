@@ -13,8 +13,9 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
-from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
+from app.gui.manual_map_notice import ManualMapNotice
 from app.logs.logger import log_error, log_info
 from app.gui.map_host.security_policy import assess_webengine_security
 
@@ -47,7 +48,7 @@ class LazyDayZMapGUI(QWidget):
         self._layout.setContentsMargins(24, 24, 24, 24)
         self._layout.setSpacing(12)
 
-        self._status = QLabel(
+        self._status = ManualMapNotice(
             "The interactive DayZ map is deferred to reduce startup memory.\n"
             "It will initialize when this tab becomes visible."
         )
@@ -153,14 +154,8 @@ class LazyDayZMapGUI(QWidget):
         if self._security_blocked_reason:
             self._attempted = True
             self._retry.setVisible(False)
-            self._status.setText(
-                "Embedded map disabled for security.\n\n"
-                f"{self._security_blocked_reason}\n\n"
-                "Open this approved HTTPS address manually in your normal, "
-                "non-administrator browser:\n"
-                "https://izurvive.com/chernarusplussatmap\n\n"
-                "DupeZ provides this address for manual use and will not launch a browser. "
-                "Renderer settings do not enable embedded browsing in packaged builds."
+            self._status.show_address(
+                self._security_blocked_reason, "https://izurvive.com/chernarusplussatmap"
             )
             # The dashboard can paint synchronously from the notification. Give the
             # longer message its full height before reporting the address as ready.

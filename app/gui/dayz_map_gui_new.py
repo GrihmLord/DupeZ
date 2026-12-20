@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from app.gui.manual_map_notice import ManualMapNotice
 from app.gui.map_host.launcher import (
     MapHostClient,
     consume_prewarmed_client,
@@ -365,7 +366,8 @@ class DayZMapGUI(QWidget):
         self._secured_page: Any = None
         self.map_view: Any = None  # QWebEngineView (inproc) or None
         self._security_blocked_reason = ""
-        self._security_placeholder: Optional[QLabel] = None
+        self._security_placeholder: Optional[ManualMapNotice] = None
+        self._announced_manual_url: Optional[str] = None
         self._security_cleanup_in_progress = False
         self._security_stopped_view: Any = None
         self._security_cleanup_errors: Dict[str, str] = {}
@@ -406,6 +408,8 @@ class DayZMapGUI(QWidget):
         bar_layout.addWidget(label)
 
         self.map_combo = QComboBox()
+        self.map_combo.setAccessibleName("Map")
+        label.setBuddy(self.map_combo)
         self.map_combo.addItems(MAP_OPTIONS.keys())
         self.map_combo.setCurrentText(self.current_map)
         self.map_combo.setStyleSheet(_COMBO_QSS)
@@ -497,39 +501,38 @@ class DayZMapGUI(QWidget):
         if self._host_layout is None:
             return
         if self._security_placeholder is None:
-            self._security_placeholder = QLabel(self)
-            self._security_placeholder.setTextFormat(Qt.TextFormat.PlainText)
-            self._security_placeholder.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-                | Qt.TextInteractionFlag.TextSelectableByKeyboard
-            )
-            self._security_placeholder.setStyleSheet(_PLACEHOLDER_QSS)
-            self._security_placeholder.setWordWrap(True)
+            self._security_placeholder = ManualMapNotice(self)
+            self._security_placeholder.setStyleSheet("font-size: 14px; padding: 18px;")
             self._host_layout.addWidget(self._security_placeholder, stretch=1)
         cleanup_note = ""
         if self._security_cleanup_errors:
             cleanup_note = (
-                "\n\nCleanup is not confirmed: "
+                "Cleanup is not confirmed. "
                 + "; ".join(self._security_cleanup_errors.values())
                 + " Click Manual browser URL to retry cleanup, or close DupeZ."
             )
-        self._security_placeholder.setText(
-            "Embedded map disabled for security.\n\n"
-            f"{self._security_blocked_reason}\n\n"
-            "Open this approved HTTPS address manually in your normal, "
-            "non-administrator browser:\n"
-            f"{self._manual_map_url()}\n\n"
-            "DupeZ provides this address for manual use and will not launch a browser. "
-            "Renderer settings do not enable embedded browsing in packaged builds."
-            + cleanup_note
+        self._security_placeholder.show_address(
+            self._security_blocked_reason, self._manual_map_url(), cleanup_note
         )
         self.browser_btn.setText("Manual browser URL")
-        self.browser_btn.setToolTip(
-            "The approved address is shown below. DupeZ will not launch a browser "
-            "from this blocked security context."
+        hint = (
+            "Retry embedded browser cleanup."
+            if cleanup_note
+            else "Select the map address below. Press Ctrl+C to copy it."
         )
+        self.browser_btn.setToolTip(hint)
+        self.browser_btn.setAccessibleDescription(hint)
+        # Adding a child to an already visible widget normally queues its first show.
+        self._security_placeholder.show()
+        self._host_layout.activate()
+        # The browser remains unavailable when cleanup finishes. Notify dashboard
+        # listeners once the selected address is mounted, including after a retry.
+        mounted = self._manual_map_url() if self.manual_url_ready else None
+        if mounted != self._announced_manual_url:
+            self._announced_manual_url = mounted
+            self.webengineStatusChanged.emit("unavailable")
 
-    def _enforce_webengine_security(self) -> bool:
+    def _enforce_webengine_security(self, *, requested_map: Optional[str] = None) -> bool:
         """Fail closed before construction/navigation, including child fallback."""
         if not self._security_blocked_reason:
             try:
@@ -542,6 +545,8 @@ class DayZMapGUI(QWidget):
                 log_error(f"Map: browser security verification failed ({type(exc).__name__})")
             if not self._security_blocked_reason:
                 self._security_blocked_reason = "The browser security requirements were not met."
+        if requested_map is not None:
+            self.current_map = requested_map
         self._set_webengine_status("unavailable")
         # Once denied, do not let delayed signals or a later environment edit
         # resume this widget. Cleanup is independent and retains a failed child
@@ -1357,9 +1362,7 @@ class DayZMapGUI(QWidget):
                 "https://izurvive.com/chernarusplussatmap",
             )
 
-        if not self._enforce_webengine_security():
-            self.current_map = map_name
-            self._show_security_fallback()
+        if not self._enforce_webengine_security(requested_map=map_name):
             return
 
         # De-duplicate rapid calls (both currentTextChanged and
@@ -1424,6 +1427,10 @@ class DayZMapGUI(QWidget):
         cannot provide acceptable Leaflet performance.
         """
         if not self._enforce_webengine_security():
+            notice = self._security_placeholder
+            if notice is not None and self.manual_url_ready:
+                notice.setFocus()
+                notice.select_address()
             return
         url = self._manual_map_url()
         try:

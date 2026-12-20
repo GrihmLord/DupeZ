@@ -133,7 +133,7 @@ QListWidget::item:selected {
     color: #000000;
 }
 
-QListWidget::item:hover {
+QListWidget::item:hover:!selected {
     background-color: #505050;
 }
 
@@ -234,6 +234,7 @@ QComboBox QAbstractItemView {
     color: #ffffff;
     border: 2px solid #404040;
     selection-background-color: #00ff00;
+    selection-color: #000000;
 }
 
 /* Check Boxes */
@@ -351,7 +352,7 @@ QTabBar::tab:selected {
     color: #000000;
 }
 
-QTabBar::tab:hover {
+QTabBar::tab:hover:!selected {
     background-color: #505050;
 }
 

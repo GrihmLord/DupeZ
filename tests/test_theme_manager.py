@@ -9,8 +9,11 @@ import sys
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtGui import QColor, QPalette, QPixmap
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QRect
+from PyQt6.QtGui import QColor, QPainter, QPalette, QPixmap
+from PyQt6.QtWidgets import (
+    QApplication, QComboBox, QListWidget, QStyle, QStyleOptionTab, QStyleOptionViewItem, QTabBar,
+)
 
 from app.themes.theme_manager import ThemeManager
 from app.utils import helpers
@@ -128,6 +131,97 @@ def _luminance(color: QColor) -> float:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
+def _contrast(first: QColor, second: QColor) -> float:
+    darker, lighter = sorted((_luminance(first), _luminance(second)))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def test_rainbow_text_and_borders_stay_readable_through_the_full_cycle(manager_factory):
+    manager = manager_factory()
+    accents = set()
+    pairs = (
+        ("text_primary", 4.5, ("background", "surface", "button_normal", "button_hover", "button_pressed")),
+        ("text_secondary", 4.5, ("background", "background_alt", "surface")),
+        ("accent_primary", 4.5, ("background", "surface")),
+        ("accent_secondary", 4.5, ("background",)),
+        ("accent_tertiary", 4.5, ("background",)),
+        ("border", 3.0, ("surface", "button_normal")),
+        ("border_highlight", 3.0, ("surface", "button_hover")),
+    )
+    # The animation slider allows steps as small as one tenth of a degree.
+    for step in range(3600):
+        manager.rainbow_hue = step / 10
+        palette = manager.generate_rainbow_colors()
+        accents.add(palette["accent_primary"])
+        for foreground, minimum, surfaces in pairs:
+            for surface in surfaces:
+                ratio = _contrast(QColor(palette[foreground]), QColor(palette[surface]))
+                assert ratio >= minimum, (manager.rainbow_hue, foreground, surface, ratio)
+    assert len(accents) >= 360
+
+
+@pytest.mark.parametrize("animated", [False, True], ids=["initial", "animated"])
+def test_rainbow_selection_text_contrasts_with_the_popup(manager_factory, qapp, animated):
+    old_palette = qapp.palette()
+    system_palette = QPalette(old_palette)
+    system_palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#ffffff"))
+    qapp.setPalette(system_palette)
+    try:
+        manager = manager_factory()
+        assert manager.apply_theme("rainbow")
+        manager.stop_rainbow_mode()
+        if animated:
+            manager.apply_rainbow_colors(manager.generate_rainbow_colors())
+        combo = QComboBox()
+        combo.addItem("Example")
+        combo.view().ensurePolished()
+        palette = combo.view().palette()
+        assert _contrast(palette.highlightedText().color(), palette.highlight().color()) >= 4.5
+    finally:
+        qapp.setPalette(old_palette)
+
+
+@pytest.mark.parametrize("animated", [False, True], ids=["initial", "animated"])
+def test_rainbow_hover_preserves_the_selected_tab_and_list_item(manager_factory, animated):
+    manager = manager_factory()
+    assert manager.apply_theme("rainbow")
+    manager.stop_rainbow_mode()
+    if animated:
+        manager.rainbow_hue = 90
+        manager.apply_rainbow_colors(manager.generate_rainbow_colors())
+
+    tabs = QTabBar()
+    tabs.addTab(" ")
+    tabs.ensurePolished()
+    tab = QStyleOptionTab()
+    tabs.initStyleOption(tab, 0)
+    items = QListWidget()
+    items.addItem(" ")
+    items.ensurePolished()
+    item = QStyleOptionViewItem()
+    item.initFrom(items)
+    item.index = items.model().index(0, 0)
+
+    # Paint the empty controls so the center pixel always samples the fill.
+    for widget, option, element in (
+        (tabs, tab, QStyle.ControlElement.CE_TabBarTabShape),
+        (items, item, QStyle.ControlElement.CE_ItemViewItem),
+    ):
+        option.rect = QRect(0, 0, 110, 48)
+        option.state = QStyle.StateFlag.State_Enabled | QStyle.StateFlag.State_Selected
+        fills = []
+        for hovered in (False, True):
+            if hovered:
+                option.state |= QStyle.StateFlag.State_MouseOver
+            image = QPixmap(option.rect.size())
+            image.fill(QColor("transparent"))
+            with QPainter(image) as painter:
+                widget.style().drawControl(element, option, painter, widget)
+            fills.append(image.toImage().pixelColor(option.rect.center()))
+        assert fills[0].alpha() == 255
+        assert fills[1] == fills[0], type(widget).__name__
+
+
 def test_diagnostics_has_readable_text_and_selection_across_themes(manager_factory, qapp):
     from app.gui.diagnostics_dialog import DiagnosticsDialog
 
@@ -154,10 +248,7 @@ def test_diagnostics_has_readable_text_and_selection_across_themes(manager_facto
                 (colors.Text, colors.Base),
                 (colors.HighlightedText, colors.Highlight),
             ):
-                darker, lighter = sorted(
-                    _luminance(palette.color(role)) for role in (text, background)
-                )
-                assert (lighter + 0.05) / (darker + 0.05) >= 4.5, name
+                assert _contrast(palette.color(text), palette.color(background)) >= 4.5, name
             if name == "light":
                 assert palette.color(colors.Text).lightness() < palette.color(colors.Base).lightness()
     finally:

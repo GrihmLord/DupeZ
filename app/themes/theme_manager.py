@@ -247,14 +247,15 @@ class ThemeManager(QObject):
             colors['background_alt'] = self.hsv_to_hex(base_hue + hue_step, 0.15, 0.08)
             colors['surface'] = self.hsv_to_hex(base_hue + hue_step * 2, 0.2, 0.12)
 
-            # Text colors
-            colors['text_primary'] = self.hsv_to_hex(base_hue + hue_step * 3, 0.8, 0.9)
-            colors['text_secondary'] = self.hsv_to_hex(base_hue + hue_step * 4, 0.6, 0.7)
+            # Saturated blues can have very low luminance even at high HSV value.
+            # Keep text lightly tinted and reserve stronger hues for accents.
+            colors['text_primary'] = self.hsv_to_hex(base_hue + hue_step * 3, 0.12, 0.98)
+            colors['text_secondary'] = self.hsv_to_hex(base_hue + hue_step * 4, 0.24, 0.82)
 
             # Accent colors
-            colors['accent_primary'] = self.hsv_to_hex(base_hue + hue_step * 5, 0.9, 0.8)
-            colors['accent_secondary'] = self.hsv_to_hex(base_hue + hue_step * 6, 0.8, 0.7)
-            colors['accent_tertiary'] = self.hsv_to_hex(base_hue + hue_step * 7, 0.7, 0.6)
+            colors['accent_primary'] = self.hsv_to_hex(base_hue + hue_step * 5, 0.42, 0.98)
+            colors['accent_secondary'] = self.hsv_to_hex(base_hue + hue_step * 6, 0.36, 0.86)
+            colors['accent_tertiary'] = self.hsv_to_hex(base_hue + hue_step * 7, 0.34, 0.82)
 
             # Button colors
             colors['button_normal'] = self.hsv_to_hex(base_hue + hue_step * 8, 0.3, 0.2)
@@ -262,8 +263,8 @@ class ThemeManager(QObject):
             colors['button_pressed'] = self.hsv_to_hex(base_hue + hue_step * 10, 0.5, 0.4)
 
             # Border colors
-            colors['border'] = self.hsv_to_hex(base_hue + hue_step * 11, 0.6, 0.5)
-            colors['border_highlight'] = self.hsv_to_hex(base_hue + hue_step * 12, 0.8, 0.7)
+            colors['border'] = self.hsv_to_hex(base_hue + hue_step * 11, 0.24, 0.61)
+            colors['border_highlight'] = self.hsv_to_hex(base_hue + hue_step * 12, 0.31, 0.81)
 
             return colors
 
@@ -386,7 +387,7 @@ QListWidget {{
 
 QListWidget::item {{ padding: 6px 8px; border-radius: 2px; }}
 QListWidget::item:selected {{ background-color: {ap}; color: {bg}; }}
-QListWidget::item:hover {{ background-color: {bv}; }}
+QListWidget::item:hover:!selected {{ background-color: {bv}; }}
 
 /* Scroll Bars */
 QScrollBar:vertical {{ background-color: {sf}; width: 12px; border-radius: 6px; }}
@@ -429,6 +430,7 @@ QComboBox QAbstractItemView {{
     color: {tp};
     border: 2px solid {bd};
     selection-background-color: {ap};
+    selection-color: {bg};
 }}
 
 /* Check Boxes & Radio Buttons */
@@ -493,7 +495,7 @@ QTabBar::tab {{
 }}
 
 QTabBar::tab:selected {{ background-color: {ap}; color: {bg}; }}
-QTabBar::tab:hover {{ background-color: {bv}; }}
+QTabBar::tab:hover:!selected {{ background-color: {bv}; }}
 
 /* Table Widgets */
 QTableWidget {{
