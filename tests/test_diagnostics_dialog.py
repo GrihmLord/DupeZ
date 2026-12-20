@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtCore import QPoint, QRect, QSize, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
@@ -110,12 +111,38 @@ def test_find_in_redacted_report_wraps_and_escape_returns_to_reading(qapp, resul
         dialog.close()
 
 
+@pytest.mark.parametrize("work_area", [
+    QRect(-800, 40, 800, 560),
+    QRect(0, 0, 600, 460),
+    QRect(20, 50, 1440, 900),
+])
+def test_dialog_fits_available_space_including_its_window_frame(qapp, results, monkeypatch, work_area):
+    dialog = DiagnosticsDialog(results)
+    try:
+        screen = SimpleNamespace(availableGeometry=lambda: work_area)
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        # Simulate a 32 px title bar and an 8 px border on the other sides.
+        monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+        dialog.run_again_button.show()
+        dialog.show()
+        dialog.find_input.setText("network")
+        qapp.processEvents()
+        available = work_area.size() - QSize(16, 40)
+        assert dialog.minimumSize() == QSize(620, 480).boundedTo(available)
+        assert dialog.size() == QSize(860, 680).boundedTo(available)
+        assert dialog.frameGeometry().size().boundedTo(work_area.size()) == dialog.frameGeometry().size()
+        assert dialog.rect().contains(dialog.close_button.geometry())
+        assert dialog.report_view.height() > 0
+    finally:
+        dialog.close()
+
+
 @pytest.mark.parametrize("width", [620, 860])
 def test_find_stays_in_place_as_match_controls_appear(qapp, results, width):
     dialog = DiagnosticsDialog(results)
     try:
-        dialog.resize(width, 480)
         dialog.show()
+        dialog.resize(width, 480)
         qapp.processEvents()
         field = dialog.find_input
         origin = field.mapTo(dialog, QPoint())

@@ -5,14 +5,15 @@ from __future__ import annotations
 
 import sys
 
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
+from PyQt6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
                               QWidget, QLabel, QSpinBox, QDoubleSpinBox,
                               QCheckBox, QComboBox, QLineEdit,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
                               QFrame)
-from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
-from PyQt6.QtGui import QCursor
+from PyQt6.QtCore import QEvent, QObject, QSignalBlocker, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QCursor, QKeyEvent
+from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_info, log_error
 from app.core.state import AppSettings
 
@@ -40,6 +41,18 @@ QFrame#separator { max-height: 1px; }
 QScrollArea { border: none; background: transparent; }
 """
 
+
+class _ScrollControlGuard(QObject):
+    """Let users scroll the page without editing the control under the pointer."""
+
+    def eventFilter(self, target, event) -> bool:  # noqa: N802
+        if event.type() == QEvent.Type.Wheel and not target.hasFocus():
+            QApplication.sendEvent(self.parent().viewport(), event.clone())
+            event.accept()
+            return True
+        return False
+
+
 class SettingsDialog(QDialog):
     """Theme-aware settings with readable, scrollable configuration pages."""
 
@@ -63,13 +76,27 @@ class SettingsDialog(QDialog):
         self.setWindowTitle("DupeZ Settings")
         self.setModal(True)
         self.resize(860, 680)
-        self.setMinimumSize(620, 480)
         self.setAccessibleName("DupeZ settings")
         self.setStyleSheet(SETTINGS_STYLE)
 
         self._build_ui()
+        # Enter on an editor must not trigger the first available dialog action.
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)
         self._load_settings()
         self.update_theme_info()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(620, 480))
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            button = self.focusWidget()
+            if isinstance(button, QPushButton) and not event.isAutoRepeat():
+                button.click()
+            return
+        super().keyPressEvent(event)
 
     # UI Construction
     def _build_ui(self) -> None:
@@ -460,16 +487,20 @@ class SettingsDialog(QDialog):
         hint.setWordWrap(True)
         t_lay.addWidget(hint)
 
-        # Quick theme buttons
+        # Keep the selected preference visible without relying on theme colors.
+        self._theme_buttons = {}
         qrow = QHBoxLayout()
         qrow.setSpacing(6)
         for name in themes:
             btn = QPushButton(name.title())
             btn.setObjectName("quick_theme_btn")
+            btn.setAccessibleName(name.title())
+            btn.setCheckable(True)
+            btn.setAutoExclusive(True)
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             btn.clicked.connect(lambda checked, n=name: self.apply_theme(n))
             qrow.addWidget(btn)
-            # Store references for later
+            self._theme_buttons[name] = btn
             setattr(self, f"{name.lower()}_theme_btn", btn)
         t_lay.addLayout(qrow)
 
@@ -556,6 +587,10 @@ class SettingsDialog(QDialog):
         lay.addStretch()
         w.setLayout(lay)
         scroll.setWidget(w)
+        guard = _ScrollControlGuard(scroll)
+        for control in w.findChildren((QComboBox, QSlider, QSpinBox)):
+            control.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            control.installEventFilter(guard)
         return scroll
 
     def _map_settings_group(self) -> QGroupBox:
@@ -1072,6 +1107,12 @@ class SettingsDialog(QDialog):
             current = tm.get_current_theme()
             rainbow = tm.is_rainbow_active()
 
+            # Opening Settings loads the preference without applying it.
+            selected = self.theme_combo.currentText()
+            for name, button in self._theme_buttons.items():
+                if name == selected:
+                    button.setChecked(True)
+                button.setText(("✓  " if name == selected else "") + name.title())
             self.theme_info_label.setText(f"Current theme: {current.title()}")
             self.start_rainbow_btn.setEnabled(not rainbow)
             self.stop_rainbow_btn.setEnabled(rainbow)

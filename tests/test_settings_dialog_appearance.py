@@ -5,7 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint, QPointF, QRect, Qt
+from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtTest import QSignalSpy, QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
 
@@ -132,6 +133,49 @@ def test_save_persists_rainbow_selection_and_speed(appearance, monkeypatch, tmp_
     assert reopened.speed_label.text() == "5.1"
 
 
+@pytest.mark.parametrize("name", ["theme_combo", "rainbow_speed_slider", "refresh_interval_spinbox"])
+def test_interface_wheel_scrolls_past_unfocused_controls(appearance, name):
+    manager, open_dialog = appearance
+    dialog = open_dialog()
+    dialog.tab_widget.setCurrentIndex(3)
+    dialog.resize(620, 480)
+    dialog.show()
+    dialog.activateWindow()
+    dialog.refresh_interval_spinbox.setValue(120)
+    dialog.cancel_btn.setFocus()
+    QApplication.processEvents()
+    page = dialog.tab_widget.currentWidget()
+    control = getattr(dialog, name)
+    page.ensureWidgetVisible(control)
+    bar = page.verticalScrollBar()
+    before = bar.value()
+    assert before < bar.maximum() and not control.hasFocus()
+
+    def wheel_down():
+        center = control.rect().center()
+        event = QWheelEvent(
+            QPointF(center), QPointF(control.mapToGlobal(center)), QPoint(), QPoint(0, -120),
+            Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False,
+        )
+        QApplication.sendEvent(control, event)
+        QApplication.processEvents()
+
+    wheel_down()
+    assert manager.get_current_theme() == "dark"
+    assert dialog.rainbow_speed_slider.value() == 20
+    assert dialog.refresh_interval_spinbox.value() == 120
+    assert bar.value() > before
+    assert dialog.cancel_btn.hasFocus()
+
+    control.setFocus()
+    QApplication.processEvents()
+    assert control.hasFocus()
+    value = control.currentIndex if name == "theme_combo" else control.value
+    old = value()
+    wheel_down()
+    assert value() != old
+
+
 def test_interface_speed_and_save_have_distinct_keyboard_shortcuts(appearance, monkeypatch):
     _, open_dialog = appearance
     monkeypatch.setattr(SettingsDialog, "save_settings", lambda self: self.accept())
@@ -200,3 +244,73 @@ def test_unavailable_theme_is_not_an_option(appearance):
     dialog = open_dialog(AppSettings(theme="light"))
     assert dialog.theme_combo.findText("light") == -1
     assert dialog.theme_combo.currentText() == "dark"
+    assert dialog.dark_theme_btn.isChecked()
+
+
+def test_quick_theme_selection_tracks_the_preference_and_live_preview(appearance):
+    manager, open_dialog = appearance
+    dialog = open_dialog(AppSettings(theme="light"))
+    names = ("dark", "light", "hacker", "rainbow")
+
+    def check_selection(expected):
+        assert dialog.theme_combo.currentText() == expected
+        for name in names:
+            button = getattr(dialog, f"{name}_theme_btn")
+            assert button.isChecked() == (name == expected)
+            assert button.text().startswith("✓") == button.isChecked()
+            assert button.accessibleName() == name.title()
+            assert not button.autoDefault()
+
+    check_selection("light")
+    assert manager.get_current_theme() == "dark"
+    dialog.light_theme_btn.click()
+    check_selection("light")
+    assert manager.get_current_theme() == "light"
+    dialog.theme_combo.setCurrentText("hacker")
+    check_selection("hacker")
+    dialog.start_rainbow_btn.click()
+    check_selection("rainbow")
+    dialog.stop_rainbow_btn.click()
+    check_selection("hacker")
+    dialog.dark_theme_btn.click()
+    check_selection("dark")
+
+
+def test_enter_activates_only_the_focused_settings_button(appearance, monkeypatch):
+    manager, open_dialog = appearance
+    dialog = open_dialog()
+    dialog.tab_widget.setCurrentIndex(3)
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: pytest.fail("Unexpected reset"))
+    dialog.show()
+    dialog.activateWindow()
+    QApplication.processEvents()
+    dialog.theme_combo.setCurrentText("light")
+    for field in (dialog.theme_combo, dialog.rainbow_speed_slider, dialog.refresh_interval_spinbox):
+        field.setFocus()
+        assert field.hasFocus()
+        for key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            QTest.keyClick(field, key)
+            assert manager.get_current_theme() == "light"
+            assert dialog.isVisible()
+    dialog.hacker_theme_btn.setFocus()
+    QTest.keyClick(dialog.hacker_theme_btn, Qt.Key.Key_Return)
+    assert manager.get_current_theme() == "hacker"
+    dialog.cancel_btn.setFocus()
+    QTest.keyClick(dialog.cancel_btn, Qt.Key.Key_Enter)
+    assert not dialog.isVisible()
+    assert manager.get_current_theme() == "dark"
+
+
+def test_small_desktop_keeps_settings_actions_in_view(appearance, monkeypatch):
+    _, open_dialog = appearance
+    dialog = open_dialog()
+    area = QRect(0, 0, 800, 560)
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    dialog.tab_widget.setCurrentIndex(3)
+    dialog.show()
+    QApplication.processEvents()
+    assert dialog.frameGeometry().width() <= area.width()
+    assert dialog.frameGeometry().height() <= area.height()
+    for button in (dialog.save_btn, dialog.cancel_btn, dialog.reset_btn):
+        assert dialog.rect().contains(button.geometry())
+        assert button.width() >= button.fontMetrics().horizontalAdvance(button.text())

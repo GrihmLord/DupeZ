@@ -7,7 +7,7 @@ from queue import Empty, Queue
 from threading import Event, Thread
 from typing import Any, Callable, Iterable
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QSize, Qt, QTimer
 from PyQt6.QtGui import QKeyEvent, QKeySequence, QShortcut, QTextCursor
 from PyQt6.QtWidgets import (
     QApplication,
@@ -31,6 +31,7 @@ from app.core.support_bundle import (
     sanitize_support_value,
     write_support_bundle,
 )
+from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_error, log_info
 
 __all__ = ["DiagnosticsDialog", "format_diagnostics_report"]
@@ -136,7 +137,6 @@ class DiagnosticsDialog(QDialog):
         self.setWindowTitle("DupeZ Diagnostics")
         self.setModal(True)
         self.resize(860, 680)
-        self.setMinimumSize(620, 480)
         self.setAccessibleName("DupeZ Diagnostics")
         self.setStyleSheet(_DIAGNOSTICS_STYLE)
 
@@ -213,6 +213,10 @@ class DiagnosticsDialog(QDialog):
         QWidget.setTabOrder(self.run_again_button, self.copy_button)
         QWidget.setTabOrder(self.copy_button, self.save_button)
         QWidget.setTabOrder(self.save_button, self.close_button)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(620, 480))
 
     def _add_heading_and_search(self, layout: QVBoxLayout) -> None:
         header = QHBoxLayout()

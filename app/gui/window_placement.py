@@ -1,6 +1,6 @@
-"""Persist dashboard window geometry in the user's UI preferences."""
+"""Persist dashboard geometry and fit dialogs to the available desktop."""
 
-from PyQt6.QtCore import QByteArray, QSettings
+from PyQt6.QtCore import QByteArray, QSettings, QSize
 from PyQt6.QtWidgets import QWidget
 
 from app.core.app_paths import user_root
@@ -8,6 +8,18 @@ from app.logs.logger import log_warning
 
 
 _GEOMETRY_KEY = "dashboard/geometry"
+
+
+def fit_dialog_to_screen(dialog: QWidget, minimum: QSize) -> None:
+    """Fit the client area at show time, when Qt can measure the native frame."""
+    if dialog.isMaximized() or dialog.isFullScreen():
+        return
+    frame = dialog.frameGeometry().size() - dialog.size()
+    available = dialog.screen().availableGeometry().size() - frame
+    if available.isEmpty():
+        return
+    dialog.setMinimumSize(minimum.boundedTo(available))
+    dialog.resize(dialog.size().boundedTo(available))
 
 
 def _window_settings() -> QSettings:
