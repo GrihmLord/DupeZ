@@ -4,4 +4,4 @@
 # Windows runner. Regenerate requirements-hardware-test-locked.txt with the
 # same reviewed pip-tools version used by scripts/lock-requirements.*.
 
-pytest==9.0.3
+pytest==9.2.0
