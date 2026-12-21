@@ -1,9 +1,9 @@
-"""Keyboard behavior of the Help accordion with synthetic section titles."""
+"""Keyboard behavior and reflow of the Help accordion with synthetic topics."""
 
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QLabel, QPushButton, QScrollArea, QTextEdit, QVBoxLayout, QWidget
 
 from app.gui.panels import help_panel
 from app.gui.panels.help_panel import _CollapsibleSection
@@ -163,6 +163,91 @@ def test_help_page_recovers_space_for_wrapped_headings(layout_qapp, monkeypatch)
             assert first._header.isChecked() and not second._header.isChecked()
             assert first._header.width() >= first._header.sizeHint().width()
             assert second._header.hasFocus()
+    finally:
+        page.close()
+        page.deleteLater()
+
+
+def _settle_topics(app):
+    # Rich-text size, wrapped headings and the outer scrollbar reflow in turn.
+    for _ in range(8):
+        app.processEvents()
+
+
+@pytest.mark.parametrize("template", [
+    "<p><b>Example</b></p><code>{}</code>",
+    "<table><tr><td>Name</td><td>{}</td></tr></table>",
+])
+def test_rich_body_wraps_without_clipping_or_inner_scrolling(layout_qapp, monkeypatch, template):
+    value = "LongUnicodeExample" * 12 + "📐"
+    monkeypatch.setattr(help_panel, "_SECTIONS", [("Colors", template.format(value), True)])
+    page = help_panel.HelpPanel()
+    scroll = page.findChild(QScrollArea)
+    inner = scroll.widget()
+    try:
+        page.show()
+        heights = []
+        for width in (304, 760, 304):
+            page.resize(width, 210)
+            _settle_topics(layout_qapp)
+            assert inner.width() == scroll.viewport().width()
+            body = inner.findChild(QTextEdit)
+            assert body.isReadOnly() and body.focusPolicy() == Qt.FocusPolicy.NoFocus
+            assert value in body.toPlainText()
+            assert body.horizontalScrollBar().maximum() == 0
+            assert body.verticalScrollBar().maximum() == 0
+            heights.append(body.height())
+        assert heights[0] == heights[2] > heights[1]
+    finally:
+        page.close()
+        page.deleteLater()
+
+
+@pytest.mark.parametrize("background", [False, True])
+def test_expanding_last_topic_reveals_body_and_keeps_keyboard_focus(layout_qapp, monkeypatch, background):
+    monkeypatch.setattr(help_panel, "_SECTIONS", [
+        (f"Choosing a color for a small screen, example {i}", "Example text " * 120, False)
+        for i in range(7)
+    ])
+    page = help_panel.HelpPanel()
+    scroll = page.findChild(QScrollArea)
+    first, *_, last = scroll.widget().findChildren(_CollapsibleSection)
+    try:
+        page.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, background)
+        page.resize(304, 210)
+        page.show()
+        if not background:
+            page.activateWindow()
+        first._header.setFocus()
+        _settle_topics(layout_qapp)
+        QTest.keyClick(first._header, Qt.Key.Key_End)
+        QTest.keyClick(last._header, Qt.Key.Key_Return)
+        for width, height in ((304, 210), (760, 340), (304, 200), (304, 170)):
+            page.resize(width, height)
+            _settle_topics(layout_qapp)
+            header = last._header
+            assert page.focusWidget() is header and header.isChecked()
+            top = header.mapTo(scroll.viewport(), header.rect().topLeft()).y()
+            assert top >= 0
+            assert top + header.height() + 40 <= scroll.viewport().height()
+        bar = scroll.verticalScrollBar()
+        position = bar.value()
+        QTest.keyClick(header, Qt.Key.Key_PageDown)
+        layout_qapp.processEvents()
+        assert bar.value() > position
+        QTest.keyClick(header, Qt.Key.Key_PageUp)
+        layout_qapp.processEvents()
+        assert bar.value() == position
+        QTest.keyClick(header, Qt.Key.Key_PageDown)
+        layout_qapp.processEvents()
+        reading_position = bar.value()
+        page.resize(304, 200)
+        _settle_topics(layout_qapp)
+        assert bar.value() == reading_position
+        QTest.keyClick(header, Qt.Key.Key_Space)
+        _settle_topics(layout_qapp)
+        assert page.focusWidget() is header and not header.isChecked()
+        assert not header.visibleRegion().isEmpty()
     finally:
         page.close()
         page.deleteLater()

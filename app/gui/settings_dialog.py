@@ -91,7 +91,7 @@ class SettingsDialog(QDialog):
         bar.setVisible(not compact)
         if navigation_focused:
             (self.category_combo if compact else bar).setFocus()
-        short = self.height() < 360
+        short = self.height() < 360 or (self.width() < 460 and self.height() < 420)
         if self._short != short:
             self._short = short
             # The window title still identifies Settings. Give the page the
@@ -249,7 +249,7 @@ class SettingsDialog(QDialog):
             scroll.widget().setAutoFillBackground(False)
             for button in scroll.widget().findChildren(QCheckBox):
                 CheckBoxCaption(button)
-        scroll.viewport().installEventFilter(ScrollControlGuard(scroll))
+        ScrollControlGuard.install_on(scroll)
         return scroll
 
     # --- General Tab ---
@@ -636,10 +636,6 @@ class SettingsDialog(QDialog):
         lay.addStretch()
         w.setLayout(lay)
         scroll.setWidget(w)
-        guard = ScrollControlGuard(scroll)
-        for control in w.findChildren((QComboBox, QSlider, QSpinBox)):
-            control.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            control.installEventFilter(guard)
         return scroll
 
     def _map_settings_group(self) -> QGroupBox:

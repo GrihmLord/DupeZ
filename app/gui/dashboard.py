@@ -58,6 +58,7 @@ from app.gui.app_icon import load_app_icon
 from app.gui.clumsy_control import ClumsyControlView
 from app.gui.dayz_account_tracker import DayZAccountTracker
 from app.gui.dayz_map_gui_new import DayZMapGUI, consume_prewarmed_map_gui
+from app.gui.dialogs.update_available_dialog import UpdateAvailableDialog
 from app.gui.disruption_hotkeys import DisruptionHotkeys
 from app.core.safety_policy import is_safety_dry_run
 from app.gui.network_tools import NetworkToolsView
@@ -183,7 +184,7 @@ class _WorkspacePicker(QComboBox):
         super().__init__()
         # Extension names can be much wider than the entire compact header.
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.setMinimumContentsLength(8)
+        self.setMinimumContentsLength(12)
         self.currentTextChanged.connect(self.setToolTip)
 
     def wheelEvent(self, event) -> None:  # noqa: N802
@@ -378,9 +379,13 @@ class DupeZDashboard(QMainWindow):
         version.setObjectName("shell_version")
         tb.addWidget(version)
 
+        self._admin_tag: Optional[QLabel] = None
         if _get_is_admin():
             admin_tag = QLabel("Administrator")
             admin_tag.setObjectName("shell_admin")
+            admin_tag.setAccessibleName("Administrator")
+            admin_tag.setToolTip("Administrator")
+            self._admin_tag = admin_tag
             tb.addWidget(admin_tag)
         tb.addStretch()
 
@@ -416,6 +421,7 @@ class DupeZDashboard(QMainWindow):
         hl.setSpacing(12)
 
         heading = QVBoxLayout()
+        self._heading_layout = heading
         heading.setSpacing(4)
         self._section_title = QLabel()
         self._section_title.setObjectName("shell_section")
@@ -512,6 +518,7 @@ class DupeZDashboard(QMainWindow):
         workspace = QWidget()
         workspace.setObjectName("workspace_content")
         workspace_layout = QVBoxLayout(workspace)
+        self._workspace_layout = workspace_layout
         workspace_layout.setContentsMargins(12, 12, 12, 0)
         workspace_layout.setSpacing(8)
         self._build_header(workspace_layout)
@@ -559,7 +566,8 @@ class DupeZDashboard(QMainWindow):
             self.workspace_picker.activated.connect(self.switch_view)
             self.view_stack.currentChanged.connect(self.workspace_picker.setCurrentIndex)
             self.workspace_picker.hide()
-            self._header_layout.insertWidget(0, self.workspace_picker, 1)
+            # Share the heading's stretch so hidden titles reserve no space.
+            self._heading_layout.addWidget(self.workspace_picker)
 
         workspace_layout.addWidget(self.view_stack, 1)
         cl.addWidget(workspace, 1)
@@ -575,6 +583,14 @@ class DupeZDashboard(QMainWindow):
         transfer_focus = self.workspace_picker.hasFocus() or any(
             button.hasFocus() for button in self.nav_buttons
         )
+        if self._admin_tag is not None:
+            self._admin_tag.setText("Admin" if compact else "Administrator")
+            self.title_bar.layout().setContentsMargins(*((6, 0, 6, 0) if compact else (16, 0, 8, 0)))
+            self.title_bar.layout().setSpacing(3 if compact else 6)
+        self._workspace_layout.setContentsMargins(*((6, 4, 6, 0) if compact else (12, 12, 12, 0)))
+        self._workspace_layout.setSpacing(4 if compact else 8)
+        self._header_layout.setContentsMargins(*((6, 4, 6, 4) if compact else (16, 10, 16, 10)))
+        self._header_layout.setSpacing(6 if compact else 12)
         self.sidebar_rail.setVisible(not compact)
         self.workspace_picker.setVisible(compact)
         for label in (self._section_title, self._section_caption, self.cpu_label, self.ram_label):
@@ -1053,6 +1069,7 @@ class DupeZDashboard(QMainWindow):
         self.status_bar.addPermanentWidget(self.disruption_status_label)
 
         self._gpu_tier_label = QLabel()
+        self._gpu_tier_label.setContentsMargins(0, 0, 2, 0)
         self._gpu_tier_label.setAccessibleName("Map renderer status")
         self.status_bar.addPermanentWidget(self._gpu_tier_label)
         self._refresh_map_status()
@@ -1081,7 +1098,7 @@ class DupeZDashboard(QMainWindow):
             text = {"failed": "Failed", "crashed": "Crashed"}.get(status, "Unavailable")
             tooltip = "Embedded map unavailable. Open the Map view for details."
             state = "warning"
-        label.setText(f"  Map: {text}")
+        label.setText(f"Map: {text}")
         label.setToolTip(tooltip)
         label.setAccessibleDescription(tooltip)
         if label.property("uiState") != state:
@@ -2012,34 +2029,17 @@ class DupeZDashboard(QMainWindow):
                     f"Could not check for updates:\n{result['error']}",
                 )
             elif result.get("update_available"):
-                msg = QMessageBox(self)
-                msg.setWindowTitle("Update Available")
-                msg.setIcon(QMessageBox.Icon.Information)
-                msg.setText(
-                    f"DupeZ v{result['latest_version']} is available!\n"
-                    f"You're running v{result['current_version']}."
+                prompt = UpdateAvailableDialog(
+                    self, result["latest_version"], result["current_version"],
+                    result.get("release_notes") or "",
                 )
-                notes = result.get("release_notes", "")
-                if notes:
-                    # Truncate very long release notes
-                    if len(notes) > 400:
-                        notes = notes[:400] + "..."
-                    msg.setInformativeText(notes)
-
-                btn_install = msg.addButton(
-                    "Download && Install", QMessageBox.ButtonRole.AcceptRole)
-                btn_browser = msg.addButton(
-                    "Open in Browser", QMessageBox.ButtonRole.ActionRole)
-                msg.addButton(QMessageBox.StandardButton.Cancel)
-
-                msg.exec()
-                clicked = msg.clickedButton()
-
+                prompt.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+                choice = prompt.exec()
                 if generation != self._update_generation:
                     return
-                if clicked is btn_install:
+                if choice == UpdateAvailableDialog.INSTALL:
                     self._do_auto_update()
-                elif clicked is btn_browser:
+                elif choice == UpdateAvailableDialog.BROWSER:
                     updater.open_download()
             else:
                 version = result.get("current_version") or CURRENT_VERSION

@@ -146,9 +146,15 @@ class AuditWebhookDialog(QDialog):
         self.rate_limit_spinbox.setSuffix(" events/min")
         self.rate_limit_spinbox.setAccessibleName("Webhook rate limit")
         form.addRow("Rate limit:", self.rate_limit_spinbox)
+        # WrapLongRows can cut the field short by the column gap. Include
+        # that gap in the measured labels so it wraps before clipping text.
+        form.setHorizontalSpacing(0)
+        for field in (self.url_input, self.reveal_checkbox, self.kind_combo, self.rate_limit_spinbox):
+            form.labelForField(field).setContentsMargins(0, 0, 6, 0)
         layout.addLayout(form)
 
         self.action_status = QLabel("No configuration action has run yet.")
+        self.action_status.setProperty("role", "status")
         self.action_status.setWordWrap(True)
         self.action_status.setTextFormat(Qt.TextFormat.PlainText)
         self.action_status.setAccessibleName("Webhook action status")
@@ -175,11 +181,7 @@ class AuditWebhookDialog(QDialog):
         scroll.setWidget(page)
         scroll.viewport().setAutoFillBackground(False)
         page.setAutoFillBackground(False)
-        guard = ScrollControlGuard(scroll)
-        scroll.viewport().installEventFilter(guard)
-        for control in (self.kind_combo, self.rate_limit_spinbox):
-            control.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            control.installEventFilter(guard)
+        ScrollControlGuard.install_on(scroll)
 
         footer = QHBoxLayout()
         footer.addWidget(self.action_status, 1)
@@ -197,6 +199,14 @@ class AuditWebhookDialog(QDialog):
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
         fit_dialog_to_screen(self, QSize(360, 400))
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        # Keep the longest type visible beside the label and vertical scrollbar.
+        compact = self.width() < 360 or self.height() < 270
+        margins = (6, 4, 6, 4) if compact else (12, 12, 12, 12)
+        self.layout().setContentsMargins(*margins)
+        self.layout().setSpacing(4 if compact else 6)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -229,10 +239,12 @@ class AuditWebhookDialog(QDialog):
         self._scrub_secret_field()
         super().done(result)
 
-    def _set_action_status(self, message: str, *, success: bool) -> None:
+    def _set_action_status(self, message: str, *, success: bool | None) -> None:
         self.action_status.setText(message)
-        color = "#14833b" if success else "#b42318"
-        self.action_status.setStyleSheet(f"color: {color};")
+        tone = None if success is None else ("ready" if success else "danger")
+        self.action_status.setProperty("uiState", tone)
+        self.action_status.style().unpolish(self.action_status)
+        self.action_status.style().polish(self.action_status)
 
     def refresh_status(self) -> bool:
         """Read and display only URL-free backend status fields."""
@@ -398,9 +410,9 @@ class AuditWebhookDialog(QDialog):
             )
             return False
         if not confirmed:
-            self.action_status.setStyleSheet("")
-            self.action_status.setText(
-                "Credential removal canceled; configuration was not changed."
+            self._set_action_status(
+                "Credential removal canceled; configuration was not changed.",
+                success=None,
             )
             return False
 

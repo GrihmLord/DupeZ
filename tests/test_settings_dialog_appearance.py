@@ -8,7 +8,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QPoint, QPointF, QRect, Qt
 from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtTest import QSignalSpy, QTest
-from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QLabel, QMessageBox
+from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QDialog, QLabel, QMessageBox
 
 from app.core.state import AppSettings, AppState
 from app.gui.settings_dialog import SettingsDialog
@@ -141,6 +141,59 @@ def _wheel_down(control):
     )
     QApplication.sendEvent(control, event)
     QApplication.processEvents()
+
+
+@pytest.mark.parametrize("index,name", [
+    (0, "max_devices_spinbox"), (0, "log_level_combo"),
+    (1, "ping_timeout_spinbox"), (2, "kill_switch_poll_interval_spinbox"),
+    (5, "cache_duration_spinbox"),
+])
+def test_wheel_in_a_short_form_does_not_edit_unfocused_fields(appearance, index, name):
+    _, open_dialog = appearance
+    dialog = open_dialog()
+    dialog.tab_widget.setCurrentIndex(index)
+    dialog.show()
+    dialog.activateWindow()
+    dialog.setMinimumSize(304, 200)
+    dialog.resize(304, 200)
+    dialog.cancel_btn.setFocus()
+    QApplication.processEvents()
+    page = dialog.tab_widget.currentWidget()
+    field = getattr(dialog, name)
+    bar = page.verticalScrollBar()
+    # Include the last row, where there is nowhere further to scroll.
+    page.ensureWidgetVisible(field, 0, 0)
+    before = bar.value()
+    value = field.currentIndex if isinstance(field, QComboBox) else field.value
+    initial = value()
+    _wheel_down(field)
+    assert value() == initial
+    assert dialog.cancel_btn.hasFocus()
+    assert bar.value() > before or before == bar.maximum()
+    assert field.focusPolicy() == Qt.FocusPolicy.StrongFocus
+
+
+def test_backtab_from_footer_reveals_last_field_on_every_page(layout_qapp, appearance):
+    _, open_dialog = appearance
+    dialog = open_dialog()
+    dialog.show()
+    dialog.activateWindow()
+    dialog.setMinimumSize(304, 200)
+    dialog.resize(304, 200)
+    tabs = dialog.tab_widget
+    for index in range(tabs.count()):
+        tabs.setCurrentIndex(index)
+        page = tabs.currentWidget()
+        dialog.reset_btn.setFocus()
+        layout_qapp.processEvents()
+        page.verticalScrollBar().setValue(0)
+        QTest.keyClick(dialog.reset_btn, Qt.Key.Key_Backtab)
+        for _ in range(3):
+            layout_qapp.processEvents()
+        field = dialog.focusWidget()
+        view = page.viewport()
+        assert view.isAncestorOf(field), index
+        assert view.rect().contains(field.rect().translated(field.mapTo(view, QPoint()))), index
 
 
 @pytest.mark.parametrize("name", ["theme_combo", "rainbow_speed_slider", "refresh_interval_spinbox"])
@@ -371,7 +424,7 @@ def test_short_settings_window_leaves_space_for_every_category(layout_qapp, appe
     dialog.show()
     tabs = dialog.tab_widget
     actions = (dialog.reset_btn, dialog.cancel_btn, dialog.save_btn)
-    for width, height in ((304, 230), (320, 270), (560, 240), (840, 590), (304, 230)):
+    for width, height in ((304, 230), (320, 270), (340, 360), (360, 400), (560, 240), (840, 590), (304, 230)):
         dialog.resize(width, height)
         for index in range(tabs.count()):
             tabs.setCurrentIndex(index)
@@ -380,6 +433,8 @@ def test_short_settings_window_leaves_space_for_every_category(layout_qapp, appe
             pane = tabs.currentWidget()
             assert (dialog.width(), dialog.height()) == (width, height)
             assert pane.viewport().height() >= 80, (width, height, index)
+            if height in (360, 400):
+                assert pane.viewport().height() >= height // 2
             assert pane.horizontalScrollBar().maximum() == 0, (width, height, index)
             for button in actions:
                 assert button.width() >= button.sizeHint().width()

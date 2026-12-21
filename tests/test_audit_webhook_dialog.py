@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict
+from pathlib import Path
 from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtCore import QPoint, QRect, Qt
+from PyQt6.QtCore import QPoint, QPointF, QRect, QSize, Qt
+from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QScrollArea
 
@@ -111,6 +113,90 @@ def test_compact_layout_keeps_footer_and_focused_fields_visible(layout_qapp, mon
             assert dialog.close_button.hasFocus()
         assert backend.provision_calls == backend.enabled_calls == []
         assert backend.clear_calls == 0
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+
+
+def test_short_form_reveals_both_ends_when_tabbing_from_footer(layout_qapp, monkeypatch):
+    backend = _Backend(configured=True, enabled=True)
+    backend.state["kind"] = "generic"
+    dialog = _dialog(backend)
+    try:
+        theme = Path(__file__).resolve().parents[1] / "app" / "themes" / "dark.qss"
+        stylesheet = theme.read_text(encoding="utf-8")
+        dialog.setStyleSheet(stylesheet)
+        screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, 320, 240))
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+        dialog.show()
+        dialog.activateWindow()
+        scroll = dialog.findChild(QScrollArea)
+        bar = scroll.verticalScrollBar()
+        for width, height in ((304, 200), (620, 430), (304, 200)):
+            dialog.resize(width, height)
+            for _ in range(4):
+                layout_qapp.processEvents()
+            assert dialog.size() == QSize(width, height)
+            assert not scroll.horizontalScrollBar().maximum()
+            assert dialog.kind_combo.width() >= dialog.kind_combo.minimumSizeHint().width()
+            if height == 430:
+                continue
+            assert bar.maximum() > 0
+            for key, start, field in (
+                (Qt.Key.Key_Tab, bar.maximum(), dialog.url_input),
+                (Qt.Key.Key_Backtab, 0, dialog.clear_button),
+            ):
+                dialog.close_button.setFocus()
+                bar.setValue(start)
+                QTest.keyClick(dialog.close_button, key)
+                for _ in range(4):
+                    layout_qapp.processEvents()
+                assert field.hasFocus()
+                bounds = QRect(field.mapTo(scroll.viewport(), QPoint()), field.size())
+                assert scroll.viewport().rect().contains(bounds)
+
+        # Check both sides of the form's wrap point with larger text.
+        dialog.setStyleSheet(stylesheet + "\nQComboBox, QLabel { font-size: 15px; }")
+        for width in range(304, 361, 4):
+            dialog.resize(width, 200)
+            layout_qapp.processEvents()
+            assert dialog.kind_combo.width() >= dialog.kind_combo.minimumSizeHint().width()
+            assert not scroll.horizontalScrollBar().maximum()
+
+        assert backend.provision_calls == backend.enabled_calls == []
+        assert backend.clear_calls == 0
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+
+
+def test_unfocused_wheel_scrolls_without_changing_webhook_fields(layout_qapp):
+    backend = _Backend()
+    dialog = _dialog(backend)
+    try:
+        dialog.show()
+        dialog.activateWindow()
+        dialog.setMinimumSize(304, 200)
+        dialog.resize(304, 200)
+        dialog.close_button.setFocus()
+        layout_qapp.processEvents()
+        scroll = dialog.findChild(QScrollArea)
+        bar = scroll.verticalScrollBar()
+        for editor in (dialog.kind_combo, dialog.rate_limit_spinbox):
+            scroll.ensureWidgetVisible(editor, 0, 4)
+            before = bar.value()
+            center = editor.rect().center()
+            wheel = QWheelEvent(
+                QPointF(center), QPointF(editor.mapToGlobal(center)), QPoint(), QPoint(0, -120),
+                Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False,
+            )
+            layout_qapp.sendEvent(editor, wheel)
+            layout_qapp.processEvents()
+            assert bar.value() > before
+            assert dialog.close_button.hasFocus()
+            assert dialog.kind_combo.currentIndex() == 0
+            assert dialog.rate_limit_spinbox.value() == 30
     finally:
         dialog.close()
         dialog.deleteLater()
@@ -220,6 +306,7 @@ def test_apply_passes_secret_only_to_backend_then_scrubs_ui_and_logs(
         )
         assert secret not in displayed
         assert "successfully" in dialog.action_status.text().lower()
+        assert dialog.action_status.property("uiState") == "ready"
     finally:
         dialog.close()
 
@@ -257,6 +344,7 @@ def test_clear_requires_confirmation_and_cancel_attempts_no_removal(
 
     dialog = _dialog(backend, clear_confirmation=decline)
     try:
+        dialog._set_action_status("Sample failure", success=False)
         dialog.url_input.setText(_secret_url())
 
         assert dialog.clear_webhook() is False
@@ -265,6 +353,7 @@ def test_clear_requires_confirmation_and_cancel_attempts_no_removal(
         assert backend.clear_calls == 0
         assert dialog.url_input.text() == ""
         assert "canceled" in dialog.action_status.text().lower()
+        assert not dialog.action_status.property("uiState")
     finally:
         dialog.close()
 
@@ -321,6 +410,7 @@ def test_backend_failures_are_fixed_generic_messages_without_secrets(
             result = dialog.clear_webhook()
 
         feedback = dialog.action_status.text()
+        assert dialog.action_status.property("uiState") == "danger"
         assert result is False
         assert "failed" in feedback.lower() or "could not" in feedback.lower()
         assert secret not in feedback

@@ -9,7 +9,7 @@ from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt, pyqtSignal
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
     QApplication, QDialog, QLabel, QMessageBox, QPushButton, QScrollArea,
-    QStyle, QStyleOptionButton, QTableWidget, QTableWidgetItem, QWidget,
+    QStyle, QStyleOptionButton, QStyleOptionComboBox, QTableWidget, QTableWidgetItem, QWidget,
 )
 
 from app.__version__ import __version__
@@ -45,7 +45,12 @@ def extension_name():
 
 
 @pytest.fixture
-def workspace(monkeypatch, request, tmp_path, layout_qapp, extension_name):
+def show_admin_tag():
+    return False
+
+
+@pytest.fixture
+def workspace(monkeypatch, request, tmp_path, layout_qapp, extension_name, show_admin_tag):
     monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path))
     app = layout_qapp
     old_style = app.styleSheet()
@@ -57,7 +62,7 @@ def workspace(monkeypatch, request, tmp_path, layout_qapp, extension_name):
     monkeypatch.setattr(dashboard, "DayZAccountTracker", _AccountsView)
     monkeypatch.setattr(dashboard, "NetworkToolsView", lambda **_kwargs: QWidget())
     monkeypatch.setattr(dashboard, "HelpPanel", QWidget)
-    monkeypatch.setattr(dashboard, "_get_is_admin", lambda: False)
+    monkeypatch.setattr(dashboard, "_get_is_admin", lambda: show_admin_tag)
     monkeypatch.setattr(dashboard.DupeZDashboard, "_setup_tray", lambda self: setattr(self, "tray_icon", None))
     for method in ("_setup_tray_hotkey", "_setup_disruption_hotkeys",
                    "_register_gui_toast", "_check_npcap_on_startup"):
@@ -221,6 +226,64 @@ def test_compact_dry_run_preserves_selection_and_safety_status(workspace, width,
     workspace.resize(width, height)
     QApplication.processEvents()
     assert picker.currentText() == "Getting Started"
+
+
+@pytest.mark.parametrize("show_admin_tag", [False, True])
+@pytest.mark.parametrize("area", [QRect(0, 0, 304, 240), QRect(0, 0, 320, 320)])
+def test_tiny_work_area_keeps_page_names_and_shell_readable(workspace, monkeypatch, area, show_admin_tag):
+    monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    workspace._fit_window_to_screen(initial=True)
+    workspace.device_status_label.setText("Devices: 12")
+    workspace.map_view.manual_url_ready = False
+    workspace._refresh_map_status()
+    picker = workspace.workspace_picker
+    workspace.activateWindow()
+    picker.setFocus()
+    QApplication.processEvents()
+    for theme in ("dark", "hacker", "light", "rainbow"):
+        assert theme_manager.get_theme_manager().apply_theme(theme)
+        QApplication.processEvents()
+        assert workspace.geometry() == area
+        assert workspace.view_stack.height() >= 80
+        assert workspace.status_indicator.text() == "Dry run"
+        option = QStyleOptionComboBox()
+        picker.initStyleOption(option)
+        field = picker.style().subControlRect(
+            QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxEditField, picker
+        )
+        for index, button in enumerate(workspace.nav_buttons):
+            QTest.keyClick(picker, Qt.Key.Key_Down if index else Qt.Key.Key_Home)
+            assert picker.hasFocus()
+            assert workspace.view_stack.currentIndex() == index
+            assert picker.currentText() == button.accessibleName()
+            assert field.width() >= picker.fontMetrics().horizontalAdvance(picker.currentText())
+        for widget in (
+            *workspace.title_bar.findChildren(QLabel), workspace.btn_close, workspace.status_indicator,
+            workspace.device_status_label, workspace.disruption_status_label, workspace._gpu_tier_label,
+        ):
+            assert workspace.rect().contains(QRect(widget.mapTo(workspace, QPoint()), widget.size()))
+            assert widget.width() >= widget.minimumSizeHint().width(), widget.objectName()
+    if show_admin_tag:
+        admin = workspace.title_bar.findChild(QLabel, "shell_admin")
+        assert admin.text() == "Admin"
+        assert admin.accessibleName() == "Administrator"
+        workspace.resize(900, 600)
+        QApplication.processEvents()
+        assert admin.text() == "Administrator"
+
+
+def test_tiny_work_area_keeps_wrapped_recovery_notice_readable(workspace, monkeypatch):
+    area = QRect(0, 0, 304, 240)
+    monkeypatch.setattr(workspace, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    workspace.controller.get_startup_health = lambda: {"recovery_blocked": True}
+    workspace._apply_startup_health()
+    workspace._fit_window_to_screen(initial=True)
+    QApplication.processEvents()
+    state = workspace.status_indicator
+    assert state.text() == "SAFE MODE · Network disabled"
+    assert state.height() >= state.heightForWidth(state.width())
+    assert state.geometry().left() > workspace.workspace_picker.geometry().right()
+    assert workspace.view_stack.height() >= 60
 
 
 def test_title_and_about_show_the_running_build_version(workspace, monkeypatch):

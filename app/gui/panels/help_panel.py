@@ -10,6 +10,8 @@ who has never used a network tool can understand exactly what to do.
 
 from __future__ import annotations
 
+from math import ceil
+
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QCursor, QTextLayout, QTextOption
 from PyQt6.QtWidgets import (
@@ -17,6 +19,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -52,11 +55,12 @@ QPushButton:focus {
 """
 
 _BODY_QSS = f"""
-QLabel {{
+QTextEdit {{
     background: transparent;
+    border: none;
     color: {_TEXT};
+    font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
-    line-height: 1.6;
     padding: 0;
 }}
 """
@@ -185,8 +189,57 @@ class _CollapsibleSection(QWidget):
 
 # ── Help Content Builder ──────────────────────────────────────────
 
+class _HelpText(QTextEdit):
+    """Wrap even long tokens in trusted topic markup and let the page scroll."""
+
+    def __init__(self, html: str) -> None:
+        super().__init__()
+        self.setReadOnly(True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setStyleSheet(_BODY_QSS)
+        self.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.document().setDocumentMargin(0)
+        self.setHtml(html)
+        self.document().documentLayout().documentSizeChanged.connect(self._fit_text)
+
+    def _fit_text(self, size) -> None:
+        self.setFixedHeight(ceil(size.height()))
+
+
+class _HelpScrollArea(QScrollArea):
+    """Keep a focused header and the start of its body in view on reflow."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._scrolled_past = None
+        self.verticalScrollBar().valueChanged.connect(self._remember_scroll)
+        self.verticalScrollBar().rangeChanged.connect(self._reveal_topic)
+
+    def _remember_scroll(self) -> None:
+        # Resizing while reading a long topic should not jump back to the title.
+        header = self.focusWidget()
+        reading = isinstance(header, QPushButton) and header.isChecked() and header.visibleRegion().isEmpty()
+        self._scrolled_past = header if reading else None
+
+    def _reveal_topic(self) -> None:
+        header = self.focusWidget()
+        if not header or header is not self.window().focusWidget():
+            return
+        section = header.parentWidget()
+        if not isinstance(section, _CollapsibleSection) or header is not section._header:
+            return
+        if header is self._scrolled_past and header.isChecked():
+            return
+        top = header.mapTo(self.widget(), header.rect().topLeft()).y()
+        # Include a few lines below the heading when a topic opens at the bottom.
+        height = min(self.viewport().height(), header.height() + (72 if header.isChecked() else 0))
+        self.ensureVisible(0, top + height // 2, 0, height // 2)
+
+
 def _styled_body(html: str) -> QWidget:
-    """Wrap HTML text in a styled QLabel inside a container."""
+    """Put a read-only topic in a padded container."""
     container = QWidget()
     container.setObjectName("help_section_body")
     # The rich-text spans use light foreground colors in every theme.
@@ -196,12 +249,7 @@ def _styled_body(html: str) -> QWidget:
     )
     lay = QVBoxLayout(container)
     lay.setContentsMargins(16, 12, 16, 14)
-    lbl = QLabel(html)
-    lbl.setWordWrap(True)
-    lbl.setTextFormat(Qt.TextFormat.RichText)
-    lbl.setStyleSheet(_BODY_QSS)
-    lbl.setOpenExternalLinks(True)
-    lay.addWidget(lbl)
+    lay.addWidget(_HelpText(html))
     return container
 
 
@@ -869,7 +917,7 @@ class HelpPanel(QWidget):
         root.setSpacing(0)
 
         # Scroll area
-        scroll = QScrollArea()
+        scroll = _HelpScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setFrameShape(QFrame.Shape.NoFrame)

@@ -11,12 +11,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QApplication, QMainWindow, QMessageBox
+from PyQt6.QtCore import QPoint, QRect, QSize, Qt, QTimer
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QMainWindow, QMessageBox, QPushButton
 
 from app.core import updater as updater_module
 from app.gui import dashboard as dashboard_module
 from app.gui.dashboard import DupeZDashboard
+from app.gui.dialogs.update_available_dialog import UpdateAvailableDialog
 
 
 @pytest.fixture(scope="module")
@@ -181,6 +183,7 @@ def test_update_status_displays_running_and_published_versions(qapp, updater_ui,
 @pytest.mark.parametrize("choice", ["install", "browser", "cancel"])
 def test_update_prompt_preserves_explicit_choice(qapp, updater_ui, monkeypatch, choice):
     window, fake, _messages = updater_ui
+    show_prompt = UpdateAvailableDialog.exec
     chosen = []
 
     def choose(dialog):
@@ -193,12 +196,13 @@ def test_update_prompt_preserves_explicit_choice(qapp, updater_ui, monkeypatch, 
             "browser": "Open in Browser",
             "cancel": "Cancel",
         }[choice]
-        chosen.append(next(button for button in dialog.buttons() if button.text() == text))
-        return 0
+        button = next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
+        chosen.append(button.text())
+        QTimer.singleShot(0, button.click)
+        return show_prompt(dialog)
 
     main_thread = threading.get_ident()
-    monkeypatch.setattr(QMessageBox, "exec", choose)
-    monkeypatch.setattr(QMessageBox, "clickedButton", lambda _dialog: chosen[0])
+    monkeypatch.setattr(UpdateAvailableDialog, "exec", choose)
     window._check_for_updates()
     _in_worker(lambda: fake.checks[0]({
         "update_available": True,
@@ -208,9 +212,53 @@ def test_update_prompt_preserves_explicit_choice(qapp, updater_ui, monkeypatch, 
     }))
     _pump_until(qapp, lambda: not window._update_check_in_flight)
 
+    assert len(chosen) == 1 and not _messages
     assert len(fake.downloads) == (1 if choice == "install" else 0)
     assert fake.browser_opens == (1 if choice == "browser" else 0)
     assert window._update_download_in_flight is (choice == "install")
+
+
+@pytest.mark.parametrize(
+    "notes", ["", "<b>Literal text</b> " + "x" * 550, "Sample line\n" * 40],
+    ids=["empty", "literal", "multiline"],
+)
+def test_release_notes_fit_short_desktops_and_cannot_trigger_a_choice(
+    layout_qapp, updater_ui, monkeypatch, notes,
+):
+    window, fake, _ = updater_ui
+    dialog = UpdateAvailableDialog(window, "5.9.0", "5.8.0", notes)
+    screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, 320, 240))
+    monkeypatch.setattr(dialog, "screen", lambda: screen)
+    monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+    dialog.show()
+    dialog.activateWindow()
+    summary = dialog.summary
+    assert summary.isReadOnly()
+    assert "v5.9.0" in summary.toPlainText() and "v5.8.0" in summary.toPlainText()
+    if notes:
+        assert summary.toPlainText().endswith(notes[:400] + "…")
+    buttons = (dialog.install_button, dialog.browser_button, dialog.cancel_button)
+    for width, height in ((304, 200), (620, 320), (320, 220)):
+        dialog.resize(width, height)
+        for _ in range(4):
+            layout_qapp.processEvents()
+        assert dialog.size() == QSize(width, height)
+        assert summary.viewport().height() >= 2 * summary.fontMetrics().height()
+        assert not summary.horizontalScrollBar().maximum()
+        for button in buttons:
+            bounds = QRect(button.mapTo(dialog, QPoint()), button.size())
+            assert dialog.rect().contains(bounds) and not summary.geometry().intersects(bounds)
+            assert button.width() >= button.minimumSizeHint().width()
+            assert button.height() >= button.minimumSizeHint().height()
+            assert not button.autoDefault() and not button.isDefault()
+    if notes:
+        QTest.keyClick(summary, Qt.Key.Key_End, Qt.KeyboardModifier.ControlModifier)
+        assert summary.verticalScrollBar().value() > 0
+    QTest.keyClick(summary, Qt.Key.Key_Return)
+    assert dialog.isVisible()
+    QTest.keyClick(summary, Qt.Key.Key_Escape)
+    assert not dialog.isVisible() and dialog.result() == 0
+    assert fake.downloads == [] and fake.browser_opens == 0
 
 
 @pytest.mark.parametrize("result", [{"error": "offline"}, None])
