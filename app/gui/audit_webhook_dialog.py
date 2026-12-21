@@ -4,18 +4,20 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QKeyEvent, QKeySequence
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -27,6 +29,9 @@ from app.core.audit_webhook_config import (
     configure_audit_webhook_enabled,
     provision_audit_webhook,
 )
+from app.gui.responsive_grid import ResponsiveGrid
+from app.gui.scroll_controls import ScrollControlGuard
+from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_error, log_info
 
 __all__ = ["AuditWebhookDialog", "SecretUrlLineEdit"]
@@ -87,7 +92,16 @@ class AuditWebhookDialog(QDialog):
         self.resize(620, 430)
         self.setAccessibleName("Audit webhook configuration")
 
-        layout = QVBoxLayout(self)
+        root = QVBoxLayout(self)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        root.addWidget(scroll, 1)
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(2, 2, 6, 2)
+        layout.setSpacing(6)
         notice = QLabel(
             "The webhook URL is a bearer credential. DupeZ seals it in the "
             "current user's secret store and never displays the stored value."
@@ -103,10 +117,11 @@ class AuditWebhookDialog(QDialog):
         layout.addWidget(self.configuration_status)
 
         form = QFormLayout()
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         self.url_input = SecretUrlLineEdit()
-        self.url_input.setPlaceholderText(
-            "Paste the complete allowlisted HTTPS webhook URL"
-        )
+        self.url_input.setPlaceholderText("Allowlisted HTTPS URL")
+        self.url_input.setToolTip("Paste the complete allowlisted HTTPS webhook URL")
         self.url_input.setAccessibleName("Audit webhook secret URL")
         self.url_input.setAccessibleDescription(
             "Bearer credential entry; hidden by default and never copied"
@@ -137,40 +152,63 @@ class AuditWebhookDialog(QDialog):
         self.action_status.setWordWrap(True)
         self.action_status.setTextFormat(Qt.TextFormat.PlainText)
         self.action_status.setAccessibleName("Webhook action status")
-        layout.addWidget(self.action_status)
 
-        first_row = QHBoxLayout()
         self.apply_button = QPushButton("&Apply and Enable")
         self.apply_button.setAccessibleName("Apply and enable audit webhook")
         self.apply_button.clicked.connect(self.apply_and_enable)
-        first_row.addWidget(self.apply_button)
 
         self.enable_button = QPushButton("Enable &Existing")
         self.enable_button.setAccessibleName("Enable existing audit webhook")
         self.enable_button.clicked.connect(self.enable_existing)
-        first_row.addWidget(self.enable_button)
 
         self.disable_button = QPushButton("&Disable")
         self.disable_button.setAccessibleName("Disable audit webhook")
         self.disable_button.clicked.connect(self.disable_webhook)
-        first_row.addWidget(self.disable_button)
-        layout.addLayout(first_row)
-
-        second_row = QHBoxLayout()
         self.clear_button = QPushButton("&Remove Credential…")
         self.clear_button.setAccessibleName(
             "Remove sealed audit webhook credential"
         )
         self.clear_button.clicked.connect(self.clear_webhook)
-        second_row.addWidget(self.clear_button)
-        second_row.addStretch()
+        actions = [self.apply_button, self.enable_button, self.disable_button, self.clear_button]
+        layout.addWidget(ResponsiveGrid(actions, (2,), 8))
+        layout.addStretch()
+        scroll.setWidget(page)
+        scroll.viewport().setAutoFillBackground(False)
+        page.setAutoFillBackground(False)
+        guard = ScrollControlGuard(scroll)
+        scroll.viewport().installEventFilter(guard)
+        for control in (self.kind_combo, self.rate_limit_spinbox):
+            control.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            control.installEventFilter(guard)
+
+        footer = QHBoxLayout()
+        footer.addWidget(self.action_status, 1)
         self.close_button = QPushButton("Close")
         self.close_button.setAccessibleName("Close audit webhook configuration")
         self.close_button.clicked.connect(self.reject)
-        second_row.addWidget(self.close_button)
-        layout.addLayout(second_row)
+        footer.addWidget(self.close_button)
+        root.addLayout(footer)
+        # Editing a field must never invoke the first enabled action on Enter.
+        for button in (*actions, self.close_button):
+            button.setAutoDefault(False)
 
         self.refresh_status()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(360, 400))
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            button = self.focusWidget()
+            if (
+                isinstance(button, QPushButton)
+                and not event.isAutoRepeat()
+                and event.modifiers() in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier)
+            ):
+                button.click()
+            return
+        super().keyPressEvent(event)
 
     def _set_revealed(self, revealed: bool) -> None:
         mode = (

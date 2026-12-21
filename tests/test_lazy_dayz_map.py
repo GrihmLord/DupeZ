@@ -6,12 +6,13 @@ from types import SimpleNamespace
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QLabel, QScrollArea, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from app.gui.lazy_dayz_map import LazyDayZMapGUI
 from app.gui import lazy_dayz_map as lazy_module
+from app.gui.manual_map_notice import ManualMapNotice
 
 
 @pytest.fixture(autouse=True)
@@ -180,6 +181,76 @@ def test_manual_notice_can_scroll_on_short_narrow_pages(layout_qapp, monkeypatch
         lazy.close()
         lazy.deleteLater()
         layout_qapp.processEvents()
+
+
+def test_notice_selects_the_whole_unicode_address_and_ignores_other_text(layout_qapp):
+    label = ManualMapNotice()
+    address = "https://example.invalid/📐/sample"
+    try:
+        label.show_address("📍 Example only.", address)
+        label.select_address()
+        assert label.selectedText() == address
+        assert label.selected_address_y() is not None
+        label.show_address("📍 Example only.", address)
+        assert label.selectedText() == address
+        label.show_address("Example only.", "https://example.invalid/other")
+        assert not label.hasSelectedText()
+        label.setSelection(0, 4)
+        assert label.selected_address_y() is None
+        label.show_address("Example only.", address, "Close the preview.")
+        label.select_address()
+        assert label.selected_address_y() is None
+        assert not label.hasSelectedText()
+    finally:
+        label.deleteLater()
+
+
+def test_keyboard_focus_reveals_the_address_on_short_pages(layout_qapp, monkeypatch):
+    reason = "This browser is unavailable. " * 6
+    monkeypatch.setattr(
+        lazy_module, "assess_webengine_security",
+        lambda: SimpleNamespace(allowed=False, reason=reason),
+    )
+    window = QWidget()
+    layout = QVBoxLayout(window)
+    layout.setContentsMargins(0, 0, 0, 0)
+    previous, following = QPushButton("Previous"), QPushButton("Following")
+    page = LazyDayZMapGUI(map_factory=lambda: pytest.fail("Unexpected browser construction"))
+    for widget in (previous, page, following):
+        layout.addWidget(widget)
+    try:
+        window.resize(360, 180)
+        window.show()
+        window.activateWindow()
+        layout_qapp.processEvents()
+        label = page._status
+        scroll = page.findChild(QScrollArea)
+        assert scroll.verticalScrollBar().maximum() > 0
+        for source, key in ((previous, Qt.Key.Key_Tab), (following, Qt.Key.Key_Backtab)):
+            source.setFocus()
+            scroll.verticalScrollBar().setValue(0)
+            QTest.keyClick(source, key)
+            for width in (360, 320, 540, 360):
+                window.resize(width, 180)
+                for _ in range(4):
+                    layout_qapp.processEvents()
+                assert label.hasFocus()
+                assert label.selectedText() == "https://izurvive.com/chernarusplussatmap"
+                # The address occupies its own line after the wrapped instructions.
+                metrics = label.fontMetrics()
+                through_address = label.text().split(label.selectedText())[0] + label.selectedText()
+                lines = metrics.boundingRect(
+                    label.contentsRect(), Qt.TextFlag.TextWordWrap, through_address
+                )
+                bottom = label.mapTo(scroll.viewport(), QPoint(0, lines.bottom())).y()
+                assert metrics.height() <= bottom < scroll.viewport().height()
+            QTest.keyClick(label, Qt.Key.Key_PageUp)
+            scroll.verticalScrollBar().setValue(0)
+            layout_qapp.processEvents()
+            assert scroll.verticalScrollBar().value() == 0
+    finally:
+        window.close()
+        window.deleteLater()
 
 
 def test_denied_retry_reports_mounted_manual_url_after_factory_failure(

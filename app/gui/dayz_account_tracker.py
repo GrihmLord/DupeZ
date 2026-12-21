@@ -18,8 +18,8 @@ from copy import deepcopy
 from datetime import datetime
 from typing import Any, Dict, Iterator, List, Optional, Set
 
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QAction, QColor, QFont
+from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt, QTimer
+from PyQt6.QtGui import QAction, QColor, QFont, QPainter
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -45,6 +45,7 @@ from PyQt6.QtWidgets import (
 
 from app.core.data_persistence import account_manager
 from app.gui.responsive_grid import ResponsiveGrid
+from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_error, log_info, log_warning
 
 __all__ = ["DayZAccountTracker"]
@@ -450,6 +451,78 @@ _PRIMARY_BUTTON_QSS: str = """
 """
 
 
+class _AccountStatusLabel(QLabel):
+    """Wrap long, unbroken names without changing the original plain text."""
+
+    _WRAP = Qt.TextFlag.TextWordWrap | Qt.TextFlag.TextWrapAnywhere
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setWordWrap(True)
+        policy = self.sizePolicy()
+        policy.setHorizontalPolicy(QSizePolicy.Policy.Ignored)
+        self.setSizePolicy(policy)
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        bounds = QRect(0, 0, max(1, width), 0)
+        return self.fontMetrics().boundingRect(bounds, self._WRAP, self.text()).height()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        painter = QPainter(self)
+        painter.setPen(self.palette().windowText().color())
+        painter.drawText(self.contentsRect(), self._WRAP, self.text())
+
+
+class _AccountScrollArea(QScrollArea):
+    """Keep keyboard focus visible as the controls above the table reflow."""
+
+    _follow_focus = False
+
+    def focusNextPrevChild(self, forward: bool) -> bool:  # noqa: N802
+        moved = super().focusNextPrevChild(forward)
+        if moved:
+            self._reveal_focus()
+        return moved
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        # Leave a reader who deliberately scrolled away from the focus alone.
+        focus = self.focusWidget()
+        self._follow_focus = False
+        if focus and focus.hasFocus() and self.widget() and self.widget().isAncestorOf(focus):
+            top = focus.mapTo(self.viewport(), QPoint()).y()
+            self._follow_focus = top < event.oldSize().height() and top + focus.height() > 0
+        super().resizeEvent(event)
+        if self._follow_focus:
+            self._reveal_focus()
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        handled = super().eventFilter(watched, event)
+        # The grid can change the page height after the viewport has resized.
+        if event.type() == QEvent.Type.Resize and watched is self.widget() and self._follow_focus:
+            QTimer.singleShot(0, self._reveal_focus)
+        return handled
+
+    def _reveal_focus(self) -> None:
+        focus = self.focusWidget()
+        content = self.widget()
+        if not focus or not focus.hasFocus() or not content or not content.isAncestorOf(focus):
+            return
+        bounds = focus.rect()
+        if isinstance(focus, QTableWidget) and focus.height() > self.viewport().height():
+            bounds = focus.visualRect(focus.currentIndex()).translated(focus.viewport().pos())
+            if bounds.isEmpty():
+                bounds = focus.horizontalHeader().geometry()
+        center = focus.mapTo(content, bounds.center())
+        self.ensureVisible(center.x(), center.y(), 0, bounds.height() // 2 + 4)
+
+
+class _AccountEditorDialog(QDialog):
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(320, 300))
+
+
 # ── DayZAccountTracker ─────────────────────────────────────────────
 
 class DayZAccountTracker(QWidget):
@@ -498,7 +571,7 @@ class DayZAccountTracker(QWidget):
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea(self)
+        scroll = _AccountScrollArea(self)
         scroll.setObjectName("account_workspace_scroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -657,10 +730,8 @@ class DayZAccountTracker(QWidget):
 
         # ── Status bar ──
         status_row = QHBoxLayout()
-        self.status_label = QLabel("Ready")
         # Imported account names/statuses are data, never Qt rich-text input.
-        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.status_label.setWordWrap(True)
+        self.status_label = _AccountStatusLabel("Ready")
         self.status_label.setStyleSheet("color: #bbbdaf; font-size: 11px;")
         status_row.addWidget(self.status_label)
 
@@ -1076,15 +1147,21 @@ class DayZAccountTracker(QWidget):
         """Present a modal form for creating or editing an account."""
         try:
             is_edit = account_data is not None
-            dialog = QDialog(self)
+            dialog = _AccountEditorDialog(self)
             dialog.setWindowTitle("Edit Account" if is_edit else "New Account")
             dialog.setModal(True)
-            dialog.setMinimumWidth(460)
             dialog.setStyleSheet(_DIALOG_QSS)
 
             layout = QVBoxLayout()
             layout.setContentsMargins(20, 18, 20, 18)
-            form = QFormLayout()
+            scroll = _AccountScrollArea()
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            scroll.setStyleSheet("QScrollArea { background: transparent; }")
+            fields = QWidget()
+            form = QFormLayout(fields)
+            form.setContentsMargins(0, 0, 6, 0)
+            form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             form.setSpacing(10)
 
             # Text input fields
@@ -1160,7 +1237,10 @@ class DayZAccountTracker(QWidget):
                 notes_input.setPlainText(account_data.get('notes', ''))
             form.addRow("Notes:", notes_input)
 
-            layout.addLayout(form)
+            scroll.setWidget(fields)
+            fields.setAutoFillBackground(False)
+            scroll.viewport().setAutoFillBackground(False)
+            layout.addWidget(scroll, 1)
             layout.addSpacing(8)
 
             # ── Buttons ──
@@ -1178,6 +1258,7 @@ class DayZAccountTracker(QWidget):
             layout.addLayout(button_layout)
 
             dialog.setLayout(layout)
+            dialog.resize(460, 680)
 
             if dialog.exec() == QDialog.DialogCode.Accepted:
                 result = {k.replace('_input', ''): v.text() for k, v in inputs.items()}
@@ -1208,14 +1289,14 @@ class DayZAccountTracker(QWidget):
                         if account.get('account') == account_name:
                             self.current_account = account
                             updated = account.get('updated_at', '')
+                            modified = ""
                             if updated:
                                 try:
                                     dt = datetime.fromisoformat(updated)
-                                    self.last_modified_label.setText(
-                                        f"Last modified: {dt.strftime('%b %d, %Y %I:%M %p')}"
-                                    )
+                                    modified = f"Last modified: {dt.strftime('%b %d, %Y %I:%M %p')}"
                                 except ValueError:
-                                    self.last_modified_label.setText("")
+                                    pass
+                            self.last_modified_label.setText(modified)
                             self.status_label.setText(f"Selected: {account_name}")
                             return
                     log_warning(f"Account {account_name} not found in accounts data")

@@ -40,7 +40,12 @@ class _AccountsView(QWidget):
 
 
 @pytest.fixture
-def workspace(monkeypatch, request, tmp_path, layout_qapp):
+def extension_name():
+    return "Reports"
+
+
+@pytest.fixture
+def workspace(monkeypatch, request, tmp_path, layout_qapp, extension_name):
     monkeypatch.setenv("DUPEZ_USER_ROOT", str(tmp_path))
     app = layout_qapp
     old_style = app.styleSheet()
@@ -61,7 +66,7 @@ def workspace(monkeypatch, request, tmp_path, layout_qapp):
     extension = SimpleNamespace(
         name="fixture",
         instance=SimpleNamespace(
-            get_panel_info=lambda: {"name": "Reports", "tooltip": "Open reports"},
+            get_panel_info=lambda: {"name": extension_name, "tooltip": "Open reports"},
             create_widget=lambda parent: QWidget(parent),
         ),
     )
@@ -107,6 +112,73 @@ def test_keyboard_can_open_a_labelled_view_and_see_safety_state(workspace):
     assert workspace._section_title.text() == "Map"
     assert workspace.status_indicator.text() == "Dry run"
     assert workspace._gpu_tier_label.text().strip() == "Map: Manual URL"
+
+
+@pytest.mark.parametrize("key", [Qt.Key.Key_Return, Qt.Key.Key_Enter])
+def test_keyboard_opens_focused_page_and_tracks_navigation_across_resize(workspace, key):
+    button = workspace.nav_buttons[-1]
+    workspace.activateWindow()
+    button.setFocus()
+    QApplication.processEvents()
+    QTest.keyClick(button, key)
+    assert workspace.view_stack.currentIndex() == len(workspace.nav_buttons) - 1
+    assert button.hasFocus()
+    for width, height in [(360, 400), (920, 450), (900, 600)]:
+        workspace.resize(width, height)
+        QApplication.processEvents()
+        assert workspace.workspace_picker.currentText() == button.accessibleName()
+        assert workspace.focusWidget() is (workspace.workspace_picker if height < 510 else button)
+
+
+@pytest.mark.parametrize("extension_name", [("Reports & workspace preferences " * 4).strip()])
+def test_long_page_names_keep_navigation_and_status_visible(workspace, extension_name):
+    workspace.resize(360, 400)
+    QApplication.processEvents()
+    picker = workspace.workspace_picker
+    picker.setFocus()
+    QTest.keyClick(picker, Qt.Key.Key_End)
+    QApplication.processEvents()
+    assert picker.currentText() == extension_name
+    assert picker.toolTip() == extension_name
+    assert picker.minimumSizeHint().width() <= picker.width()
+    for widget in (picker, workspace.status_indicator):
+        bounds = QRect(widget.mapTo(workspace, QPoint()), widget.size())
+        assert workspace.rect().contains(bounds)
+        assert widget.width() > 0
+    assert workspace.status_indicator.width() >= workspace.status_indicator.minimumSizeHint().width()
+    workspace.resize(900, 600)
+    QApplication.processEvents()
+    button = workspace.nav_buttons[-1]
+    assert button.accessibleName() == extension_name
+    assert button.text().endswith("…")
+    assert button.shortcut().isEmpty()
+    assert button.toolTip() == "Open reports"
+    assert workspace._section_title.text() == extension_name
+    assert workspace._section_title.height() >= workspace._section_title.heightForWidth(
+        workspace._section_title.width()
+    )
+    for widget in (workspace._section_title, workspace.status_indicator):
+        bounds = QRect(widget.mapTo(workspace, QPoint()), widget.size())
+        assert workspace.rect().contains(bounds)
+
+
+def test_sidebar_restores_literal_title_when_space_returns(layout_qapp):
+    title = "Colors & text sizes"
+    button = dashboard.DupeZDashboard._nav_btn(title)
+    try:
+        button.show()
+        for width in (80, 380, 80, 380):
+            button.resize(width, 44)
+            layout_qapp.processEvents()
+            assert button.accessibleName() == title
+            assert button.shortcut().isEmpty()
+            if width == 80:
+                assert button.text().endswith("…")
+            else:
+                assert button.text() == "Colors && text sizes"
+    finally:
+        button.close()
+        button.deleteLater()
 
 
 def test_title_bar_displays_the_window_icon(workspace):
@@ -364,6 +436,13 @@ def test_recovered_placement_only_moves_when_offscreen(workspace, monkeypatch):
     workspace.move(-1020, -20)
     workspace._fit_window_to_screen()
     assert workspace.geometry() == QRect(-1100, 24, 1100, 720)
+
+
+def test_missing_screen_keeps_current_placement(workspace, monkeypatch):
+    monkeypatch.setattr(workspace, "screen", lambda: None)
+    before = (workspace.geometry(), workspace.minimumSize())
+    workspace._fit_window_to_screen()
+    assert (workspace.geometry(), workspace.minimumSize()) == before
 
 
 def test_only_left_title_double_click_toggles_maximize(workspace):

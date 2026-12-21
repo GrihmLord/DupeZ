@@ -45,6 +45,8 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QStackedWidget,
     QStatusBar,
+    QStyle,
+    QStyleOptionButton,
     QSystemTrayIcon,
     QTableWidget,
     QVBoxLayout,
@@ -148,8 +150,45 @@ class _AboutDialog(QDialog):
 class _WorkspacePicker(QComboBox):
     """Keep the selected page stable when scrolling over the navigation bar."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        # Extension names can be much wider than the entire compact header.
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.setMinimumContentsLength(8)
+        self.currentTextChanged.connect(self.setToolTip)
+
     def wheelEvent(self, event) -> None:  # noqa: N802
         event.ignore()
+
+
+class _WorkspaceButton(QPushButton):
+    """Keep the full page name accessible when it won't fit the sidebar."""
+
+    def __init__(self, label: str) -> None:
+        super().__init__(label.replace("&", "&&"))
+        self._label = label
+        self.setMinimumWidth(1)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and event.modifiers() in (
+            Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier,
+        ):
+            if not event.isAutoRepeat():
+                self.click()
+            return
+        super().keyPressEvent(event)
+
+    def event(self, event) -> bool:
+        result = super().event(event)
+        if event.type() in (
+            QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange, QEvent.Type.StyleChange,
+        ) and self.isVisible():
+            option = QStyleOptionButton()
+            self.initStyleOption(option)
+            area = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, self)
+            title = self.fontMetrics().elidedText(self._label, Qt.TextElideMode.ElideRight, area.width())
+            self.setText(title.replace("&", "&&"))
+        return result
 
 
 class DupeZDashboard(QMainWindow):
@@ -223,7 +262,10 @@ class DupeZDashboard(QMainWindow):
 
     def _fit_window_to_screen(self, *, initial: bool = False) -> None:
         """Keep the frameless title bar reachable on small or scaled displays."""
-        area = self.screen().availableGeometry()
+        screen = self.screen()
+        if screen is None:
+            return
+        area = screen.availableGeometry()
         if area.isEmpty():
             return
         preferred = QSize(900, 600).boundedTo(area.size())
@@ -348,6 +390,8 @@ class DupeZDashboard(QMainWindow):
         heading.setSpacing(4)
         self._section_title = QLabel()
         self._section_title.setObjectName("shell_section")
+        self._section_title.setTextFormat(Qt.TextFormat.PlainText)
+        self._section_title.setWordWrap(True)
         self._section_caption = QLabel()
         self._section_caption.setObjectName("shell_caption")
         heading.addWidget(self._section_title)
@@ -514,7 +558,7 @@ class DupeZDashboard(QMainWindow):
     @staticmethod
     def _nav_btn(label: str) -> QPushButton:
         """Create a labelled keyboard-accessible navigation button."""
-        btn = QPushButton(label)
+        btn = _WorkspaceButton(label)
         btn.setToolTip(label)
         btn.setAccessibleName(label)
         btn.setCheckable(True)

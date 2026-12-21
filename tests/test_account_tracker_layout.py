@@ -7,10 +7,105 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt6.QtCore import QPoint  # noqa: E402
-from PyQt6.QtWidgets import QScrollArea  # noqa: E402
+from PyQt6.QtCore import QPoint, Qt  # noqa: E402
+from PyQt6.QtTest import QTest  # noqa: E402
+from PyQt6.QtWidgets import QDialog, QPushButton, QScrollArea, QTextEdit  # noqa: E402
 
 from app.gui.dayz_account_tracker import DayZAccountTracker  # noqa: E402
+
+
+def _settle(app):
+    for _ in range(5):
+        app.processEvents()
+
+
+def test_long_selection_does_not_widen_the_workspace(monkeypatch, layout_qapp):
+    monkeypatch.setattr(DayZAccountTracker, "_load_accounts", lambda self: None)
+    tracker = DayZAccountTracker()
+    try:
+        name = "W" * 90
+        tracker.accounts = [{"account": name, "updated_at": "2025-03-03T18:30:00"}, {"account": "Bob"}]
+        tracker._setup_account_table()
+        tracker.resize(340, 360)
+        tracker.show()
+        _settle(layout_qapp)
+        page = tracker.findChild(QScrollArea, "account_workspace_scroll")
+        item = tracker.account_table.findItems(name, Qt.MatchFlag.MatchExactly)[0]
+        tracker.account_table.setCurrentItem(item)
+        _settle(layout_qapp)
+        status = tracker.status_label
+        assert status.text() == f"Selected: {name}"
+        assert tracker.last_modified_label.text()
+        assert page.horizontalScrollBar().maximum() == 0
+        assert page.widget().width() == page.viewport().width()
+        assert status.height() >= status.heightForWidth(status.width()) > 2 * status.fontMetrics().height()
+        tracker.account_table.setCurrentItem(tracker.account_table.findItems("Bob", Qt.MatchFlag.MatchExactly)[0])
+        assert not tracker.last_modified_label.text()
+    finally:
+        tracker.close()
+        tracker.deleteLater()
+
+
+def test_table_focus_survives_compact_reflow(monkeypatch, layout_qapp):
+    monkeypatch.setattr(DayZAccountTracker, "_load_accounts", lambda self: None)
+    tracker = DayZAccountTracker()
+    try:
+        tracker.accounts = [{"account": "Sample"}]
+        tracker._setup_account_table()
+        tracker.resize(710, 416)
+        tracker.show()
+        tracker.activateWindow()
+        _settle(layout_qapp)
+        page = tracker.findChild(QScrollArea, "account_workspace_scroll")
+        table = tracker.account_table
+        tracker.value_filter_combo.setFocus()
+        QTest.keyClick(tracker.value_filter_combo, Qt.Key.Key_Tab)
+        for width in (710, 330, 620, 340):
+            tracker.resize(width, 320)
+            _settle(layout_qapp)
+            assert table.hasFocus()
+            bounds = table.rect().translated(table.mapTo(page.viewport(), QPoint()))
+            assert page.viewport().rect().contains(bounds)
+        page.verticalScrollBar().setValue(0)
+        tracker.resize(540, 380)
+        _settle(layout_qapp)
+        assert page.verticalScrollBar().value() == 0
+    finally:
+        tracker.close()
+        tracker.deleteLater()
+
+
+def test_editor_scrolls_fields_above_fixed_actions(monkeypatch, layout_qapp):
+    monkeypatch.setattr(DayZAccountTracker, "_load_accounts", lambda self: None)
+    tracker = DayZAccountTracker()
+    dialogs = []
+
+    def inspect(dialog):
+        dialogs.append(dialog)
+        return QDialog.DialogCode.Rejected
+
+    monkeypatch.setattr(QDialog, "exec", inspect)
+    try:
+        assert tracker._show_account_dialog() is None
+        (dialog,) = dialogs
+        dialog.show()
+        dialog.resize(340, 330)
+        _settle(layout_qapp)
+        assert (dialog.width(), dialog.height()) == (340, 330)
+        page = dialog.findChild(QScrollArea)
+        assert page.verticalScrollBar().maximum() > 0
+        assert page.widget().width() <= page.viewport().width()
+        page.ensureWidgetVisible(page.findChildren(QTextEdit)[-1], 0, 0)
+        _settle(layout_qapp)
+        assert page.verticalScrollBar().value() > 0
+        for button in dialog.findChildren(QPushButton):
+            assert button.y() >= page.geometry().bottom()
+            assert dialog.rect().contains(button.geometry())
+    finally:
+        for dialog in dialogs:
+            dialog.reject()
+        tracker.close()
+        tracker.deleteLater()
 
 
 def test_filtering_accounts_preserves_compact_wrapping(monkeypatch, layout_qapp):

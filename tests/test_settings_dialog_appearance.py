@@ -8,7 +8,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QPoint, QPointF, QRect, Qt
 from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtTest import QSignalSpy, QTest
-from PyQt6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
+from PyQt6.QtWidgets import QApplication, QCheckBox, QDialog, QLabel, QMessageBox
 
 from app.core.state import AppSettings, AppState
 from app.gui.settings_dialog import SettingsDialog
@@ -385,8 +385,63 @@ def test_compact_settings_navigation_preserves_category_when_resized(appearance,
     dialog.resize(900, 560)
     QApplication.processEvents()
     assert not selector.isVisible() and tabs.tabBar().isVisible()
+    assert tabs.tabBar().hasFocus()
     assert tabs.currentIndex() == 0
     tabs.setCurrentIndex(3)
     dialog.resize(360, 480)
     QApplication.processEvents()
     assert selector.isVisible() and selector.currentText() == "Interface"
+    assert selector.hasFocus()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light", "hacker", "rainbow"])
+def test_all_categories_fit_at_compact_widths(layout_qapp, appearance, monkeypatch, theme):
+    manager, open_dialog = appearance
+    manager.apply_theme(theme)
+    dialog = open_dialog(AppSettings(theme=theme))
+    tabs = dialog.tab_widget
+    captions = {box: box.text() for box in tabs.findChildren(QCheckBox)}
+    area = QRect(0, 0, 320, 400)
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    dialog.show()
+    for width in (320, 360, 400, 860, 320):
+        dialog.resize(width, 400)
+        for index in range(tabs.count()):
+            tabs.setCurrentIndex(index)
+            for _ in range(4):
+                layout_qapp.processEvents()
+            page = tabs.currentWidget()
+            assert dialog.width() == width
+            assert page.horizontalScrollBar().maximum() == 0, (width, index)
+            assert page.widget().width() == page.viewport().width()
+            for box in page.findChildren(QCheckBox):
+                assert box.text().replace("\n", " ") == captions[box]
+                assert box.width() >= box.minimumSizeHint().width()
+                assert box.height() >= box.minimumSizeHint().height()
+                if width == 860:
+                    assert box.text() == captions[box]
+
+
+def test_resizing_settings_keeps_visible_editor_in_view_and_respects_manual_scroll(layout_qapp, appearance):
+    _, open_dialog = appearance
+    dialog = open_dialog()
+    dialog.tab_widget.setCurrentIndex(3)
+    dialog.show()
+    dialog.activateWindow()
+    layout_qapp.processEvents()
+    page = dialog.tab_widget.currentWidget()
+    editor = dialog.refresh_interval_spinbox
+    editor.setFocus()
+    page.ensureWidgetVisible(editor)
+    for width, height in ((360, 400), (860, 560), (400, 430)):
+        dialog.resize(width, height)
+        for _ in range(4):
+            layout_qapp.processEvents()
+        assert editor.hasFocus()
+        bounds = editor.rect().translated(editor.mapTo(page.viewport(), QPoint()))
+        assert page.viewport().rect().contains(bounds)
+    page.verticalScrollBar().setValue(0)
+    dialog.resize(450, 480)
+    for _ in range(4):
+        layout_qapp.processEvents()
+    assert page.verticalScrollBar().value() == 0

@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint, QRect, Qt
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit
+from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QScrollArea
 
 from app.core.state import AppSettings
 from app.gui.audit_webhook_dialog import AuditWebhookDialog
@@ -69,6 +70,73 @@ def _dialog(backend: _Backend, **kwargs) -> AuditWebhookDialog:
         clearer=backend.clear,
         **kwargs,
     )
+
+
+def test_compact_layout_keeps_footer_and_focused_fields_visible(layout_qapp, monkeypatch):
+    backend = _Backend(configured=True, enabled=True)
+    dialog = _dialog(backend)
+    try:
+        screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, 360, 270))
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        dialog.show()
+        dialog.activateWindow()
+        layout_qapp.processEvents()
+        for width, height in ((360, 270), (730, 580), (380, 420)):
+            dialog.resize(width, height)
+            dialog.url_input.setFocus()
+            for _ in range(4):
+                layout_qapp.processEvents()
+            assert dialog.width() == width
+            scroll = dialog.findChild(QScrollArea)
+            assert scroll.horizontalScrollBar().maximum() == 0
+            if height == 270:
+                assert scroll.verticalScrollBar().maximum() > 0
+            for button in (dialog.apply_button, dialog.enable_button, dialog.disable_button,
+                           dialog.clear_button, dialog.close_button):
+                assert button.width() >= button.sizeHint().width()
+                assert not button.autoDefault()
+            for field in (dialog.action_status, dialog.close_button):
+                bounds = QRect(field.mapTo(dialog, QPoint()), field.size())
+                assert dialog.rect().contains(bounds)
+            for _ in range(12):
+                field = dialog.focusWidget()
+                if field is dialog.close_button:
+                    break
+                QTest.keyClick(field, Qt.Key.Key_Tab)
+                layout_qapp.processEvents()
+                focused = dialog.focusWidget()
+                if scroll.widget().isAncestorOf(focused):
+                    bounds = QRect(focused.mapTo(scroll.viewport(), QPoint()), focused.size())
+                    assert scroll.viewport().rect().contains(bounds)
+            assert dialog.close_button.hasFocus()
+        assert backend.provision_calls == backend.enabled_calls == []
+        assert backend.clear_calls == 0
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+
+
+def test_editor_enter_does_not_apply_configuration(layout_qapp):
+    backend = _Backend()
+    dialog = _dialog(backend)
+    try:
+        dialog.show()
+        dialog.activateWindow()
+        dialog.url_input.setFocus()
+        dialog.url_input.setText(_secret_url())
+        layout_qapp.processEvents()
+        QTest.keyClick(dialog.url_input, Qt.Key.Key_Return)
+        assert not backend.provision_calls
+        assert dialog.url_input.text() == _secret_url()
+        assert dialog.url_input.echoMode() == QLineEdit.EchoMode.Password
+        dialog.close_button.setFocus()
+        QTest.keyClick(dialog.close_button, Qt.Key.Key_Return)
+        assert not dialog.isVisible()
+        assert dialog.url_input.text() == ""
+        assert not backend.provision_calls
+    finally:
+        dialog.close()
+        dialog.deleteLater()
 
 
 def test_secret_entry_and_actions_are_accessible_and_copy_protected(

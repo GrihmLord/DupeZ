@@ -5,15 +5,16 @@ from __future__ import annotations
 
 import sys
 
-from PyQt6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
+from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
                               QWidget, QLabel, QSpinBox, QDoubleSpinBox,
                               QCheckBox, QComboBox, QLineEdit,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
-                              QFrame)
+                              QFrame, QStyle, QStyleOptionButton)
 from PyQt6.QtCore import QEvent, QObject, QSignalBlocker, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QKeyEvent
 from app.gui.responsive_grid import ResponsiveGrid
+from app.gui.scroll_controls import ScrollControlGuard
 from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_info, log_error
 from app.core.state import AppSettings
@@ -43,15 +44,34 @@ QScrollArea { border: none; background: transparent; }
 """
 
 
-class _ScrollControlGuard(QObject):
-    """Let users scroll the page without editing the control under the pointer."""
+class _CheckBoxCaption(QObject):
+    """Wrap a native check box caption without replacing its focus or click target."""
 
-    def eventFilter(self, target, event) -> bool:  # noqa: N802
-        if event.type() == QEvent.Type.Wheel and not target.hasFocus():
-            if isinstance(self.parent(), QScrollArea):
-                QApplication.sendEvent(self.parent().viewport(), event.clone())
-            event.accept()
-            return True
+    def __init__(self, button: QCheckBox) -> None:
+        super().__init__(button)
+        self._caption = button.text()
+        # Allow long captions to shrink, but give the form a useful minimum
+        # field width so it moves the label above the field when necessary.
+        button.setMinimumWidth(min(160, button.sizeHint().width()))
+        button.installEventFilter(self)
+
+    def eventFilter(self, button, event) -> bool:  # noqa: N802
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            option = QStyleOptionButton()
+            button.initStyleOption(option)
+            area = button.style().subElementRect(QStyle.SubElement.SE_CheckBoxContents, option, button)
+            metrics = button.fontMetrics()
+            # Measure the original caption each time so widening restores it.
+            lines = [""]
+            for word in self._caption.split():
+                line = (lines[-1] + " " + word).strip()
+                if lines[-1] and metrics.horizontalAdvance(line) > area.width() - 2:
+                    lines.append(word)
+                else:
+                    lines[-1] = line
+            text = "\n".join(lines)
+            if button.text() != text:
+                button.setText(text)
         return False
 
 
@@ -97,9 +117,14 @@ class SettingsDialog(QDialog):
         # Switch navigation before the tab bar crops labels behind scroll arrows.
         bar = self.tab_widget.tabBar()
         compact = self.width() < bar.sizeHint().width() + 48
+        navigation_focused = bar.hasFocus() or self.category_combo.hasFocus()
         self.category_combo.setVisible(compact)
         bar.setVisible(not compact)
-        if compact:
+        if navigation_focused:
+            (self.category_combo if compact else bar).setFocus()
+        if self.width() < 360:
+            self.layout().setContentsMargins(6, 10, 6, 10)
+        elif compact:
             self.layout().setContentsMargins(12, 12, 12, 12)
         else:
             self.layout().setContentsMargins(24, 22, 24, 22)
@@ -151,7 +176,7 @@ class SettingsDialog(QDialog):
         self.category_combo = QComboBox()
         self.category_combo.setAccessibleName("Settings category")
         self.category_combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.category_combo.installEventFilter(_ScrollControlGuard(self))
+        self.category_combo.installEventFilter(ScrollControlGuard(self))
         self.category_combo.hide()
         root.addWidget(self.category_combo)
         self.tab_widget = QTabWidget()
@@ -208,7 +233,11 @@ class SettingsDialog(QDialog):
             form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
             form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-            form.setHorizontalSpacing(18)
+            # Group boxes already provide a horizontal inset. A second inset
+            # here leaves too little room for long values on a small display.
+            margins = form.contentsMargins()
+            form.setContentsMargins(0, margins.top(), 0, margins.bottom())
+            form.setHorizontalSpacing(10)
             form.setVerticalSpacing(12)
             for row in range(form.rowCount()):
                 label_item = form.itemAt(row, QFormLayout.ItemRole.LabelRole)
@@ -235,6 +264,9 @@ class SettingsDialog(QDialog):
         scroll.viewport().setAutoFillBackground(False)
         if scroll.widget() is not None:
             scroll.widget().setAutoFillBackground(False)
+            for button in scroll.widget().findChildren(QCheckBox):
+                _CheckBoxCaption(button)
+        scroll.viewport().installEventFilter(ScrollControlGuard(scroll))
         return scroll
 
     # --- General Tab ---
@@ -621,7 +653,7 @@ class SettingsDialog(QDialog):
         lay.addStretch()
         w.setLayout(lay)
         scroll.setWidget(w)
-        guard = _ScrollControlGuard(scroll)
+        guard = ScrollControlGuard(scroll)
         for control in w.findChildren((QComboBox, QSlider, QSpinBox)):
             control.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             control.installEventFilter(guard)
@@ -757,7 +789,7 @@ class SettingsDialog(QDialog):
         container = QWidget()
         container.setMinimumHeight(44)
         container.setStyleSheet("background: transparent;")
-        row = QHBoxLayout(container)
+        row = QFormLayout(container)
         row.setContentsMargins(0, 4, 0, 4)
         lbl = QLabel(label_text)
         lbl.setMinimumWidth(140)
@@ -765,8 +797,7 @@ class SettingsDialog(QDialog):
         lbl.setBuddy(control)
         if not control.accessibleName():
             control.setAccessibleName(label_text.rstrip(":"))
-        row.addWidget(lbl)
-        row.addWidget(control, 1)
+        row.addRow(lbl, control)
         return container
 
     def _tab_advanced(self) -> QWidget:

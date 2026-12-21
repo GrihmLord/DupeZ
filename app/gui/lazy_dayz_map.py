@@ -85,6 +85,7 @@ class LazyDayZMapGUI(QWidget):
         scroll.viewport().setAutoFillBackground(False)
         details.setAutoFillBackground(False)
         self._notice_scroll = scroll
+        self._status.addressFocused.connect(self._reveal_address, Qt.ConnectionType.QueuedConnection)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(scroll)
@@ -97,6 +98,18 @@ class LazyDayZMapGUI(QWidget):
         super().resizeEvent(event)
         if self._notice_scroll is not None:
             self._style_notice()
+            if self._status.hasFocus() and self._status.hasSelectedText():
+                QTimer.singleShot(0, self._reveal_address)
+
+    def _reveal_address(self) -> None:
+        """Reveal the selected line after layout, without moving focus or copying it."""
+        scroll = self._notice_scroll
+        if scroll is None or not self._status.hasFocus():
+            return
+        y = self._status.selected_address_y()
+        if y is not None:
+            margin = min(self._status.fontMetrics().height() * 2, scroll.viewport().height() // 2)
+            scroll.ensureVisible(0, self._status.y() + y, 0, margin)
 
     def _style_notice(self) -> None:
         compact = self.width() < 440 or self.height() < 300
