@@ -7,7 +7,7 @@ from queue import Empty, Queue
 from threading import Event, Thread
 from typing import Any, Callable, Iterable
 
-from PyQt6.QtCore import QSize, Qt, QTimer
+from PyQt6.QtCore import QEvent, QSize, Qt, QTimer
 from PyQt6.QtGui import QKeyEvent, QKeySequence, QShortcut, QTextCursor
 from PyQt6.QtWidgets import (
     QApplication,
@@ -160,6 +160,7 @@ class DiagnosticsDialog(QDialog):
         self.report_view = QPlainTextEdit()
         self.report_view.setReadOnly(True)
         self.report_view.setTabChangesFocus(True)
+        self.report_view.installEventFilter(self)
         self.report_heading.setBuddy(self.report_view)
         self._show_results(0)
         self.report_view.setAccessibleName("Diagnostic check results")
@@ -219,6 +220,17 @@ class DiagnosticsDialog(QDialog):
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
         fit_dialog_to_screen(self, QSize(360, 400))
+
+    def eventFilter(self, watched, event: QEvent) -> bool:  # noqa: N802
+        # Check before the report rewraps so readers who scrolled away keep their place.
+        if event.type() == QEvent.Type.Resize and watched is self.report_view and self._matches:
+            cursor = watched.textCursor()
+            if (
+                (cursor.selectionStart(), cursor.selectionEnd()) == self._matches[self._match_index]
+                and watched.viewport().rect().intersects(watched.cursorRect())
+            ):
+                QTimer.singleShot(0, watched.ensureCursorVisible)
+        return super().eventFilter(watched, event)
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)

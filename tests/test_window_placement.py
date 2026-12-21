@@ -1,11 +1,13 @@
-"""Round-trip the desktop placement using an isolated Qt settings file."""
+"""Test dialog placement and dashboard geometry with isolated Qt settings."""
+
+from types import SimpleNamespace
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import QByteArray, QRect, QSettings, Qt
+from PyQt6.QtCore import QByteArray, QRect, QSettings, QSize, Qt
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from app.gui.window_placement import restore_window_geometry, save_window_geometry
+from app.gui.window_placement import fit_dialog_to_screen, restore_window_geometry, save_window_geometry
 
 
 @pytest.fixture
@@ -81,3 +83,48 @@ def test_malformed_geometry_keeps_the_default_placement(windows, tmp_path, inval
     restore_window_geometry(widget)
     assert widget.geometry() == rectangle
     assert not widget.isMaximized()
+
+
+@pytest.mark.parametrize(
+    ("area", "client", "expected"),
+    [
+        (QRect(-1280, 40, 1280, 860), QRect(-220, 520, 480, 420), QRect(-496, 440, 496, 460)),
+        (QRect(1120, -500, 800, 660), QRect(1080, -490, 480, 420), QRect(1120, -500, 496, 460)),
+        (QRect(60, 40, 320, 350), QRect(300, 180, 480, 420), QRect(60, 40, 320, 350)),
+        (QRect(60, 40, 900, 620), QRect(200, 50, 480, 420), QRect(192, 40, 496, 460)),
+        (QRect(60, 40, 900, 620), QRect(478, 120, 480, 420), QRect(464, 88, 496, 460)),
+        (QRect(60, 40, 900, 620), QRect(200, 120, 480, 420), QRect(192, 88, 496, 460)),
+    ],
+    ids=["negative-origin", "offset-origin", "smaller-than-minimum", "title-bar", "right-border", "already-visible"],
+)
+def test_dialog_keeps_its_frame_on_screen_when_reopened(windows, monkeypatch, area, client, expected):
+    app, make_window = windows
+    dialog = make_window()
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+    dialog.setGeometry(client)
+    for _ in range(2):
+        dialog.show()
+        fit_dialog_to_screen(dialog, QSize(360, 400))
+        app.processEvents()
+        assert dialog.frameGeometry() == expected
+        assert area.contains(dialog.frameGeometry())
+        dialog.hide()
+
+
+@pytest.mark.parametrize("mode", ["no-screen", "maximized", "full-screen"])
+def test_dialog_preserves_geometry_when_fitting_is_unavailable(windows, monkeypatch, mode):
+    app, make_window = windows
+    dialog = make_window()
+    if mode == "maximized":
+        dialog.showMaximized()
+    elif mode == "full-screen":
+        dialog.showFullScreen()
+    else:
+        dialog.show()
+        monkeypatch.setattr(dialog, "screen", lambda: None)
+    app.processEvents()
+    before = dialog.geometry(), dialog.minimumSize(), dialog.windowState()
+    fit_dialog_to_screen(dialog, QSize(360, 400))
+    app.processEvents()
+    assert (dialog.geometry(), dialog.minimumSize(), dialog.windowState()) == before

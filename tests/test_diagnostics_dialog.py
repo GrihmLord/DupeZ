@@ -202,6 +202,49 @@ def test_find_stays_in_place_as_match_controls_appear(qapp, results, width):
         dialog.close()
 
 
+def test_find_keeps_visible_match_in_view_across_resizes_without_undoing_scroll(qapp):
+    rows = [
+        CheckResult("Marker" if i % 20 == 0 else f"Item {i}", CheckStatus.PASS, "Sample note " * 16)
+        for i in range(50)
+    ]
+    clipboard = _Clipboard("unchanged")
+    dialog = DiagnosticsDialog(
+        rows, clipboard=clipboard, bundle_builder=lambda **_: {},
+        save_path_provider=lambda *_: pytest.fail("Unexpected save"),
+    )
+    try:
+        dialog.show()
+        dialog.activateWindow()
+        dialog.resize(860, 680)
+        qapp.processEvents()
+        view = dialog.report_view
+        dialog.find_input.setText("marker")
+        dialog.find_next.setFocus()
+        QTest.keyClick(dialog.find_next, Qt.Key.Key_Return)
+        qapp.processEvents()
+        start = view.textCursor().selectionStart()
+        assert view.viewport().rect().contains(view.cursorRect())
+        for width, height in [(360, 400), (620, 480), (620, 400)]:
+            dialog.resize(width, height)
+            qapp.processEvents()
+            assert dialog.find_next.hasFocus()
+            assert dialog.find_count.text() == "2 of 3"
+            assert view.textCursor().selectionStart() == start
+            assert view.textCursor().selectedText() == "Marker"
+            assert view.viewport().rect().contains(view.cursorRect())
+
+        view.verticalScrollBar().setValue(0)
+        dialog.resize(420, 450)
+        qapp.processEvents()
+        assert view.verticalScrollBar().value() == 0
+        QTest.keyClick(dialog.find_next, Qt.Key.Key_F3, Qt.KeyboardModifier.ShiftModifier)
+        assert dialog.find_count.text() == "1 of 3"
+        assert view.viewport().rect().contains(view.cursorRect())
+        assert clipboard.text() == "unchanged"
+    finally:
+        dialog.close()
+
+
 def test_find_keeps_selected_match_and_scroll_during_progress(qapp):
     rows = [CheckResult(f"Item {index}", CheckStatus.PASS, "📄 Ready") for index in range(50)]
     dialog = DiagnosticsDialog(rows)

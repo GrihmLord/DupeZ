@@ -1,6 +1,6 @@
 """Persist dashboard geometry and fit dialogs to the available desktop."""
 
-from PyQt6.QtCore import QByteArray, QSettings, QSize
+from PyQt6.QtCore import QByteArray, QPoint, QSettings, QSize
 from PyQt6.QtWidgets import QWidget
 
 from app.core.app_paths import user_root
@@ -11,15 +11,26 @@ _GEOMETRY_KEY = "dashboard/geometry"
 
 
 def fit_dialog_to_screen(dialog: QWidget, minimum: QSize) -> None:
-    """Fit the client area at show time, when Qt can measure the native frame."""
+    """Keep the full native frame within the current screen's work area at show time."""
     if dialog.isMaximized() or dialog.isFullScreen():
         return
-    frame = dialog.frameGeometry().size() - dialog.size()
-    available = dialog.screen().availableGeometry().size() - frame
+    screen = dialog.screen()
+    if screen is None:
+        return
+    area = screen.availableGeometry()
+    decorations = dialog.frameGeometry().size() - dialog.size()
+    available = area.size() - decorations
     if available.isEmpty():
         return
     dialog.setMinimumSize(minimum.boundedTo(available))
     dialog.resize(dialog.size().boundedTo(available))
+
+    # Translate only the overflow, preserving the user's placement on each axis.
+    frame = dialog.frameGeometry()
+    dx = max(area.left() - frame.left(), min(0, area.right() - frame.right()))
+    dy = max(area.top() - frame.top(), min(0, area.bottom() - frame.bottom()))
+    if dx or dy:
+        dialog.move(dialog.pos() + QPoint(dx, dy))
 
 
 def _window_settings() -> QSettings:
