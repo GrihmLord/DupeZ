@@ -10,11 +10,11 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget,
                               QCheckBox, QComboBox, QLineEdit,
                               QPushButton, QGroupBox, QFormLayout,
                               QTextEdit, QSlider, QMessageBox, QScrollArea,
-                              QFrame, QStyle, QStyleOptionButton)
-from PyQt6.QtCore import QEvent, QObject, QSignalBlocker, QSize, Qt, pyqtSignal
+                              QFrame)
+from PyQt6.QtCore import QSignalBlocker, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QKeyEvent
 from app.gui.responsive_grid import ResponsiveGrid
-from app.gui.scroll_controls import ScrollControlGuard
+from app.gui.scroll_controls import CheckBoxCaption, ScrollControlGuard
 from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_info, log_error
 from app.core.state import AppSettings
@@ -26,7 +26,7 @@ SETTINGS_STYLE = """
 SettingsDialog { font-size: 13px; }
 QTabWidget::pane { border-radius: 3px; }
 QTabBar::tab { padding: 11px 16px; font-size: 12px; font-weight: 500; }
-QGroupBox { margin-top: 20px; padding: 22px 16px 16px; border-radius: 3px; font-weight: 600; }
+QGroupBox { margin-top: 20px; padding: 22px 12px 16px; border-radius: 3px; font-weight: 600; }
 QGroupBox::title { left: 16px; padding: 0 5px; }
 QLabel#dialog_title { font-size: 24px; font-weight: 600; }
 QLabel#dialog_subtitle, QLabel#theme_info { font-size: 13px; }
@@ -42,37 +42,6 @@ QPushButton#quick_theme_btn { min-width: 72px; }
 QFrame#separator { max-height: 1px; }
 QScrollArea { border: none; background: transparent; }
 """
-
-
-class _CheckBoxCaption(QObject):
-    """Wrap a native check box caption without replacing its focus or click target."""
-
-    def __init__(self, button: QCheckBox) -> None:
-        super().__init__(button)
-        self._caption = button.text()
-        # Allow long captions to shrink, but give the form a useful minimum
-        # field width so it moves the label above the field when necessary.
-        button.setMinimumWidth(min(160, button.sizeHint().width()))
-        button.installEventFilter(self)
-
-    def eventFilter(self, button, event) -> bool:  # noqa: N802
-        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange, QEvent.Type.StyleChange):
-            option = QStyleOptionButton()
-            button.initStyleOption(option)
-            area = button.style().subElementRect(QStyle.SubElement.SE_CheckBoxContents, option, button)
-            metrics = button.fontMetrics()
-            # Measure the original caption each time so widening restores it.
-            lines = [""]
-            for word in self._caption.split():
-                line = (lines[-1] + " " + word).strip()
-                if lines[-1] and metrics.horizontalAdvance(line) > area.width() - 2:
-                    lines.append(word)
-                else:
-                    lines[-1] = line
-            text = "\n".join(lines)
-            if button.text() != text:
-                button.setText(text)
-        return False
 
 
 class SettingsDialog(QDialog):
@@ -122,13 +91,25 @@ class SettingsDialog(QDialog):
         bar.setVisible(not compact)
         if navigation_focused:
             (self.category_combo if compact else bar).setFocus()
-        if self.width() < 360:
+        short = self.height() < 360
+        if self._short != short:
+            self._short = short
+            # The window title still identifies Settings. Give the page the
+            # space used by the duplicate heading and full-size action row.
+            for widget in self._header_widgets:
+                widget.setVisible(not short)
+            for button in (self.reset_btn, self.cancel_btn, self.save_btn):
+                button.setStyleSheet("min-width: 0px; padding: 6px 8px;" if short else "")
+            self._actions.setSpacing(6 if short else 10)
+        if short:
+            self.layout().setContentsMargins(6, 6, 6, 6)
+        elif self.width() < 360:
             self.layout().setContentsMargins(6, 10, 6, 10)
         elif compact:
             self.layout().setContentsMargins(12, 12, 12, 12)
         else:
             self.layout().setContentsMargins(24, 22, 24, 22)
-        self.layout().setSpacing(8 if compact else 16)
+        self.layout().setSpacing(6 if short else 8 if compact else 16)
 
         # Keep Reset and Cancel together unless even that pair would clip.
         room = self.rect().marginsRemoved(self.layout().contentsMargins()).width()
@@ -171,6 +152,8 @@ class SettingsDialog(QDialog):
         sep.setObjectName("separator")
         sep.setFrameShape(QFrame.Shape.HLine)
         root.addWidget(sep)
+        self._header_widgets = (title, subtitle, sep)
+        self._short = False
 
         # Tab widget
         self.category_combo = QComboBox()
@@ -265,7 +248,7 @@ class SettingsDialog(QDialog):
         if scroll.widget() is not None:
             scroll.widget().setAutoFillBackground(False)
             for button in scroll.widget().findChildren(QCheckBox):
-                _CheckBoxCaption(button)
+                CheckBoxCaption(button)
         scroll.viewport().installEventFilter(ScrollControlGuard(scroll))
         return scroll
 

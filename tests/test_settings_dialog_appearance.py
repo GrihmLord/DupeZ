@@ -360,6 +360,41 @@ def test_small_desktop_keeps_settings_actions_in_view(appearance, monkeypatch, w
         assert len({button.y() for button in actions}) == 1
 
 
+@pytest.mark.parametrize("theme", ["dark", "light", "rainbow", "hacker"])
+def test_short_settings_window_leaves_space_for_every_category(layout_qapp, appearance, monkeypatch, theme):
+    manager, open_dialog = appearance
+    manager.apply_theme(theme)
+    dialog = open_dialog(AppSettings(theme=theme))
+    area = QRect(0, 0, 320, 270)
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+    dialog.show()
+    tabs = dialog.tab_widget
+    actions = (dialog.reset_btn, dialog.cancel_btn, dialog.save_btn)
+    for width, height in ((304, 230), (320, 270), (560, 240), (840, 590), (304, 230)):
+        dialog.resize(width, height)
+        for index in range(tabs.count()):
+            tabs.setCurrentIndex(index)
+            for _ in range(4):
+                layout_qapp.processEvents()
+            pane = tabs.currentWidget()
+            assert (dialog.width(), dialog.height()) == (width, height)
+            assert pane.viewport().height() >= 80, (width, height, index)
+            assert pane.horizontalScrollBar().maximum() == 0, (width, height, index)
+            for button in actions:
+                assert button.width() >= button.sizeHint().width()
+                assert button.height() >= button.sizeHint().height()
+                assert dialog.rect().contains(button.geometry())
+                assert not button.geometry().intersects(tabs.geometry())
+                assert not any(
+                    button.geometry().intersects(other.geometry()) for other in actions if other is not button
+                )
+        if height > 400:
+            assert dialog.findChild(QLabel, "dialog_title").isVisible()
+            assert dialog.findChild(QLabel, "dialog_subtitle").isVisible()
+            assert len({button.y() for button in actions}) == 1
+
+
 def test_compact_settings_navigation_preserves_category_when_resized(appearance, monkeypatch):
     _, open_dialog = appearance
     dialog = open_dialog()

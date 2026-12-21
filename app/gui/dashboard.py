@@ -131,6 +131,35 @@ class _AboutDialog(QDialog):
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
         fit_dialog_to_screen(self, QSize(360, 320))
+        scroll = self.findChild(QScrollArea)
+        if scroll is not None:
+            scroll.setFocus()
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        # Keep long details reachable when a button has keyboard focus.
+        scroll = self.findChild(QScrollArea)
+        if scroll is not None and not event.modifiers():
+            bar = scroll.verticalScrollBar()
+            positions = {
+                Qt.Key.Key_Home: bar.minimum(),
+                Qt.Key.Key_End: bar.maximum(),
+                Qt.Key.Key_PageUp: bar.value() - bar.pageStep(),
+                Qt.Key.Key_PageDown: bar.value() + bar.pageStep(),
+            }
+            if event.key() in positions:
+                bar.setValue(positions[event.key()])
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def eventFilter(self, target, event) -> bool:  # noqa: N802
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange) and (
+            isinstance(target, QLabel) and target.objectName() == "shell_version"
+        ):
+            target.setText(target.fontMetrics().elidedText(
+                target.accessibleName(), Qt.TextElideMode.ElideMiddle, target.contentsRect().width()
+            ))
+        return super().eventFilter(target, event)
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
@@ -2210,8 +2239,12 @@ class DupeZDashboard(QMainWindow):
         header.addWidget(title)
         version = QLabel(f"v{CURRENT_VERSION}")
         version.setObjectName("shell_version")
-        header.addWidget(version)
-        header.addStretch()
+        version.setMinimumWidth(1)
+        version.setTextFormat(Qt.TextFormat.PlainText)
+        version.setAccessibleName(version.text())
+        version.setToolTip(version.text())
+        version.installEventFilter(dialog)
+        header.addWidget(version, 1)
         close_btn = QPushButton("×")
         close_btn.setAccessibleName("Close About DupeZ")
         close_btn.setToolTip("Close")

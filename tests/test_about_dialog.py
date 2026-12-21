@@ -14,7 +14,31 @@ from PyQt6.QtWidgets import (
 )
 
 from app.gui.app_icon import load_app_icon
-from app.gui.dashboard import DupeZDashboard
+from app.gui import dashboard
+from app.gui.dashboard import DupeZDashboard, _AboutDialog
+
+
+def test_long_about_version_retains_full_identifier_after_reflow(layout_qapp, monkeypatch):
+    build = "5.8.0-preview.20261221+" + "123456789abcdef" * 2
+    monkeypatch.setattr(dashboard, "CURRENT_VERSION", build)
+    dialog = _AboutDialog()
+    dialog.setWindowIcon(load_app_icon())
+    DupeZDashboard._about_build_header(QVBoxLayout(dialog), dialog)
+    try:
+        dialog.resize(360, 340)
+        dialog.show()
+        version = dialog.findChild(QLabel, "shell_version")
+        for width in (360, 920, 400):
+            dialog.resize(width, 340)
+            layout_qapp.processEvents()
+            assert version.toolTip() == version.accessibleName() == f"v{build}"
+            assert version.fontMetrics().horizontalAdvance(version.text()) <= version.width()
+            assert (version.text() == f"v{build}") == (width == 920)
+            assert version.text().startswith("v5.") and version.text().endswith("def")
+            assert dialog.rect().contains(dialog.findChild(QPushButton).geometry())
+    finally:
+        dialog.close()
+        dialog.deleteLater()
 
 
 def test_about_header_close_button_is_accessible_and_functional() -> None:
@@ -38,7 +62,7 @@ def test_about_header_close_button_is_accessible_and_functional() -> None:
     assert dialog.result() == QDialog.DialogCode.Rejected
 
 
-@pytest.mark.parametrize("width,height", [(360, 400), (440, 520)])
+@pytest.mark.parametrize("width,height", [(320, 260), (360, 400), (440, 520)])
 def test_about_fits_small_work_area_and_wraps_details(layout_qapp, monkeypatch, width, height):
     class AboutHost(QMainWindow):
         _show_about = DupeZDashboard._show_about
@@ -58,11 +82,25 @@ def test_about_fits_small_work_area_and_wraps_details(layout_qapp, monkeypatch, 
         monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
         monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
         dialog.show()
+        dialog.activateWindow()
         layout_qapp.processEvents()
         assert dialog.size() == QSize(width - 16, height - 40)
         scroll = dialog.findChild(QScrollArea)
         rows = scroll.findChildren(QHBoxLayout, "about_fact")
         assert rows
+        bar = scroll.verticalScrollBar()
+        assert scroll.hasFocus()
+        QTest.keyClick(dialog.focusWidget(), Qt.Key.Key_PageDown)
+        assert bar.value() > 0
+        for control in (scroll, dialog.findChild(QPushButton)):
+            control.setFocus()
+            QTest.keyClick(control, Qt.Key.Key_End)
+            assert bar.value() == bar.maximum() > 0
+            QTest.keyClick(control, Qt.Key.Key_PageUp)
+            assert bar.value() < bar.maximum()
+            QTest.keyClick(control, Qt.Key.Key_Home)
+            assert bar.value() == 0
+            assert control.hasFocus()
         for target in (width - 16, 500, 360):
             dialog.resize(target, 360)
             layout_qapp.processEvents()

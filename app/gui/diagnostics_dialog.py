@@ -8,7 +8,7 @@ from threading import Event, Thread
 from typing import Any, Callable, Iterable
 
 from PyQt6.QtCore import QEvent, QSize, Qt, QTimer
-from PyQt6.QtGui import QKeyEvent, QKeySequence, QShortcut, QTextCursor
+from PyQt6.QtGui import QKeyEvent, QKeySequence, QShortcut, QTextCursor, QTextDocumentFragment
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -100,6 +100,42 @@ def _run_checks(
             messages.put(("error", type(exc).__name__))
 
 
+class _ReportStatus(QLabel):
+    """Keep the full plain-text feedback available even for long filenames."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__()
+        self._line_limit = 3
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setText(message)
+
+    def setText(self, message: str) -> None:  # noqa: N802
+        self.setAccessibleDescription(message)
+        self._fit_text()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit_text()
+
+    def set_line_limit(self, lines: int) -> None:
+        if lines != self._line_limit:
+            self._line_limit = lines
+            self._fit_text()
+
+    def _fit_text(self) -> None:
+        message = self.accessibleDescription()
+        metrics = self.fontMetrics()
+        rect = self.contentsRect()
+        bounds = metrics.boundingRect(rect, Qt.TextFlag.TextWordWrap, message)
+        if bounds.width() > rect.width() or bounds.height() > metrics.height() * self._line_limit:
+            super().setText(metrics.elidedText(message, Qt.TextElideMode.ElideMiddle, rect.width()))
+            self.setToolTip(QTextDocumentFragment.fromPlainText(message).toHtml())
+        else:
+            super().setText(message)
+            self.setToolTip("")
+
+
 class DiagnosticsDialog(QDialog):
     """Show checks and export only the redacted support-bundle payload."""
 
@@ -144,9 +180,7 @@ class DiagnosticsDialog(QDialog):
         layout.setContentsMargins(24, 22, 24, 22)
         layout.setSpacing(16)
         self._add_heading_and_search(layout)
-        intro = QLabel(
-            "Copy or save a redacted JSON report. Account data and file lists are excluded."
-        )
+        intro = QLabel("Redacted JSON excludes account data and file lists.")
         intro.setWordWrap(True)
         intro.setObjectName("dialog_subtitle")
         intro.setProperty("role", "muted")
@@ -169,9 +203,7 @@ class DiagnosticsDialog(QDialog):
         )
         layout.addWidget(self.report_view, 1)
 
-        self.action_status = QLabel("Review the results before sharing a report.")
-        self.action_status.setWordWrap(True)
-        self.action_status.setTextFormat(Qt.TextFormat.PlainText)
+        self.action_status = _ReportStatus("Review the results before sharing a report.")
         self.action_status.setAccessibleName("Support bundle action status")
         self.action_status.setProperty("role", "status")
         layout.addWidget(self.action_status)
@@ -208,6 +240,7 @@ class DiagnosticsDialog(QDialog):
         layout.addLayout(buttons)
         self._actions = buttons
         self._compact = False
+        self._short = False
         # Qt can otherwise turn Enter in the read-only report into a clipboard write.
         for button in self.findChildren(QPushButton):
             button.setAutoDefault(False)
@@ -234,34 +267,49 @@ class DiagnosticsDialog(QDialog):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        compact = self.width() < 560
-        if compact == self._compact:
+        compact = self.width() < 700
+        short = self.height() < 330
+        self.action_status.set_line_limit(1 if self.height() < 230 else 3)
+        if (compact, short) == (self._compact, self._short):
             return
         self._compact = compact
+        self._short = short
         # Keep the same controls and tab order when moving between displays.
-        margins = (12, 10, 12, 10) if compact else (24, 22, 24, 22)
+        if short:
+            margins, spacing, padding, report = (6, 4, 6, 4), 3, "4px 5px", "2px"
+        elif compact:
+            margins, spacing, padding, report = (8, 10, 8, 10), 6, "9px 5px", "6px"
+        else:
+            margins, spacing, padding, report = (24, 22, 24, 22), 16, "", ""
         self.layout().setContentsMargins(*margins)
-        self.layout().setSpacing(6 if compact else 16)
+        self.layout().setSpacing(spacing)
+        # The native title bar still identifies this dialog on short displays.
+        self._title.setVisible(not short)
+        self._header.setSpacing(0 if short else 8)
         self._header.setDirection(
-            QHBoxLayout.Direction.TopToBottom if compact else QHBoxLayout.Direction.LeftToRight
+            QHBoxLayout.Direction.TopToBottom if compact or short else QHBoxLayout.Direction.LeftToRight
         )
-        self._search_bar.setMaximumWidth(560 if compact else 440)
-        self.find_input.setMinimumWidth(72 if compact else 130)
+        self._search_bar.setMaximumWidth(560 if compact or short else 440)
+        self._search_bar.layout().setSpacing(4 if compact else 8)
+        self.find_input.setMinimumWidth(60 if compact else 130)
         self.find_previous.setText("▲" if compact else "Previous")
         self.find_next.setText("▼" if compact else "Next")
-        self.report_view.setStyleSheet("padding: 6px;" if compact else "")
+        self.report_view.setStyleSheet(f"padding: {report};" if report else "")
+        # QPlainTextEdit's default minimum reserves more space than the scrollable text needs.
+        self.report_view.setMinimumHeight(32 if short else 0)
         self._actions.setSpacing(6 if compact else 10)
         self.run_again_button.setText("&Run" if compact else "&Run Again")
         self.copy_button.setText("&Copy" if compact else "&Copy Bundle")
         self.save_button.setText("&Save…" if compact else "&Save Bundle…")
         for button in (self.run_again_button, self.copy_button, self.save_button, self.close_button):
-            button.setStyleSheet("padding: 9px 8px;" if compact else "")
+            button.setStyleSheet(f"padding: {padding};" if padding else "")
 
     def _add_heading_and_search(self, layout: QVBoxLayout) -> None:
         header = QHBoxLayout()
         self._header = header
         header.setSpacing(8)
         title = QLabel("Diagnostics")
+        self._title = title
         title.setObjectName("dialog_title")
         header.addWidget(title)
         header.addStretch()

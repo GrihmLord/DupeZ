@@ -45,6 +45,7 @@ from PyQt6.QtWidgets import (
 
 from app.core.data_persistence import account_manager
 from app.gui.responsive_grid import ResponsiveGrid
+from app.gui.scroll_controls import ScrollControlGuard
 from app.gui.window_placement import fit_dialog_to_screen
 from app.logs.logger import log_error, log_info, log_warning
 
@@ -2054,15 +2055,24 @@ class DayZAccountTracker(QWidget):
                 QMessageBox.information(self, "No Accounts", "No accounts available for bulk operations.")
                 return
 
-            dialog = QDialog(self)
+            dialog = _AccountEditorDialog(self)
             dialog.setWindowTitle("Bulk Operations")
             dialog.setModal(True)
-            dialog.setMinimumWidth(380)
             dialog.setStyleSheet(_DIALOG_QSS)
+            dialog.resize(400, 410)
 
-            layout = QVBoxLayout()
-            layout.setSpacing(10)
-            layout.setContentsMargins(20, 18, 20, 18)
+            root = QVBoxLayout(dialog)
+            root.setContentsMargins(16, 14, 16, 14)
+            scroll = _AccountScrollArea()
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            scroll.setStyleSheet("QScrollArea { background: transparent; }")
+            root.addWidget(scroll, 1)
+            fields = QWidget()
+            layout = QVBoxLayout(fields)
+            layout.setSpacing(8)
+            layout.setContentsMargins(0, 0, 6, 0)
 
             # ── Scope selector ──
             scope_label = QLabel("Apply to:")
@@ -2105,6 +2115,20 @@ class DayZAccountTracker(QWidget):
             param_line.setPlaceholderText("Enter value...")
             param_line.hide()
             layout.addWidget(param_line)
+            layout.addStretch()
+            scroll.setWidget(fields)
+            fields.setAutoFillBackground(False)
+            scroll.viewport().setAutoFillBackground(False)
+            guard = ScrollControlGuard(scroll)
+            for label, combo in (
+                (scope_label, scope_combo), (filter_label, filter_combo),
+                (op_label, op_combo), (param_label, param_combo),
+            ):
+                label.setBuddy(combo)
+                combo.setAccessibleName(label.text().rstrip(":"))
+                combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+                combo.installEventFilter(guard)
+            param_line.setAccessibleName(param_label.text().rstrip(":"))
 
             # ── Dynamic visibility ──
             def _update_visibility():
@@ -2121,6 +2145,7 @@ class DayZAccountTracker(QWidget):
                 param_label.setVisible(not needs_nothing)
                 param_combo.setVisible(needs_status)
                 param_line.setVisible(needs_text)
+                param_label.setBuddy(param_line if needs_text else param_combo)
 
             scope_combo.currentTextChanged.connect(lambda _: _update_visibility())
             op_combo.currentTextChanged.connect(lambda _: _update_visibility())
@@ -2132,13 +2157,14 @@ class DayZAccountTracker(QWidget):
             apply_btn = QPushButton("Apply")
             apply_btn.setStyleSheet(_PRIMARY_BUTTON_QSS)
             cancel_btn = QPushButton("Cancel")
+            # Return in an editor must never apply a change to the entire selection.
+            apply_btn.setAutoDefault(False)
+            cancel_btn.setAutoDefault(False)
             apply_btn.clicked.connect(dialog.accept)
             cancel_btn.clicked.connect(dialog.reject)
             btn_layout.addWidget(apply_btn)
             btn_layout.addWidget(cancel_btn)
-            layout.addLayout(btn_layout)
-
-            dialog.setLayout(layout)
+            root.addLayout(btn_layout)
 
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return

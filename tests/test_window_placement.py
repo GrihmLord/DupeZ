@@ -1,6 +1,8 @@
 """Test dialog placement and dashboard geometry with isolated Qt settings."""
 
+import gc
 from types import SimpleNamespace
+from weakref import ref
 
 import pytest
 from PyQt6 import sip
@@ -33,7 +35,11 @@ def windows(monkeypatch, tmp_path):
 def test_restores_geometry_and_maximized_state_without_opening_minimized(windows, maximized, minimized):
     app, make_window = windows
     original = make_window()
-    rectangle = QRect(50, 75, 480, 360)
+    # At 200% scaling the virtual desktop is only 400 logical pixels wide.
+    # Use an in-bounds position so this tests a round trip, not Qt's clamping.
+    available = original.screen().availableGeometry().adjusted(24, 48, -24, -24)
+    rectangle = QRect(50, 75, 480, 360).intersected(available)
+    assert not rectangle.isEmpty()
     original.setGeometry(rectangle)
     original.show()
     if maximized:
@@ -112,11 +118,13 @@ def test_dialog_keeps_its_frame_on_screen_when_reopened(windows, monkeypatch, ar
         dialog.hide()
 
 
-@pytest.mark.parametrize("mode", ["no-screen", "maximized", "full-screen"])
+@pytest.mark.parametrize("mode", ["no-screen", "minimized", "maximized", "full-screen"])
 def test_dialog_preserves_geometry_when_fitting_is_unavailable(windows, monkeypatch, mode):
     app, make_window = windows
     dialog = make_window()
-    if mode == "maximized":
+    if mode == "minimized":
+        dialog.showMinimized()
+    elif mode == "maximized":
         dialog.showMaximized()
     elif mode == "full-screen":
         dialog.showFullScreen()
@@ -128,3 +136,50 @@ def test_dialog_preserves_geometry_when_fitting_is_unavailable(windows, monkeypa
     fit_dialog_to_screen(dialog, QSize(360, 400))
     app.processEvents()
     assert (dialog.geometry(), dialog.minimumSize(), dialog.windowState()) == before
+
+
+@pytest.mark.parametrize("state", ["visible", "hidden", "deleted"])
+def test_only_visible_dialog_is_corrected_after_native_frame_shift(layout_qapp, monkeypatch, state):
+    dialog = QWidget()
+    dialog.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+    area = QRect(10, 30, 340, 280)
+    monkeypatch.setattr(dialog, "screen", lambda: SimpleNamespace(availableGeometry=lambda: area))
+    try:
+        dialog.setGeometry(480, 32, 320, 240)
+        dialog.show()
+        fit_dialog_to_screen(dialog, QSize(300, 200))
+        assert area.contains(dialog.frameGeometry())
+        dialog.move(dialog.pos().x() + 2, dialog.pos().y())
+        layout_qapp.processEvents()
+        if state == "hidden":
+            dialog.hide()
+        elif state == "deleted":
+            sip.delete(dialog)
+        for _ in range(3):
+            layout_qapp.processEvents()
+        if state != "deleted":
+            assert area.contains(dialog.frameGeometry()) == (state == "visible")
+    finally:
+        if not sip.isdeleted(dialog):
+            sip.delete(dialog)
+
+
+def test_pending_frame_check_does_not_retain_a_closed_dialog(layout_qapp):
+    # Drop the last Python reference between the timer and the queued Qt slot.
+    # Calling deleteLater here would conceal a retained callback on Python 3.12.
+    def close_before_recheck():
+        dialog = QWidget()
+        dialog.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+        dialog.screen = lambda: SimpleNamespace(availableGeometry=lambda: QRect(0, 0, 320, 260))
+        dialog.setGeometry(400, 35, 330, 280)
+        dialog.show()
+        fit_dialog_to_screen(dialog, QSize(300, 240))
+        layout_qapp.processEvents()
+        dialog.close()
+        return ref(dialog)
+
+    for _ in range(3):
+        closed = close_before_recheck()
+        gc.collect()
+        assert closed() is None
+        layout_qapp.processEvents()

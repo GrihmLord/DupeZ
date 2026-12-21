@@ -202,6 +202,89 @@ def test_find_stays_in_place_as_match_controls_appear(qapp, results, width):
         dialog.close()
 
 
+@pytest.mark.parametrize("width,height", [(320, 270), (304, 200), (304, 230), (560, 240), (780, 290)])
+def test_short_work_area_preserves_search_and_report(qapp, monkeypatch, width, height):
+    rows = [CheckResult("Sample", CheckStatus.PASS, "Match " * 10)] * 125
+    clipboard = _Clipboard("unchanged")
+    dialog = DiagnosticsDialog(
+        rows, clipboard=clipboard, bundle_builder=lambda **_: {},
+        bundle_writer=lambda **_: pytest.fail("Unexpected export"),
+        save_path_provider=lambda *_: pytest.fail("Unexpected save"),
+    )
+    try:
+        screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, width, height))
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        monkeypatch.setattr(dialog, "frameGeometry", dialog.geometry)
+        dialog.run_again_button.show()
+        dialog.show()
+        dialog.activateWindow()
+        field = dialog.find_input
+        field.setFocus()
+        field.setText("Match")
+        dialog.find_previous.click()
+        feedback = "Save failed. No support bundle was confirmed. Choose a new filename and check folder permissions."
+        dialog.action_status.setText(feedback)
+        for _ in range(3):
+            qapp.processEvents()
+        assert dialog.size() == QSize(width, height)
+        assert dialog.find_count.text() == "1250 of 1250"
+        assert dialog.action_status.accessibleDescription() == feedback
+        view = dialog.report_view
+        assert view.viewport().height() >= 2 * view.fontMetrics().height()
+        assert view.viewport().rect().intersects(view.cursorRect())
+        bounds = []
+        for control in (
+            field, dialog.find_count, dialog.find_previous, dialog.find_next, view, dialog.run_again_button,
+            dialog.copy_button, dialog.save_button, dialog.close_button, dialog.report_heading,
+            dialog.findChild(QLabel, "dialog_subtitle"), dialog.action_status,
+        ):
+            rect = QRect(control.mapTo(dialog, QPoint()), control.size())
+            assert dialog.rect().contains(rect)
+            assert not any(other.intersects(rect) for other in bounds)
+            bounds.append(rect)
+            if isinstance(control, QLabel) and control.wordWrap():
+                assert control.height() >= control.heightForWidth(control.width())
+            elif control is not view:
+                assert control.height() >= control.sizeHint().height()
+                assert control.width() >= control.minimumSizeHint().width()
+        dialog.resize(780, 550)
+        qapp.processEvents()
+        assert dialog.findChild(QLabel, "dialog_title").isVisible()
+        assert dialog.action_status.text() == feedback
+        assert field.hasFocus()
+        assert dialog.find_count.text() == "1250 of 1250"
+        assert clipboard.text() == "unchanged"
+    finally:
+        dialog.close()
+
+
+def test_long_action_text_is_recoverable_when_compact(qapp, results):
+    dialog = DiagnosticsDialog(
+        results, clipboard=_Clipboard(), bundle_builder=lambda **_: {},
+        bundle_writer=lambda **_: pytest.fail("Unexpected export"),
+        save_path_provider=lambda *_: pytest.fail("Unexpected save"),
+    )
+    try:
+        dialog.resize(360, 400)
+        dialog.show()
+        label = dialog.action_status
+        message = "Saved the redacted support bundle as " + "W" * 45 + ".json."
+        label.setText(message)
+        qapp.processEvents()
+        assert label.text() != message
+        assert label.text().endswith(".json.")
+        assert label.accessibleDescription() == message
+        assert label.toolTip()
+        dialog.resize(980, 600)
+        qapp.processEvents()
+        assert label.text() == message
+        assert not label.toolTip()
+        label.setText("Save canceled.")
+        assert label.accessibleDescription() == "Save canceled."
+    finally:
+        dialog.close()
+
+
 def test_find_keeps_visible_match_in_view_across_resizes_without_undoing_scroll(qapp):
     rows = [
         CheckResult("Marker" if i % 20 == 0 else f"Item {i}", CheckStatus.PASS, "Sample note " * 16)

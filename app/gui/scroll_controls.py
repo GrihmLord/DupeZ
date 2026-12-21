@@ -1,7 +1,38 @@
 """Keyboard and wheel behavior shared by scrollable settings forms."""
 
 from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QTimer
-from PyQt6.QtWidgets import QApplication, QScrollArea, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QScrollArea, QStyle, QStyleOptionButton, QWidget
+
+
+class CheckBoxCaption(QObject):
+    """Wrap a native check box caption without replacing its focus or click target."""
+
+    def __init__(self, button: QCheckBox) -> None:
+        super().__init__(button)
+        self._caption = button.text()
+        # Allow long captions to shrink, but give the form a useful minimum
+        # field width so it moves the label above the field when necessary.
+        button.setMinimumWidth(min(160, button.sizeHint().width()))
+        button.installEventFilter(self)
+
+    def eventFilter(self, button, event) -> bool:  # noqa: N802
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            option = QStyleOptionButton()
+            button.initStyleOption(option)
+            area = button.style().subElementRect(QStyle.SubElement.SE_CheckBoxContents, option, button)
+            metrics = button.fontMetrics()
+            # Measure the original caption each time so widening restores it.
+            lines = [""]
+            for word in self._caption.split():
+                line = (lines[-1] + " " + word).strip()
+                if lines[-1] and metrics.horizontalAdvance(line) > area.width() - 2:
+                    lines.append(word)
+                else:
+                    lines[-1] = line
+            text = "\n".join(lines)
+            if button.text() != text:
+                button.setText(text)
+        return False
 
 
 class ScrollControlGuard(QObject):
