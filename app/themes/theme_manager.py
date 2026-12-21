@@ -7,6 +7,7 @@ Handles light, dark, and rainbow themes with dynamic color generation
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import time
 from typing import Dict, Optional
 from PyQt6.QtCore import QTimer, QObject, pyqtSignal
@@ -16,6 +17,51 @@ from app.logs.logger import log_info, log_error
 from app.utils.helpers import get_resource_path
 
 __all__ = ["ThemeManager", "get_theme_manager"]
+
+# These essentials also apply when the packaged dark theme cannot be read.
+# Keep them separate from the rainbow generator so other themes stay unchanged.
+_DARK_FALLBACK_CONTROLS = """
+QPushButton[uiRole="nav"] {
+    background: transparent; color: #bbbdaf; text-align: left;
+    border: 1px solid transparent; border-radius: 3px;
+    padding: 7px 10px; min-width: 0px; min-height: 0px;
+}
+QPushButton[uiRole="nav"]:hover { background: #252b20; color: #f4f1e5; }
+QPushButton[uiRole="nav"]:checked {
+    background: #333b2a; color: #f4f1e5; border-color: #656c56;
+}
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {
+    background: transparent; border: 1px solid transparent; padding: 0px;
+}
+QPushButton[uiRole="windowClose"]:hover { background: #7d3028; }
+QPushButton.action-primary, QPushButton[role="primary"], QPushButton[uiRole="primary"] {
+    background: #cbd3a0; color: #151813; border-color: #cbd3a0;
+}
+QPushButton.action-danger, QPushButton[role="danger"], QPushButton[uiRole="danger"] {
+    background: #36221f; color: #ffb5a5; border-color: #db7062;
+}
+QPushButton:focus, QPushButton[role]:focus, QPushButton[uiRole]:focus,
+QPushButton.action-primary:focus, QPushButton.action-danger:focus {
+    border-color: #f4f1e5;
+}
+QPushButton:disabled, QPushButton[role]:disabled, QPushButton[uiRole]:disabled,
+QPushButton.action-primary:disabled, QPushButton.action-danger:disabled {
+    background: #1c2019; color: #8e9382; border-color: #414638;
+}
+QLabel#shell_brand { color: #f4f1e5; font-size: 18px; font-weight: 700; }
+QLabel#shell_section { color: #f4f1e5; font-size: 20px; font-weight: 600; }
+QLabel#shell_caption, QLabel#shell_version, QLabel#shell_metric,
+QLabel#shell_eyebrow, QLabel#shell_admin { color: #bbbdaf; }
+QLabel[uiState="ready"] { color: #cbd3a0; }
+QLabel[uiState="safe"], QLabel[uiState="warning"] { color: #f0aa87; }
+QLabel[uiState="danger"] { color: #ffb5a5; }
+QPlainTextEdit {
+    background: #1c2019; color: #f4f1e5; border: 1px solid #656c56;
+    selection-background-color: #cbd3a0; selection-color: #151813;
+}
+QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus,
+QTextEdit:focus, QPlainTextEdit:focus { border-color: #cbd3a0; }
+"""
 
 class ThemeManager(QObject):
     """Manages application themes with support for light, dark, and rainbow modes"""
@@ -54,7 +100,9 @@ class ThemeManager(QObject):
             try:
                 if os.path.exists(filepath):
                     with open(filepath, 'r', encoding='utf-8') as f:
-                        self.theme_styles[theme_name] = f.read()
+                        self.theme_styles[theme_name] = f.read().replace(
+                            "@theme_dir@", Path(self.themes_dir).as_posix()
+                        )
                     log_info(f"Loaded theme: {theme_name}")
                 else:
                     log_info(f"Theme file not found (will use dynamic): {filepath}")
@@ -65,20 +113,20 @@ class ThemeManager(QObject):
         # The existing generator is static unless rainbow mode starts its timer.
         if "dark" not in self.theme_styles:
             self.theme_styles["dark"] = self.create_rainbow_stylesheet({
-                "background": "#050810",
-                "background_alt": "#0a0f1a",
-                "surface": "#0f172a",
-                "text_primary": "#e2e8f0",
-                "text_secondary": "#94a3b8",
-                "accent_primary": "#00f0ff",
-                "accent_secondary": "#00d9ff",
-                "accent_tertiary": "#ef4444",
-                "button_normal": "#1e293b",
-                "button_hover": "#334155",
-                "button_pressed": "#0f172a",
-                "border": "#334155",
-                "border_highlight": "#00f0ff",
-            })
+                "background": "#151813",
+                "background_alt": "#1b1f19",
+                "surface": "#1c2019",
+                "text_primary": "#f4f1e5",
+                "text_secondary": "#bbbdaf",
+                "accent_primary": "#cbd3a0",
+                "accent_secondary": "#aeb78a",
+                "accent_tertiary": "#db7062",
+                "button_normal": "#252b20",
+                "button_hover": "#333b2a",
+                "button_pressed": "#1c2019",
+                "border": "#656c56",
+                "border_highlight": "#cbd3a0",
+            }) + _DARK_FALLBACK_CONTROLS
             log_info("Using generated fallback for theme: dark")
 
         # Rainbow theme uses dynamic stylesheet generation — provide a
@@ -101,6 +149,8 @@ class ThemeManager(QObject):
 
             # Prevent infinite loops by checking if theme is already applied
             if self._theme_applied and self.current_theme == theme_name:
+                if theme_name == "rainbow":
+                    self._ensure_rainbow_timer()
                 log_info(f"Theme {theme_name} is already applied")
                 return True
 
@@ -197,14 +247,15 @@ class ThemeManager(QObject):
             colors['background_alt'] = self.hsv_to_hex(base_hue + hue_step, 0.15, 0.08)
             colors['surface'] = self.hsv_to_hex(base_hue + hue_step * 2, 0.2, 0.12)
 
-            # Text colors
-            colors['text_primary'] = self.hsv_to_hex(base_hue + hue_step * 3, 0.8, 0.9)
-            colors['text_secondary'] = self.hsv_to_hex(base_hue + hue_step * 4, 0.6, 0.7)
+            # Saturated blues can have very low luminance even at high HSV value.
+            # Keep text lightly tinted and reserve stronger hues for accents.
+            colors['text_primary'] = self.hsv_to_hex(base_hue + hue_step * 3, 0.12, 0.98)
+            colors['text_secondary'] = self.hsv_to_hex(base_hue + hue_step * 4, 0.24, 0.82)
 
             # Accent colors
-            colors['accent_primary'] = self.hsv_to_hex(base_hue + hue_step * 5, 0.9, 0.8)
-            colors['accent_secondary'] = self.hsv_to_hex(base_hue + hue_step * 6, 0.8, 0.7)
-            colors['accent_tertiary'] = self.hsv_to_hex(base_hue + hue_step * 7, 0.7, 0.6)
+            colors['accent_primary'] = self.hsv_to_hex(base_hue + hue_step * 5, 0.42, 0.98)
+            colors['accent_secondary'] = self.hsv_to_hex(base_hue + hue_step * 6, 0.36, 0.86)
+            colors['accent_tertiary'] = self.hsv_to_hex(base_hue + hue_step * 7, 0.34, 0.82)
 
             # Button colors
             colors['button_normal'] = self.hsv_to_hex(base_hue + hue_step * 8, 0.3, 0.2)
@@ -212,8 +263,8 @@ class ThemeManager(QObject):
             colors['button_pressed'] = self.hsv_to_hex(base_hue + hue_step * 10, 0.5, 0.4)
 
             # Border colors
-            colors['border'] = self.hsv_to_hex(base_hue + hue_step * 11, 0.6, 0.5)
-            colors['border_highlight'] = self.hsv_to_hex(base_hue + hue_step * 12, 0.8, 0.7)
+            colors['border'] = self.hsv_to_hex(base_hue + hue_step * 11, 0.24, 0.61)
+            colors['border_highlight'] = self.hsv_to_hex(base_hue + hue_step * 12, 0.31, 0.81)
 
             return colors
 
@@ -307,19 +358,17 @@ QPushButton:hover {{ background-color: {bv}; border-color: {bh}; }}
 QPushButton:pressed {{ background-color: {bp}; }}
 QPushButton:disabled {{ background-color: {ba}; color: {ts}; border-color: {bd}; }}
 
-/* Sidebar nav buttons — keep fixed 40×40 transparent */
-QPushButton#nav_btn {{
-    background: transparent; border: none; border-radius: 10px;
-    padding: 0px; margin: 0px;
-    min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px;
-    font-size: 16px;
+/* Window controls and labelled sidebar */
+QPushButton[uiRole="window"], QPushButton[uiRole="windowClose"] {{
+    padding: 0px; font-size: 14px; color: #ffffff;
 }}
-QPushButton#nav_btn:hover {{ background: rgba(255, 255, 255, 0.08); }}
-QPushButton#nav_btn:checked {{
-    background: rgba(255, 255, 255, 0.12);
-    border-left: 3px solid {ap};
-    border-radius: 6px;
+QPushButton[uiRole="nav"] {{
+    background: transparent; color: #ffffff; border: 1px solid transparent;
+    padding: 7px 10px; text-align: left; font-size: 13px;
 }}
+QPushButton[uiRole="nav"]:hover {{ background: {bv}; }}
+QPushButton[uiRole="nav"]:checked {{ background: {bn}; border-color: {ap}; }}
+QPushButton[uiRole]:focus {{ border-color: #ffffff; }}
 
 /* Special Buttons */
 QPushButton#refresh_btn, QPushButton#smart_mode_btn {{ background-color: {ap}; border-color: {a2}; color: {bg}; }}
@@ -338,7 +387,7 @@ QListWidget {{
 
 QListWidget::item {{ padding: 6px 8px; border-radius: 2px; }}
 QListWidget::item:selected {{ background-color: {ap}; color: {bg}; }}
-QListWidget::item:hover {{ background-color: {bv}; }}
+QListWidget::item:hover:!selected {{ background-color: {bv}; }}
 
 /* Scroll Bars */
 QScrollBar:vertical {{ background-color: {sf}; width: 12px; border-radius: 6px; }}
@@ -373,17 +422,15 @@ QComboBox {{
     color: {tp};
     border: 2px solid {bd};
     border-radius: 4px;
-    padding: 6px 8px;
+    padding: 6px 26px 6px 8px;
 }}
-
-QComboBox::drop-down {{ border: none; width: 20px; }}
-QComboBox::down-arrow {{ image: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid {tp}; }}
 
 QComboBox QAbstractItemView {{
     background-color: {sf};
     color: {tp};
     border: 2px solid {bd};
     selection-background-color: {ap};
+    selection-color: {bg};
 }}
 
 /* Check Boxes & Radio Buttons */
@@ -448,7 +495,7 @@ QTabBar::tab {{
 }}
 
 QTabBar::tab:selected {{ background-color: {ap}; color: {bg}; }}
-QTabBar::tab:hover {{ background-color: {bv}; }}
+QTabBar::tab:hover:!selected {{ background-color: {bv}; }}
 
 /* Table Widgets */
 QTableWidget {{
@@ -468,6 +515,11 @@ QTextEdit, QToolTip, QWidget#device_list, QWidget#graph {{
     background-color: {sf}; color: {tp};
     border: 2px solid {bd}; border-radius: 4px; padding: 4px;
 }}
+QPlainTextEdit {{
+    background-color: {sf}; color: #ffffff; border: 2px solid {bd};
+    selection-background-color: #ffffff; selection-color: #1a1a1a;
+}}
+QPlainTextEdit:focus {{ border-color: {ap}; }}
 QStatusBar {{ background-color: {sf}; color: {tp}; border-top: 2px solid {bd}; }}
 QWidget#sidebar {{ background-color: {sf}; border-right: 2px solid {bd}; }}
 QWidget#content {{ background-color: {bg}; }}

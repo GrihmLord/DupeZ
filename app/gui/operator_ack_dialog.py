@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
+    QFrame,
     QLabel,
+    QScrollArea,
     QVBoxLayout,
+    QWidget,
 )
 
 from app.core.operator_acknowledgement import ACKNOWLEDGEMENT_TEXT
+from app.gui.scroll_controls import CheckBoxCaption, ScrollControlGuard
+from app.gui.window_placement import fit_dialog_to_screen
 
 
 class OperatorAcknowledgementDialog(QDialog):
@@ -21,18 +26,29 @@ class OperatorAcknowledgementDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Authorized Use Required")
         self.setModal(True)
-        self.setMinimumWidth(560)
+        self.resize(560, 380)
         self.setAccessibleName("DupeZ authorized-use acknowledgement")
         self.setAccessibleDescription(
             "Confirms that active network testing is limited to owned or "
             "explicitly authorized local networks and devices."
         )
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 22, 24, 22)
-        layout.setSpacing(14)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(14, 12, 14, 12)
+        root.setSpacing(10)
+        scroll = QScrollArea()
+        scroll.setAccessibleName("Authorized-use requirements")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        root.addWidget(scroll, 1)
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(2, 2, 8, 4)
+        layout.setSpacing(12)
 
         title = QLabel("Use DupeZ only in an owned or authorized lab")
+        title.setWordWrap(True)
         title.setStyleSheet("font-size: 18px; font-weight: 700;")
         title.setAccessibleName("Authorized-use requirement")
         layout.addWidget(title)
@@ -67,7 +83,13 @@ class OperatorAcknowledgementDialog(QDialog):
         self.confirm_checkbox.setAccessibleDescription(
             f"{ACKNOWLEDGEMENT_TEXT} Check to enable the Continue button."
         )
+        CheckBoxCaption(self.confirm_checkbox)
         layout.addWidget(self.confirm_checkbox)
+        layout.addStretch()
+        scroll.setWidget(page)
+        scroll.viewport().setAutoFillBackground(False)
+        page.setAutoFillBackground(False)
+        scroll.viewport().installEventFilter(ScrollControlGuard(scroll))
 
         buttons = QDialogButtonBox()
         self.continue_button = buttons.addButton(
@@ -82,4 +104,9 @@ class OperatorAcknowledgementDialog(QDialog):
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        root.addWidget(buttons)
+        scroll.setFocus()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        fit_dialog_to_screen(self, QSize(320, 250))

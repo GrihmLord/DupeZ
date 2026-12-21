@@ -70,8 +70,8 @@ def _count_legacy_candidates(root: Path, patterns: tuple[str, ...]) -> int:
     return len(seen)
 
 
-def build_storage_status() -> Dict[str, Any]:
-    """Return a read-only summary of DupeZ-managed runtime storage."""
+def build_storage_status(*, include_paths: bool = True) -> Dict[str, Any]:
+    """Return runtime storage health, optionally omitting local filesystem paths."""
     roots = {
         "user_root": app_paths.user_root(),
         "data": app_paths.data_dir(),
@@ -134,13 +134,21 @@ def build_storage_status() -> Dict[str, Any]:
             "No managed backup directory exists yet; GUI backup creation will create it."
         )
 
+    runtime = {
+        "installed": app_paths.is_installed_runtime(),
+        "frozen": bool(getattr(app_paths.sys, "frozen", False)),
+    }
+    if include_paths:
+        runtime["legacy_runtime_root"] = str(legacy_root)
+    else:
+        for item in root_status.values():
+            item.pop("path")
+        for item in migration.values():
+            item.pop("marker")
+
     return {
         "schema": SCHEMA,
-        "runtime": {
-            "installed": app_paths.is_installed_runtime(),
-            "frozen": bool(getattr(app_paths.sys, "frozen", False)),
-            "legacy_runtime_root": str(legacy_root),
-        },
+        "runtime": runtime,
         "roots": root_status,
         "migration": {
             "schema": app_paths.MIGRATION_SCHEMA,

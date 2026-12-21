@@ -59,6 +59,30 @@ def pytest_configure(config):
 
 
 @pytest.fixture
+def layout_qapp(monkeypatch):
+    """Use desktop font metrics even when offscreen Qt has no system fonts."""
+    from PyQt6.QtGui import QFontDatabase
+    from PyQt6.QtWidgets import QApplication
+
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication.instance() or QApplication([])
+    font_ids = []
+    try:
+        if os.name == "nt":
+            font_dir = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts"
+            for name in ("segoeui.ttf", "segoeuib.ttf", "seguisb.ttf", "consola.ttf"):
+                font_path = font_dir / name
+                if font_path.is_file():
+                    font_id = QFontDatabase.addApplicationFont(str(font_path))
+                    if font_id >= 0:
+                        font_ids.append(font_id)
+        yield app
+    finally:
+        for font_id in font_ids:
+            QFontDatabase.removeApplicationFont(font_id)
+
+
+@pytest.fixture
 def profiles_dir(tmp_path):
     d = tmp_path / "profiles"
     d.mkdir()

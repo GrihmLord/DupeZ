@@ -2198,6 +2198,10 @@ def check_source(expected_version: str | None = None) -> list[str]:
             "packaging/version_info.py",
             r"StringStruct\('FileVersion',\s+'(\d+\.\d+\.\d+)\.0'\)",
         ),
+        "packaging/version_info.py ProductVersion": _match_version(
+            "packaging/version_info.py",
+            r"StringStruct\('ProductVersion',\s+'(\d+\.\d+\.\d+)\.0'\)",
+        ),
         "packaging/dupez.manifest": _match_version(
             "packaging/dupez.manifest",
             r'version="(\d+\.\d+\.\d+)\.0"',

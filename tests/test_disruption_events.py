@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+from PyQt6 import sip
 from PyQt6.QtWidgets import QApplication
 
 from app.core.disruption_events import (
@@ -299,3 +302,23 @@ def test_event_panel_adapter_restores_explicit_gui_routing(tmp_path):
     assert params["_network_layer_explicit"] is True
     panel.deleteLater()
     _application.processEvents()
+
+
+def test_event_panel_teardown_stops_runner_after_controls_are_deleted(tmp_path, monkeypatch):
+    application = QApplication.instance() or QApplication([])
+    observed = []
+    monkeypatch.setattr(sys, "excepthook", lambda _kind, error, _trace: observed.append(error))
+    panel = DisruptionEventPanel(
+        SimpleNamespace(controller=None, _collect_params=dict),
+        store=EventSequenceStore(str(tmp_path)),
+    )
+    runner = Mock()
+    runner.stop.return_value = True
+    panel._runner = runner
+
+    sip.delete(panel.run_button)
+    sip.delete(panel)
+    application.processEvents()
+
+    runner.stop.assert_called_once_with()
+    assert observed == []

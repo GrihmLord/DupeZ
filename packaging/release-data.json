@@ -23,7 +23,9 @@
     "app/themes/dark.qss",
     "app/themes/hacker.qss",
     "app/themes/light.qss",
-    "app/themes/rainbow.qss"
+    "app/themes/rainbow.qss",
+    "app/themes/step-down.svg",
+    "app/themes/step-up.svg"
   ],
   "binaries": [
     "app/firewall/WinDivert.dll",

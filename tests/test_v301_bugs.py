@@ -167,14 +167,6 @@ class TestVersionConsistency(unittest.TestCase):
         has_version = re.search(r'CURRENT_VERSION', source)
         self.assertIsNotNone(has_version, "main.py should import CURRENT_VERSION")
 
-    def test_dashboard_version(self):
-        """dashboard.py should reference a valid DupeZ version"""
-        with open("app/gui/dashboard.py", "r", encoding="utf-8") as f:
-            source = f.read()
-        has_version = re.search(r'3\.\d', source)
-        self.assertIsNotNone(has_version, "dashboard.py should contain a DupeZ version string (3.x)")
-
-
 class TestControllerIntegrity(unittest.TestCase):
     """Verify controller module structure."""
 

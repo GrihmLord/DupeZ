@@ -10,13 +10,16 @@ who has never used a network tool can understand exactly what to do.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QCursor
+from math import ceil
+
+from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtGui import QCursor, QTextLayout, QTextOption
 from PyQt6.QtWidgets import (
     QFrame,
     QLabel,
     QPushButton,
     QScrollArea,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -24,70 +27,40 @@ from PyQt6.QtWidgets import (
 __all__ = ["HelpPanel"]
 
 # ── Theme tokens (match dark.qss / dashboard) ─────────────────────
-_BG           = "#050810"
-_SURFACE      = "rgba(10, 15, 26, 0.55)"
-_BORDER       = "rgba(30, 41, 59, 0.45)"
-_CYAN         = "#00f0ff"
-_CYAN_DIM     = "rgba(0, 240, 255, 0.12)"
-_TEXT          = "#e2e8f0"
-_TEXT_MUTED    = "#94a3b8"
-_TEXT_DIM      = "#64748b"
-_AMBER        = "#fbbf24"
+_SURFACE      = "#1c2019"
+_BORDER       = "#414638"
+_CYAN         = "#cbd3a0"
+_CYAN_DIM     = "rgba(203, 211, 160, 0.12)"
+_TEXT          = "#f4f1e5"
+_TEXT_MUTED    = "#bbbdaf"
+_TEXT_DIM      = "#bbbdaf"
+_AMBER        = "#f0aa87"
 _GREEN        = "#00ff88"
 _RED          = "#ff6b6b"
 _PURPLE       = "#a78bfa"
 
 # ── Stylesheet fragments ──────────────────────────────────────────
-_SCROLL_QSS = """
-QScrollArea {
-    background: transparent;
-    border: none;
-}
-QScrollArea > QWidget > QWidget {
-    background: transparent;
-}
-QScrollBar:vertical {
-    background: rgba(15, 23, 42, 0.3);
-    width: 6px;
-    border-radius: 3px;
-    margin: 2px;
-}
-QScrollBar::handle:vertical {
-    background: rgba(0, 240, 255, 0.15);
-    border-radius: 3px;
-    min-height: 30px;
-}
-QScrollBar::handle:vertical:hover {
-    background: rgba(0, 240, 255, 0.3);
-}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-    height: 0px;
-}
-"""
-
-_SECTION_HEADER_QSS = f"""
-QPushButton {{
-    background: {_SURFACE};
-    border: 1px solid {_BORDER};
-    border-radius: 8px;
-    color: {_CYAN};
+_SECTION_HEADER_QSS = """
+QPushButton {
+    border-width: 1px;
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 1px;
     text-align: left;
     padding: 12px 16px;
-}}
-QPushButton:hover {{
-    border-color: rgba(0, 240, 255, 0.3);
-    background: rgba(10, 15, 26, 0.7);
-}}
+}
+QPushButton:focus {
+    border: 2px solid palette(highlight);
+    padding: 11px 15px;
+}
 """
 
 _BODY_QSS = f"""
-QLabel {{
+QTextEdit {{
+    background: transparent;
+    border: none;
     color: {_TEXT};
+    font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
-    line-height: 1.6;
     padding: 0;
 }}
 """
@@ -101,51 +74,182 @@ class _CollapsibleSection(QWidget):
     def __init__(self, title: str, body_widget: QWidget, parent=None,
                  start_open: bool = False) -> None:
         super().__init__(parent)
-        self._expanded = start_open
+        self._title = title
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
         # Header
-        self._header = QPushButton(f"  {'▼' if start_open else '▶'}   {title}")
+        self._header = QPushButton()
         self._header.setStyleSheet(_SECTION_HEADER_QSS)
         self._header.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self._header.setFixedHeight(44)
+        self._header.setMinimumHeight(44)
+        self._header.setMinimumWidth(1)
+        self._header.setAutoDefault(False)
         self._header.setAccessibleName(f"{title} help section")
-        self._header.setAccessibleDescription(
-            "Expand or collapse this help section"
-        )
-        self._header.clicked.connect(self._toggle)
-        self._title = title
+        self._header.setCheckable(True)
+        self._header.setChecked(start_open)
+        self._header.toggled.connect(self._set_expanded)
         layout.addWidget(self._header)
 
         # Body
         self._body = body_widget
-        self._body.setVisible(start_open)
         layout.addWidget(self._body)
+        self._set_expanded(start_open)
+        self._header.installEventFilter(self)
 
-    def _toggle(self) -> None:
-        self._expanded = not self._expanded
-        arrow = "▼" if self._expanded else "▶"
-        self._header.setText(f"  {arrow}   {self._title}")
-        self._body.setVisible(self._expanded)
+    def eventFilter(self, target, event) -> bool:  # noqa: N802
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.FontChange):
+            self._update_heading()
+        elif event.type() == QEvent.Type.KeyPress:
+            key = event.key()
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                if not event.isAutoRepeat():
+                    self._header.click()
+                return True
+            if not event.modifiers() and key in (
+                Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Home, Qt.Key.Key_End,
+            ):
+                return self._focus_heading(key)
+        return False
+
+    def _focus_heading(self, key: int) -> bool:
+        """Move between headings in display order without expanding a section."""
+        parent = self.parentWidget()
+        layout = parent.layout() if parent else None
+        if layout is None:
+            return False
+        headings = []
+        for index in range(layout.count()):
+            section = layout.itemAt(index).widget()
+            if isinstance(section, _CollapsibleSection):
+                header = section._header
+                if header.isVisible() and header.isEnabled():
+                    headings.append(header)
+        if self._header not in headings:
+            return False
+        if key == Qt.Key.Key_Home:
+            target = headings[0]
+        elif key == Qt.Key.Key_End:
+            target = headings[-1]
+        else:
+            step = 1 if key == Qt.Key.Key_Down else -1
+            target = headings[(headings.index(self._header) + step) % len(headings)]
+        target.setFocus()
+        while parent and not isinstance(parent, QScrollArea):
+            parent = parent.parentWidget()
+        if parent:
+            parent.ensureWidgetVisible(target, 0, 8)
+        return True
+
+    def _update_heading(self) -> None:
+        """Wrap native button text while retaining the full accessible title."""
+        button = self._header
+        metrics = button.fontMetrics()
+        arrow = "▾" if button.isChecked() else "▸"
+        if not metrics.inFont(arrow):
+            arrow = "−" if button.isChecked() else "+"
+        prefix = f"  {arrow}   "
+        indent = "       "
+        # Each side has 16 px of padding and a 1 px border.
+        available = button.width() - 34
+        title = self._title
+        if button.isVisible() and metrics.horizontalAdvance(prefix + title) > available:
+            # Leave a few pixels for fractional-DPI rounding on wrapped lines.
+            inset = max(metrics.horizontalAdvance(s) for s in (prefix, indent))
+            room = max(1, available - inset - 4)
+            option = QTextOption()
+            option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+            layout = QTextLayout(title, button.font())
+            layout.setTextOption(option)
+            # Qt line offsets count UTF-16 units, including surrogate pairs.
+            encoded = title.encode("utf-16-le")
+            lines = []
+            layout.beginLayout()
+            while (line := layout.createLine()).isValid():
+                line.setLineWidth(room)
+                start = 2 * line.textStart()
+                end = start + 2 * line.textLength()
+                lines.append(encoded[start:end].decode("utf-16-le").strip())
+            layout.endLayout()
+            title = ("\n" + indent).join(lines)
+        # A single ampersand would register a keyboard mnemonic.
+        button.setText(prefix + title.replace("&", "&&"))
+
+    def _set_expanded(self, expanded: bool) -> None:
+        self._update_heading()
+        state = "Expanded" if expanded else "Collapsed"
+        action = "collapse" if expanded else "expand"
+        self._header.setAccessibleDescription(
+            f"{state}. Press Space or Enter to {action}. Use Up and Down to move between topics."
+        )
+        self._body.setVisible(expanded)
 
 
 # ── Help Content Builder ──────────────────────────────────────────
 
+class _HelpText(QTextEdit):
+    """Wrap even long tokens in trusted topic markup and let the page scroll."""
+
+    def __init__(self, html: str) -> None:
+        super().__init__()
+        self.setReadOnly(True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setStyleSheet(_BODY_QSS)
+        self.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.document().setDocumentMargin(0)
+        self.setHtml(html)
+        self.document().documentLayout().documentSizeChanged.connect(self._fit_text)
+
+    def _fit_text(self, size) -> None:
+        self.setFixedHeight(ceil(size.height()))
+
+
+class _HelpScrollArea(QScrollArea):
+    """Keep a focused header and the start of its body in view on reflow."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._scrolled_past = None
+        self.verticalScrollBar().valueChanged.connect(self._remember_scroll)
+        self.verticalScrollBar().rangeChanged.connect(self._reveal_topic)
+
+    def _remember_scroll(self) -> None:
+        # Resizing while reading a long topic should not jump back to the title.
+        header = self.focusWidget()
+        reading = isinstance(header, QPushButton) and header.isChecked() and header.visibleRegion().isEmpty()
+        self._scrolled_past = header if reading else None
+
+    def _reveal_topic(self) -> None:
+        header = self.focusWidget()
+        if not header or header is not self.window().focusWidget():
+            return
+        section = header.parentWidget()
+        if not isinstance(section, _CollapsibleSection) or header is not section._header:
+            return
+        if header is self._scrolled_past and header.isChecked():
+            return
+        top = header.mapTo(self.widget(), header.rect().topLeft()).y()
+        # Include a few lines below the heading when a topic opens at the bottom.
+        height = min(self.viewport().height(), header.height() + (72 if header.isChecked() else 0))
+        self.ensureVisible(0, top + height // 2, 0, height // 2)
+
+
 def _styled_body(html: str) -> QWidget:
-    """Wrap HTML text in a styled QLabel inside a container."""
+    """Put a read-only topic in a padded container."""
     container = QWidget()
-    container.setStyleSheet("background: rgba(5, 8, 16, 0.4); border-radius: 6px;")
+    container.setObjectName("help_section_body")
+    # The rich-text spans use light foreground colors in every theme.
+    container.setStyleSheet(
+        f"QWidget#help_section_body {{ background: {_SURFACE}; border: 1px solid {_BORDER}; "
+        "border-radius: 4px; }"
+    )
     lay = QVBoxLayout(container)
     lay.setContentsMargins(16, 12, 16, 14)
-    lbl = QLabel(html)
-    lbl.setWordWrap(True)
-    lbl.setTextFormat(Qt.TextFormat.RichText)
-    lbl.setStyleSheet(_BODY_QSS)
-    lbl.setOpenExternalLinks(True)
-    lay.addWidget(lbl)
+    lay.addWidget(_HelpText(html))
     return container
 
 
@@ -813,36 +917,30 @@ class HelpPanel(QWidget):
         root.setSpacing(0)
 
         # Scroll area
-        scroll = QScrollArea()
+        scroll = _HelpScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet(_SCROLL_QSS)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
 
         inner = QWidget()
         inner_lay = QVBoxLayout(inner)
-        inner_lay.setContentsMargins(24, 20, 24, 24)
-        inner_lay.setSpacing(12)
+        self._topics_layout = inner_lay
 
         # Title header
         title = QLabel("GETTING STARTED")
+        title.setWordWrap(True)
         title.setStyleSheet(
-            f"color: {_CYAN}; font-size: 18px; font-weight: 800; "
-            f"letter-spacing: 3px; padding-bottom: 4px;"
+            "font-size: 20px; font-weight: 700; letter-spacing: 1px; padding-bottom: 4px;"
         )
         inner_lay.addWidget(title)
 
         subtitle = QLabel(
-            "Everything you need to know about DupeZ — step by step, from zero."
+            "Use ↑ and ↓ to move between topics. Press Enter or Space to open or close a topic."
         )
         subtitle.setWordWrap(True)
-        subtitle.setStyleSheet(f"color: {_TEXT_MUTED}; font-size: 12px; padding-bottom: 12px;")
+        subtitle.setObjectName("shell_caption")
+        subtitle.setStyleSheet("font-size: 12px; padding-bottom: 4px;")
         inner_lay.addWidget(subtitle)
-
-        # Divider
-        divider = QFrame()
-        divider.setFrameShape(QFrame.Shape.HLine)
-        divider.setStyleSheet(f"background: {_BORDER}; max-height: 1px; margin-bottom: 4px;")
-        inner_lay.addWidget(divider)
 
         # Build collapsible sections
         for idx, (section_title, html, start_open) in enumerate(_SECTIONS):
@@ -857,12 +955,21 @@ class HelpPanel(QWidget):
         inner_lay.addStretch()
 
         # Footer
-        footer = QLabel(
-            f"<span style='color:{_TEXT_DIM}; font-size:11px;'>"
-            f"DupeZ — Built for gamers. Use responsibly.</span>"
-        )
+        footer = QLabel("DupeZ — Built for gamers. Use responsibly.")
+        footer.setObjectName("shell_caption")
+        footer.setStyleSheet("font-size: 11px;")
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        footer.setWordWrap(True)
         inner_lay.addWidget(footer)
 
         scroll.setWidget(inner)
+        scroll.viewport().setAutoFillBackground(False)
+        inner.setAutoFillBackground(False)
         root.addWidget(scroll)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        compact = event.size().width() < 520
+        margins = (12, 12, 12, 16) if compact else (24, 20, 24, 24)
+        self._topics_layout.setContentsMargins(*margins)
+        self._topics_layout.setSpacing(8 if compact else 14)

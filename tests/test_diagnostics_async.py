@@ -69,6 +69,87 @@ def test_slow_checks_leave_ui_responsive_and_publish_progress(qapp):
         dialog._check_thread.join(3)
 
 
+@pytest.mark.parametrize("outcome", ["complete", "error"])
+def test_progress_bursts_preserve_reading_position_and_render_once(qapp, outcome):
+    rows = [
+        CheckResult(f"Check {index}", CheckStatus.WARN, 'details {"token": "sample value"}')
+        for index in range(55)
+    ]
+    dialog = DiagnosticsDialog([])
+    try:
+        dialog.show()
+        dialog._set_results_ready(False)
+        changes = []
+        dialog.report_view.textChanged.connect(lambda: changes.append(True))
+        for row in rows[:50]:
+            dialog._check_messages.put(("progress", row))
+        dialog._poll_checks()
+        dialog._poll_checks()
+        assert len(changes) == 1
+        assert "50 warnings" in dialog.report_heading.text()
+        assert dialog.report_view.find("Check 20")
+        scrollbar = dialog.report_view.verticalScrollBar()
+        position = scrollbar.value()
+        assert position > 0
+
+        for row in rows[50:]:
+            dialog._check_messages.put(("progress", row))
+        dialog._check_messages.put((outcome, rows if outcome == "complete" else "RuntimeError"))
+        dialog._poll_checks()
+
+        assert len(changes) == 2
+        assert scrollbar.value() == position
+        assert dialog.report_view.textCursor().selectedText() == "Check 20"
+        visible = dialog.report_view.toPlainText()
+        assert visible.count("[WARN]") == len(rows)
+        assert "Check 54" in visible
+        assert "sample value" not in visible
+        assert ("incomplete" in visible) == (outcome == "error")
+        assert dialog.copy_button.isEnabled() == (outcome == "complete")
+        assert dialog.save_button.isEnabled() == (outcome == "complete")
+    finally:
+        dialog.close()
+
+
+def test_retry_replaces_failed_check_results_and_blocks_duplicate_runs(qapp):
+    runs = []
+    release = Event()
+    fresh = CheckResult("Fresh result", CheckStatus.PASS, "ready")
+
+    def runner(*, should_cancel, on_result):
+        runs.append("started")
+        if len(runs) == 1:
+            on_result(CheckResult("Old result", CheckStatus.WARN, "partial"))
+            raise RuntimeError("synthetic check failure")
+        assert release.wait(3)
+        return [fresh]
+
+    dialog = DiagnosticsDialog([])
+    try:
+        dialog.show()
+        dialog.start_checks(runner)
+        _wait(qapp, lambda: not dialog._checks_pending)
+        assert "Old result" in dialog.report_view.toPlainText()
+        assert dialog.run_again_button.isEnabled()
+        dialog.run_again_button.click()
+        assert not dialog.run_again_button.isEnabled()
+        assert not dialog.copy_button.isEnabled()
+        assert not dialog.save_button.isEnabled()
+        dialog.run_again_button.click()
+        release.set()
+        _wait(qapp, lambda: dialog._results_ready)
+        assert len(runs) == 2
+        assert dialog._results == [fresh]
+        assert "Old result" not in dialog.report_view.toPlainText()
+        assert "Fresh result" in dialog.report_view.toPlainText()
+        assert "1 passed" in dialog.report_heading.text()
+        assert dialog.run_again_button.isEnabled()
+    finally:
+        release.set()
+        dialog.close()
+        dialog._check_thread.join(3)
+
+
 def test_worker_start_failure_does_not_leave_checks_stuck(qapp, monkeypatch):
     from app.gui import diagnostics_dialog
 

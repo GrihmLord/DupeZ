@@ -12,7 +12,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PyQt6.QtCore import QUrl, Qt
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QPushButton, QVBoxLayout, QWidget
 
 from app.gui import dayz_map_gui_new as map_module
 from app.gui import lazy_dayz_map as lazy_module
@@ -153,6 +154,86 @@ def test_manual_readiness_requires_mounted_plain_approved_url_and_no_browser_own
     widget.deleteLater()
 
 
+@pytest.mark.parametrize("lazy", [False, True])
+def test_keyboard_can_select_just_the_manual_map_address(browser_harness, layout_qapp, lazy):
+    browser_harness.policy.allowed = False
+    browser_harness.policy.reason = "Manual mode 🗺"
+    host = QWidget()
+    layout = QVBoxLayout(host)
+    before = QPushButton("Before map")
+    layout.addWidget(before)
+    widget = lazy_module.LazyDayZMapGUI() if lazy else map_module.DayZMapGUI()
+    layout.addWidget(widget)
+    layout.addWidget(QPushButton("After map"))
+    host.resize(710, 416)
+    host.show()
+    host.activateWindow()
+    layout_qapp.processEvents()
+    try:
+        notice = widget._status if lazy else widget._security_placeholder
+        start = before if lazy else widget.browser_btn
+        expected = "https://izurvive.com/chernarusplussatmap"
+        if not lazy:
+            widget.map_combo.setCurrentText("Livonia")
+            expected = "https://izurvive.com/livonia"
+        start.setFocus()
+        QTest.keyClick(start, Qt.Key.Key_Tab)
+        assert notice.hasFocus()
+        assert notice.selectedText() == expected
+        assert "Ctrl+C" in notice.accessibleDescription()
+        assert not notice.openExternalLinks()
+        assert notice.height() >= notice.heightForWidth(notice.width())
+        assert browser_harness.events == []
+    finally:
+        host.close()
+        host.deleteLater()
+
+
+def test_manual_button_selects_the_current_address_without_launching(browser_harness, qapp):
+    browser_harness.policy.allowed = False
+    widget = map_module.DayZMapGUI()
+    widget.show()
+    widget.activateWindow()
+    qapp.processEvents()
+    try:
+        assert widget.map_combo.accessibleName()
+        for name, url in (("Livonia", "https://izurvive.com/livonia"),
+                          ("Chernarus+ (Satellite)", "https://izurvive.com/chernarusplussatmap")):
+            widget.map_combo.setCurrentText(name)
+            widget.browser_btn.setFocus()
+            QTest.keyClick(widget.browser_btn, Qt.Key.Key_Space)
+            assert widget._security_placeholder.hasFocus()
+            assert widget._security_placeholder.selectedText() == url
+        assert browser_harness.events == []
+    finally:
+        widget.close()
+        widget.deleteLater()
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_dashboard_gets_final_manual_status_for_selected_map(browser_harness, qapp, visible):
+    widget = map_module.DayZMapGUI()
+    if visible:
+        widget.show()
+        qapp.processEvents()
+    widget._on_inproc_load_finished(True)
+    observed = []
+    widget.webengineStatusChanged.connect(
+        lambda status: observed.append((status, widget.manual_url_ready, widget.current_map))
+    )
+    browser_harness.policy.allowed = False
+    try:
+        widget.load_map("Livonia")
+        assert observed[-1] == ("unavailable", True, "Livonia")
+        assert not widget.webengine_ready
+        count = len(observed)
+        widget.load_map("Livonia")
+        assert len(observed) == count
+    finally:
+        widget.close()
+        widget.deleteLater()
+
+
 def test_dashboard_manual_signal_requires_actual_valid_widget_and_active_map_tab(browser_harness):
     browser_harness.policy.allowed = False
     browser_harness.policy.reason = "Frozen build omits embedded browser"
@@ -223,6 +304,8 @@ def test_recheck_denies_cached_navigation_and_latches_until_restart(browser_harn
 
 def test_denied_view_disposal_failure_retains_owner_for_retry(browser_harness, monkeypatch):
     widget = map_module.DayZMapGUI()
+    ready = []
+    widget.webengineStatusChanged.connect(lambda _status: ready.append(widget.manual_url_ready))
     view = widget.map_view
     original_dispose = view.deleteLater
     attempts = []
@@ -242,7 +325,10 @@ def test_denied_view_disposal_failure_retains_owner_for_retry(browser_harness, m
     assert widget.webengine_ready is False
     assert "Cleanup is not confirmed" in widget._security_placeholder.text()
     assert "teardown could not be scheduled" in widget._security_placeholder.text()
+    assert "Ctrl+C" not in widget._security_placeholder.text()
+    assert not widget._security_placeholder.hasSelectedText()
     assert "dispose" not in browser_harness.events
+    assert ready and not any(ready)
 
     monkeypatch.setattr(view, "deleteLater", original_dispose)
     widget._open_in_browser()  # denied button retries cleanup, never launches
@@ -254,6 +340,8 @@ def test_denied_view_disposal_failure_retains_owner_for_retry(browser_harness, m
     assert browser_harness.events.count("dispose") == 1
     assert browser_harness.events.count("construct") == 1
     assert "Cleanup is not confirmed" not in widget._security_placeholder.text()
+    assert widget._security_placeholder.selectedText() == "https://izurvive.com/livonia"
+    assert ready[-1] is True
     assert not any(isinstance(item, tuple) and item[0] == "external" for item in browser_harness.events)
     widget.deleteLater()
 

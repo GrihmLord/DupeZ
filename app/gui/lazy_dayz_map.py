@@ -13,8 +13,9 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
-from PyQt6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
+from app.gui.manual_map_notice import ManualMapNotice
 from app.logs.logger import log_error, log_info
 from app.gui.map_host.security_policy import assess_webengine_security
 
@@ -44,10 +45,9 @@ class LazyDayZMapGUI(QWidget):
         self._security_blocked_reason = ""
 
         self._layout = QVBoxLayout(self)
-        self._layout.setContentsMargins(24, 24, 24, 24)
         self._layout.setSpacing(12)
 
-        self._status = QLabel(
+        self._status = ManualMapNotice(
             "The interactive DayZ map is deferred to reduce startup memory.\n"
             "It will initialize when this tab becomes visible."
         )
@@ -57,10 +57,9 @@ class LazyDayZMapGUI(QWidget):
             Qt.TextInteractionFlag.TextSelectableByMouse
             | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
-        self._status.setStyleSheet(
-            "color: #94a3b8; font-size: 14px; background: #0a0e1a; "
-            "padding: 28px; border-radius: 8px;"
-        )
+        self._notice_scroll: Optional[QScrollArea] = None
+        self._compact_notice: Optional[bool] = None
+        self._style_notice()
         self._layout.addStretch(1)
         self._layout.addWidget(self._status)
 
@@ -69,6 +68,59 @@ class LazyDayZMapGUI(QWidget):
         self._retry.clicked.connect(self.retry)
         self._layout.addWidget(self._retry)
         self._layout.addStretch(1)
+        self.webengineStatusChanged.connect(self._wrap_manual_notice)
+
+    def _wrap_manual_notice(self, status: str) -> None:
+        """Scroll only the static fallback, leaving a mounted map untouched."""
+        if status != "unavailable" or self._notice_scroll is not None or self.is_loaded:
+            return
+        # Keep both parents in the original window so reparenting preserves tab order.
+        scroll = QScrollArea(self)
+        details = QWidget(scroll)
+        details.setLayout(self._layout)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(details)
+        scroll.viewport().setAutoFillBackground(False)
+        details.setAutoFillBackground(False)
+        self._notice_scroll = scroll
+        self._status.addressFocused.connect(self._reveal_address, Qt.ConnectionType.QueuedConnection)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        self._style_notice()
+        scroll.show()
+        outer.activate()
+        self._layout.activate()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self._notice_scroll is not None:
+            self._style_notice()
+            if self._status.hasFocus() and self._status.hasSelectedText():
+                QTimer.singleShot(0, self._reveal_address)
+
+    def _reveal_address(self) -> None:
+        """Reveal the selected line after layout, without moving focus or copying it."""
+        scroll = self._notice_scroll
+        if scroll is None or not self._status.hasFocus():
+            return
+        y = self._status.selected_address_y()
+        if y is not None:
+            margin = min(self._status.fontMetrics().height() * 2, scroll.viewport().height() // 2)
+            scroll.ensureVisible(0, self._status.y() + y, 0, margin)
+
+    def _style_notice(self) -> None:
+        compact = self.width() < 440 or self.height() < 300
+        if self._compact_notice == compact:
+            return
+        self._compact_notice = compact
+        margin, padding, font = (6, 6, 13) if compact else (24, 18, 14)
+        self._layout.setContentsMargins(margin, margin, margin, margin)
+        self._status.setStyleSheet(
+            f"font-size: {font}px; padding: {padding}px; border: 1px solid #75816a; border-radius: 6px;"
+        )
 
     @property
     def is_loaded(self) -> bool:
@@ -110,12 +162,14 @@ class LazyDayZMapGUI(QWidget):
             return str(
                 getattr(self._map_widget, "webengine_status", fallback)
             )
-        if self._loading:
-            return "initializing"
         if self._security_blocked_reason:
             return "unavailable"
+        # The dashboard reads this property while the failure signal is delivered,
+        # before load_now() releases its reentrancy guard.
         if self._load_failed:
             return "failed"
+        if self._loading:
+            return "initializing"
         return "deferred"
 
     def showEvent(self, event) -> None:  # noqa: N802 — Qt override
@@ -139,6 +193,8 @@ class LazyDayZMapGUI(QWidget):
         if self._loading:
             return False
 
+        # A retry can mount the manual fallback without running the factory again.
+        self._load_failed = False
         if not self._security_blocked_reason:
             try:
                 decision = assess_webengine_security()
@@ -150,22 +206,18 @@ class LazyDayZMapGUI(QWidget):
         if self._security_blocked_reason:
             self._attempted = True
             self._retry.setVisible(False)
-            self._status.setText(
-                "Embedded map disabled for security.\n\n"
-                f"{self._security_blocked_reason}\n\n"
-                "Open this approved HTTPS address manually in your normal, "
-                "non-administrator browser:\n"
-                "https://izurvive.com/chernarusplussatmap\n\n"
-                "DupeZ provides this address for manual use and will not launch a browser. "
-                "Renderer settings do not enable embedded browsing in packaged builds."
+            self._status.show_address(
+                self._security_blocked_reason, "https://izurvive.com/chernarusplussatmap"
             )
+            # The dashboard can paint synchronously from the notification. Give the
+            # longer message its full height before reporting the address as ready.
+            self._layout.activate()
             self.webengineStatusChanged.emit("unavailable")
             self.webengineReadyChanged.emit(False)
             return False
 
         self._loading = True
         self._attempted = True
-        self._load_failed = False
         self._retry.setVisible(False)
         self._status.setText("Initializing the interactive DayZ map…")
 
