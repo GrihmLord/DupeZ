@@ -194,6 +194,10 @@ class DiagnosticsDialog(QDialog):
         self.report_view = QPlainTextEdit()
         self.report_view.setReadOnly(True)
         self.report_view.setTabChangesFocus(True)
+        # Coalesce reflows and discard any outstanding reveal with the report.
+        self._reveal_match = QTimer(self.report_view)
+        self._reveal_match.setSingleShot(True)
+        self._reveal_match.timeout.connect(self.report_view.ensureCursorVisible)
         self.report_view.installEventFilter(self)
         self.report_heading.setBuddy(self.report_view)
         self._show_results(0)
@@ -262,7 +266,7 @@ class DiagnosticsDialog(QDialog):
                 (cursor.selectionStart(), cursor.selectionEnd()) == self._matches[self._match_index]
                 and watched.viewport().rect().intersects(watched.cursorRect())
             ):
-                QTimer.singleShot(0, watched.ensureCursorVisible)
+                self._reveal_match.start(0)
         return super().eventFilter(watched, event)
 
     def resizeEvent(self, event) -> None:  # noqa: N802
@@ -276,7 +280,7 @@ class DiagnosticsDialog(QDialog):
         self._short = short
         # Keep the same controls and tab order when moving between displays.
         if short:
-            margins, spacing, padding, report = (6, 4, 6, 4), 3, "4px 5px", "2px"
+            margins, spacing, padding, report = (6, 4, 6, 4), 2, "4px 5px", "2px"
         elif compact:
             margins, spacing, padding, report = (8, 10, 8, 10), 6, "9px 5px", "6px"
         else:
@@ -286,6 +290,11 @@ class DiagnosticsDialog(QDialog):
         # The native title bar still identifies this dialog on short displays.
         self._title.setVisible(not short)
         self._header.setSpacing(0 if short else 8)
+        # Leave room for the report's document margins even with 2 px theme borders.
+        self.report_heading.setStyleSheet("padding-top: 0px;" if short else "")
+        self._search_bar.setStyleSheet(
+            "QLineEdit#report_find, QPushButton[role='find'] { padding: 3px 8px; }" if short else ""
+        )
         self._header.setDirection(
             QHBoxLayout.Direction.TopToBottom if compact or short else QHBoxLayout.Direction.LeftToRight
         )

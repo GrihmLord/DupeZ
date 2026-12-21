@@ -10,7 +10,7 @@ from types import SimpleNamespace
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PyQt6.QtCore import QPoint, QRect, QSize, Qt
+from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QFileDialog, QLabel
 
@@ -258,7 +258,43 @@ def test_short_work_area_preserves_search_and_report(qapp, monkeypatch, width, h
         dialog.close()
 
 
-def test_long_action_text_is_recoverable_when_compact(qapp, results):
+def test_smallest_report_fits_two_lines_inside_the_document_margins(layout_qapp, monkeypatch):
+    from app.themes.theme_manager import ThemeManager
+
+    # Rainbow draws a second border pixel on each side of the controls.
+    original = layout_qapp.styleSheet()
+    manager = ThemeManager()
+    layout_qapp.setStyleSheet(manager.create_rainbow_stylesheet(manager.generate_rainbow_colors()))
+    rows = [
+        CheckResult("Sample", status, "Example text " * 6)
+        for status in (CheckStatus.PASS, CheckStatus.WARN, CheckStatus.FAIL)
+    ]
+    dialog = DiagnosticsDialog(rows, clipboard=_Clipboard())
+    try:
+        screen = SimpleNamespace(availableGeometry=lambda: QRect(0, 0, 320, 240))
+        monkeypatch.setattr(dialog, "screen", lambda: screen)
+        monkeypatch.setattr(dialog, "frameGeometry", lambda: dialog.geometry().adjusted(-8, -32, 8, 8))
+        dialog.show()
+        dialog.find_input.setText("Example")
+        dialog.action_status.setText("Sample output " + "Example" * 28 + ".json")
+        for width, height in ((320, 270), (304, 200), (780, 530), (304, 200)):
+            dialog.resize(width, height)
+            for _ in range(4):
+                layout_qapp.processEvents()
+            view = dialog.report_view
+            assert dialog.size() == QSize(width, height)
+            assert view.viewport().height() >= 2 * (view.fontMetrics().height() + view.document().documentMargin())
+            assert dialog.find_input.isVisible()
+            assert dialog.find_count.text() == "1 of 18"
+            assert dialog.findChild(QLabel, "dialog_title").isVisible() == (height >= 330)
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+        layout_qapp.sendPostedEvents(dialog, QEvent.Type.DeferredDelete)
+        layout_qapp.setStyleSheet(original)
+
+
+def test_long_action_text_is_recoverable_when_compact(layout_qapp, results):
     dialog = DiagnosticsDialog(
         results, clipboard=_Clipboard(), bundle_builder=lambda **_: {},
         bundle_writer=lambda **_: pytest.fail("Unexpected export"),
@@ -270,13 +306,13 @@ def test_long_action_text_is_recoverable_when_compact(qapp, results):
         label = dialog.action_status
         message = "Saved the redacted support bundle as " + "W" * 45 + ".json."
         label.setText(message)
-        qapp.processEvents()
+        layout_qapp.processEvents()
         assert label.text() != message
         assert label.text().endswith(".json.")
         assert label.accessibleDescription() == message
         assert label.toolTip()
         dialog.resize(980, 600)
-        qapp.processEvents()
+        layout_qapp.processEvents()
         assert label.text() == message
         assert not label.toolTip()
         label.setText("Save canceled.")
